@@ -1199,6 +1199,10 @@
       voiceLang: localStorage.getItem("jarvis_voice_lang") || "hi-IN",
       geminiKey: localStorage.getItem("jarvis_gemini_key") || "",
       geminiModel: localStorage.getItem("jarvis_gemini_model") || "gemini-2.5-flash",
+      serverGemini: false,
+      serverModel: "",
+      pinRequired: false,
+      accessPin: localStorage.getItem("jarvis_access_pin") || "",
       isListening: false,
       recognition: null
     };
@@ -1253,7 +1257,10 @@
 
     // === GEMINI STATUS ===
     function updateGeminiStatus() {
-      if (state.geminiKey && state.geminiKey.trim().length > 10) {
+      if (state.serverGemini) {
+        geminiHeaderStatus.textContent = "[SERVER LIVE]";
+        geminiHeaderStatus.className = "status-chip-val green";
+      } else if (state.geminiKey && state.geminiKey.trim().length > 10) {
         geminiHeaderStatus.textContent = "[ACTIVE]";
         geminiHeaderStatus.className = "status-chip-val green";
       } else {
@@ -1339,10 +1346,28 @@
       return `कमांड प्राप्त हुई: "${prompt}"\nअभी मैं Local AutoTube Mode में हूँ, इसलिए /status, /schedule, /uploaded, /failed, Deploy Pipeline, या System Diagnostics का तुरंत रियल डेटा दे सकता हूँ। किसी भी खुले सवाल का AI जवाब पाने के लिए 'API KEYS' टैब में अपनी Gemini API key जोड़ें।`;
     }
 
-    // === GEMINI LIVE CALL ===
+    function buildSystemContext() {
+      return `You are JARVIS // OS v5.0, the user's personal AI operating system and central command assistant. Reply concisely and smartly in the same language the user uses (Hindi/Hinglish or English). You have live knowledge of their connected GitHub automation repo (${AUTOTUBE_DATA.repo}): ${AUTOTUBE_DATA.counts.total} total videos, ${AUTOTUBE_DATA.counts.uploaded} uploaded to YouTube, ${AUTOTUBE_DATA.counts.ready} ready, ${AUTOTUBE_DATA.counts.scheduled} scheduled (IST), ${AUTOTUBE_DATA.counts.failed} failed. Upcoming schedule: ${AUTOTUBE_DATA.scheduled.map(s => `${s.scheduled_at}: ${s.title}`).join("; ")}. Failed errors: ${AUTOTUBE_DATA.failed.map(f => `${f.job_id}: ${f.error}`).join("; ")}.`;
+    }
+
+    // === GEMINI LIVE CALL (Server Proxy first, Browser Key fallback) ===
     async function callGemini(prompt) {
+      const systemContext = buildSystemContext();
+      if (state.serverGemini && !state.geminiKey) {
+        const headers = { "Content-Type": "application/json" };
+        if (state.accessPin) headers["X-Jarvis-Pin"] = state.accessPin;
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ prompt, model: state.geminiModel || state.serverModel, systemContext })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `Server proxy HTTP ${res.status}`);
+        }
+        return data.reply || "No response received from Gemini.";
+      }
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.geminiModel)}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
-      const systemContext = `You are JARVIS // OS v5.0, the user's personal AI operating system and central command assistant. Reply concisely and smartly in the same language the user uses (Hindi/Hinglish or English). You have live knowledge of their connected GitHub automation repo (${AUTOTUBE_DATA.repo}): ${AUTOTUBE_DATA.counts.total} total videos, ${AUTOTUBE_DATA.counts.uploaded} uploaded to YouTube, ${AUTOTUBE_DATA.counts.ready} ready, ${AUTOTUBE_DATA.counts.scheduled} scheduled (IST), ${AUTOTUBE_DATA.counts.failed} failed. Upcoming schedule: ${AUTOTUBE_DATA.scheduled.map(s => `${s.scheduled_at}: ${s.title}`).join("; ")}. Failed errors: ${AUTOTUBE_DATA.failed.map(f => `${f.job_id}: ${f.error}`).join("; ")}.`;
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1373,9 +1398,11 @@
 
       let reply = "";
       const isQuickLocal = text.startsWith("/") || ["system diagnostics", "check meta token"].includes(text.toLowerCase());
-      if (state.geminiKey && !isQuickLocal) {
+      const canUseGemini = state.serverGemini || Boolean(state.geminiKey);
+      if (canUseGemini && !isQuickLocal) {
         try {
-          logEvent(`Routing to Gemini (${state.geminiModel})...`);
+          const via = (state.serverGemini && !state.geminiKey) ? "Server Proxy" : "Browser Key";
+          logEvent(`Routing to Gemini (${state.geminiModel}) via ${via}...`);
           reply = await callGemini(text);
           logEvent(`Gemini response received`);
         } catch (err) {
@@ -1552,18 +1579,29 @@
           </div>
         `;
       } else if (tab === "apikeys") {
+        const modeBadge = state.serverGemini
+          ? `<span class="badge badge-ok">SERVER KEY LIVE</span>`
+          : (state.geminiKey ? `<span class="badge badge-ok">BROWSER KEY</span>` : `<span class="badge badge-warn">LOCAL MODE</span>`);
         html = `
           <div class="subview-header">
             <div class="subview-title">API KEYS // GEMINI AI CONFIGURATION</div>
-            <span class="badge ${state.geminiKey ? "badge-ok" : "badge-warn"}">${state.geminiKey ? "CONNECTED" : "LOCAL MODE"}</span>
+            ${modeBadge}
           </div>
           <div class="card" style="display:flex;flex-direction:column;gap:12px">
-            <div style="font-size:12px;color:#a9cbe4;line-height:1.5">
-              अपनी <strong>Google Gemini API Key</strong> यहाँ डालें। यह केवल आपके ब्राउज़र के <code style="color:#67e8f9">localStorage</code> में सेव होती है (GitHub या सर्वर पर अपलोड नहीं होती)। Key सेव करते ही आप इस पेज पर <strong>लाइव Gemini AI से बोलकर या टाइप करके बात</strong> कर सकते हैं!
+            <div style="font-size:12px;color:#a9cbe4;line-height:1.55">
+              ${state.serverGemini
+                ? `✅ <strong>Server-Side Gemini AI Live है!</strong> आपकी API Key सुरक्षित रूप से सर्वर (GitHub Secrets → Render Env Var) में है, इसलिए किसी भी मोबाइल या PC पर लिंक खोलते ही बॉट सीधे काम करेगा।`
+                : `सुरक्षा के लिए <strong>Gemini API Key को सीधे HTML/JS में न रखें</strong> — Render के <code style="color:#67e8f9">GEMINI_API_KEY</code> env var में (या GitHub Secrets sync workflow से) सेव करें ताकि हर डिवाइस से सीधे चले। नीचे वाला बॉक्स लोकल/फ़ॉलबैक मोड के लिए है (सिर्फ़ इसी ब्राउज़र के <code style="color:#67e8f9">localStorage</code> में सेव होता है)।`
+              }
             </div>
+            ${state.pinRequired ? `
             <div>
-              <label class="field-label" for="geminiKeyInput">Gemini API Key</label>
-              <input id="geminiKeyInput" type="password" class="field-input" placeholder="AIzaSy..." value="${escapeHtml(state.geminiKey)}" />
+              <label class="field-label" for="accessPinInput">Access PIN (Protected Server Mode)</label>
+              <input id="accessPinInput" type="password" class="field-input" placeholder="Enter JARVIS_ACCESS_PIN" value="${escapeHtml(state.accessPin)}" />
+            </div>` : ""}
+            <div>
+              <label class="field-label" for="geminiKeyInput">Optional Browser Override Gemini API Key</label>
+              <input id="geminiKeyInput" type="password" class="field-input" placeholder="AIzaSy... (optional if Server Key is live)" value="${escapeHtml(state.geminiKey)}" />
             </div>
             <div>
               <label class="field-label" for="geminiModelSelect">Gemini Model</label>
@@ -1574,8 +1612,8 @@
               </select>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn-primary" id="saveGeminiBtn">Save &amp; Activate Gemini</button>
-              <button class="btn-ghost" id="clearGeminiBtn">Clear Key</button>
+              <button class="btn-primary" id="saveGeminiBtn">Save Settings</button>
+              <button class="btn-ghost" id="clearGeminiBtn">Clear Browser Key</button>
             </div>
           </div>
         `;
@@ -1610,12 +1648,20 @@
         saveBtn.onclick = () => {
           state.geminiKey = document.getElementById("geminiKeyInput").value.trim();
           state.geminiModel = document.getElementById("geminiModelSelect").value;
+          const pinEl = document.getElementById("accessPinInput");
+          if (pinEl) {
+            state.accessPin = pinEl.value.trim();
+            localStorage.setItem("jarvis_access_pin", state.accessPin);
+          }
           localStorage.setItem("jarvis_gemini_key", state.geminiKey);
           localStorage.setItem("jarvis_gemini_model", state.geminiModel);
           updateGeminiStatus();
-          logEvent(state.geminiKey ? `Gemini AI activated (${state.geminiModel})` : "Gemini key cleared (Local Mode)");
+          const activeLabel = state.serverGemini && !state.geminiKey
+            ? `Server Gemini (${state.geminiModel})`
+            : state.geminiKey ? `Browser Gemini (${state.geminiModel})` : "Local Mode";
+          logEvent(`Gemini settings saved: ${activeLabel}`);
           switchTab("chat");
-          addMessage("jarvis", state.geminiKey ? `Gemini AI (${state.geminiModel}) कनेक्ट हो गया! अब आप मुझसे कोई भी सवाल बोलकर या टाइप करके पूछ सकते हैं।` : "Gemini API key हटा दी गई है। अभी Local AutoTube Mode चालू है।");
+          addMessage("jarvis", (state.serverGemini || state.geminiKey) ? `${activeLabel} सक्रिय है! अब आप मुझसे कोई भी सवाल बोलकर या टाइप करके पूछ सकते हैं।` : "Gemini API key नहीं जोड़ी गई है। अभी Local AutoTube Mode चालू है।");
         };
       }
       const clearBtn = document.getElementById("clearGeminiBtn");
@@ -1625,7 +1671,7 @@
           localStorage.removeItem("jarvis_gemini_key");
           document.getElementById("geminiKeyInput").value = "";
           updateGeminiStatus();
-          logEvent("Gemini API key cleared", "warn");
+          logEvent("Browser Gemini key cleared", "warn");
           renderSubview("apikeys");
         };
       }
@@ -1890,6 +1936,47 @@
       sidebar.classList.toggle("mobile-open");
     });
 
+    // === SERVER CONFIG & LIVE AUTOTUBE SYNC ===
+    async function checkServerConfig() {
+      if (location.protocol === "file:") return;
+      try {
+        const res = await fetch("/api/config", { cache: "no-store" });
+        if (!res.ok) return;
+        const cfg = await res.json();
+        state.serverGemini = Boolean(cfg.serverGemini);
+        state.pinRequired = Boolean(cfg.pinRequired);
+        if (cfg.model) {
+          state.serverModel = cfg.model;
+          if (!localStorage.getItem("jarvis_gemini_model")) state.geminiModel = cfg.model;
+        }
+        updateGeminiStatus();
+        if (state.serverGemini) {
+          logEvent(`Server-side Gemini AI LIVE (${state.serverModel || state.geminiModel})`);
+          if (state.pinRequired) logEvent("Access PIN protection active", "warn");
+        }
+      } catch (_err) {
+        // Running in static/local mode — keep browser fallback quietly.
+      }
+    }
+
+    async function refreshLiveAutoTube() {
+      if (location.protocol === "file:") return;
+      try {
+        const res = await fetch("/api/autotube", { cache: "no-store" });
+        if (!res.ok) return;
+        const live = await res.json();
+        if (!live || !live.ok || !live.counts) return;
+        Object.assign(AUTOTUBE_DATA, live);
+        document.getElementById("mUploaded").textContent = String(live.counts.uploaded);
+        document.getElementById("mReady").textContent = String(live.counts.ready);
+        document.getElementById("mScheduled").textContent = String(live.counts.scheduled);
+        document.getElementById("mFailed").textContent = String(live.counts.failed);
+        logEvent(`Live AutoTube synced: ${live.counts.total} total (${live.counts.uploaded} uploaded, ${live.counts.scheduled} scheduled)`);
+      } catch (_err) {
+        // Keep embedded snapshot quietly.
+      }
+    }
+
     // === INITIAL BOOT ===
     updateGeminiStatus();
     logEvent("JARVIS // OS v5.0 core booted");
@@ -1900,9 +1987,11 @@
     addMessage("user", "Deploy cross-platform automation for AutoTube video publishing.");
     addMessage(
       "jarvis",
-      `Initializing neural pipeline... Connected to GitHub repos 'OpenJarvis' and 'autotube-multiplatform'.\nLive Queue: 21 YouTube Shorts Uploaded · 16 Ready · 5 Scheduled (IST) · 2 Failed.\nआप मुझसे बोलकर या टाइप करके कुछ भी पूछ सकते हैं — और लाइव Gemini AI चैट के लिए 'API KEYS' में अपनी key जोड़ें!`
+      `Initializing neural pipeline... Connected to GitHub repos 'OpenJarvis' and 'autotube-multiplatform'.\nLive Queue: 21 YouTube Shorts Uploaded · 16 Ready · 5 Scheduled (IST) · 2 Failed.\nआप मुझसे बोलकर या टाइप करके कुछ भी पूछ सकते हैं — और सर्वर पर Gemini key सेट होते ही हर डिवाइस से सीधा AI चैट चालू हो जाता है!`
     );
     drawOrb();
+    checkServerConfig();
+    refreshLiveAutoTube();
   </script>
 </body>
 </html>
