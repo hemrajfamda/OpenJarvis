@@ -1,28 +1,33 @@
-# Render Blueprint for JARVIS // OS v5.0 (Interactive Web UI)
-# Deploys the live, always-on interactive web dashboard at `/` over HTTPS
-# (required for browser microphone / Web Speech API voice commands).
+# Render Blueprint for JARVIS // OS v5.0 (Web UI + Secure Gemini API Proxy)
+# Runs a lightweight zero-dependency Python 3 server (`jarvis-web/server.py`)
+# that serves the interactive dashboard at `/` and proxies Gemini requests using
+# the server-side `GEMINI_API_KEY` env var — so ANY device opening the link
+# can talk to Jarvis directly without exposing the key in the browser!
 #
 # One-click deploy:
 # https://dashboard.render.com/blueprint/new?repo=https://github.com/hemrajfamda/OpenJarvis
 #
-# Note: The original upstream OpenJarvis Docker API server blueprint is preserved
-# at deploy/docker/render.server.yaml if you want to deploy the Python backend later.
+# Note: The original upstream OpenJarvis Docker API blueprint is preserved at
+# deploy/docker/render.server.yaml.
 
 services:
   - type: web
     name: jarvis-os-web
-    runtime: static
-    buildCommand: echo "JARVIS OS v5.0 ready"
-    staticPublishPath: ./jarvis-web
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: echo "No external dependencies required"
+    startCommand: python3 jarvis-web/server.py
+    healthCheckPath: /api/health
     autoDeploy: true
-    headers:
-      - path: /*
-        name: X-Content-Type-Options
-        value: nosniff
-      - path: /*
-        name: Referrer-Policy
-        value: strict-origin-when-cross-origin
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      # Optional: set a PIN in Render if you share the URL publicly so only
+      # authorized devices can spend your Gemini API quota.
+      - key: JARVIS_ACCESS_PIN
+        sync: false
+      - key: AUTOTUBE_QUEUE_URL
+        value: https://raw.githubusercontent.com/hemrajfamda/autotube-multiplatform/main/queue.json
