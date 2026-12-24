@@ -1,34 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JARVIS // OS v5.0 — Personal Operating System & Central Command</title>
+  <title>JARVIS // OS v5.2 — Mahamantra AI Command Center</title>
   <style>
     :root {
-      --bg-deep: #02060c;
-      --bg-mid: #040e1a;
-      --panel-bg: rgba(7, 21, 35, 0.78);
-      --panel-bg-strong: rgba(5, 16, 28, 0.90);
+      --bg-deep: #02050b;
+      --panel-bg: rgba(7, 20, 34, 0.80);
+      --panel-bg-strong: rgba(5, 14, 26, 0.94);
       --panel-border: rgba(45, 212, 245, 0.28);
-      --panel-border-bright: rgba(56, 219, 255, 0.58);
       --cyan: #22d3ee;
       --cyan-soft: #67e8f9;
-      --blue: #38bdf8;
       --orange: #ff7a18;
+      --saffron: #ff9933;
       --amber: #ffb020;
       --gold: #ffe08a;
       --green: #22c55e;
       --green-soft: #4ade80;
       --red: #f87171;
-      --text: #e6f4ff;
-      --text-muted: #84a5be;
-      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --text: #e8f5ff;
+      --text-muted: #88a9c3;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Inter", "Noto Sans Devanagari", "Segoe UI", system-ui, -apple-system, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html, body {
       height: 100%;
       width: 100%;
@@ -38,18 +35,14 @@
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
-
-    /* Ambient sci-fi background with subtle radial amber glow behind center */
     body {
       background:
-        radial-gradient(circle at 50% 44%, rgba(255, 122, 24, 0.14) 0%, rgba(255, 122, 24, 0.04) 22%, transparent 46%),
-        radial-gradient(circle at 12% 18%, rgba(34, 211, 238, 0.09) 0%, transparent 32%),
-        radial-gradient(circle at 88% 82%, rgba(34, 211, 238, 0.07) 0%, transparent 35%),
-        linear-gradient(180deg, #020812 0%, #030a14 55%, #02060c 100%);
+        radial-gradient(circle at 50% 42%, rgba(255, 140, 24, 0.16) 0%, rgba(255, 110, 16, 0.05) 24%, transparent 48%),
+        radial-gradient(circle at 12% 16%, rgba(34, 211, 238, 0.10) 0%, transparent 32%),
+        radial-gradient(circle at 88% 84%, rgba(34, 211, 238, 0.08) 0%, transparent 34%),
+        linear-gradient(180deg, #020812 0%, #030a15 58%, #02050b 100%);
       position: relative;
     }
-
-    /* Subtle HUD scan lines & circuit corner accents */
     body::before {
       content: "";
       position: fixed;
@@ -58,18 +51,15 @@
       background-image:
         linear-gradient(rgba(34, 211, 238, 0.025) 1px, transparent 1px),
         linear-gradient(90deg, rgba(34, 211, 238, 0.025) 1px, transparent 1px);
-      background-size: 56px 56px;
-      mask-image: radial-gradient(circle at 50% 46%, rgba(0,0,0,0.45), rgba(0,0,0,0.08) 70%);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(circle at 50% 45%, rgba(0,0,0,0.45), rgba(0,0,0,0.08) 72%);
       z-index: 0;
     }
 
-    /* Scrollbars */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: rgba(4, 14, 24, 0.5); }
-    ::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.32); border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(34, 211, 238, 0.55); }
+    ::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.35); border-radius: 99px; }
 
-    /* Shell */
     .app-shell {
       position: relative;
       z-index: 1;
@@ -81,24 +71,23 @@
       overflow: hidden;
     }
 
-    /* Top Crest Banner */
+    /* Crest Bar */
     .crest-strip {
-      position: relative;
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 28px;
-      background: linear-gradient(90deg, rgba(3, 14, 26, 0.9), rgba(10, 32, 52, 0.95), rgba(3, 14, 26, 0.9));
+      height: 27px;
+      background: linear-gradient(90deg, rgba(3, 14, 26, 0.92), rgba(12, 34, 54, 0.96), rgba(3, 14, 26, 0.92));
       border-bottom: 1px solid rgba(34, 211, 238, 0.32);
       flex-shrink: 0;
     }
     .crest-pill {
-      padding: 3px 34px;
-      font-size: 11px;
+      padding: 3px 32px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.24em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: #c8ecff;
+      color: #d6f1ff;
       background: linear-gradient(180deg, rgba(16, 52, 78, 0.95), rgba(6, 22, 38, 0.95));
       border-left: 1px solid rgba(56, 219, 255, 0.5);
       border-right: 1px solid rgba(56, 219, 255, 0.5);
@@ -111,54 +100,42 @@
     /* Top Header */
     .topbar {
       display: grid;
-      grid-template-columns: 295px 1fr 430px;
+      grid-template-columns: 295px 1fr 436px;
       align-items: center;
-      gap: 14px;
-      padding: 10px 16px 8px;
-      background: linear-gradient(180deg, rgba(5, 19, 32, 0.85), rgba(3, 11, 20, 0.55));
+      gap: 12px;
+      padding: 8px 14px 7px;
+      background: linear-gradient(180deg, rgba(5, 19, 32, 0.88), rgba(3, 11, 20, 0.58));
       border-bottom: 1px solid rgba(34, 211, 238, 0.16);
       flex-shrink: 0;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .brand-orb {
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       flex-shrink: 0;
-      filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.55));
+      filter: drop-shadow(0 0 10px rgba(255, 153, 51, 0.55));
     }
-    .spin-slow { transform-origin: 50% 50%; animation: spin 18s linear infinite; }
-    .spin-rev { transform-origin: 50% 50%; animation: spin-rev 12s linear infinite; }
+    .spin-slow { transform-origin: 50% 50%; animation: spin 16s linear infinite; }
+    .spin-rev { transform-origin: 50% 50%; animation: spin-rev 10s linear infinite; }
     @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes spin-rev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 
     .brand-title {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       letter-spacing: 0.08em;
       color: #4ee6ff;
       text-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
-      line-height: 1.1;
+      line-height: 1.08;
     }
-    .brand-sub {
-      font-size: 9.5px;
-      letter-spacing: 0.14em;
-      color: #9ec0d8;
-      margin-top: 2px;
-      text-transform: uppercase;
-    }
+    .brand-sub { font-size: 9px; letter-spacing: 0.14em; color: #9ec0d8; margin-top: 2px; text-transform: uppercase; }
     .sys-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 5px;
+      margin-top: 4px;
       padding: 2px 10px;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 700;
       letter-spacing: 0.09em;
       color: #86efac;
@@ -172,213 +149,145 @@
       border-radius: 50%;
       background: var(--green-soft);
       box-shadow: 0 0 8px var(--green-soft);
-      animation: pulse 2s ease-in-out infinite;
+      animation: pulse 1.9s ease-in-out infinite;
     }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
-    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.75); } }
 
-    /* Center command shell */
-    .header-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
+    .header-center { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
     .cmd-shell-pill {
       width: 100%;
-      max-width: 480px;
+      max-width: 470px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 8px 16px;
+      padding: 7px 15px;
       border-radius: 8px;
-      background: rgba(8, 22, 36, 0.85);
-      border: 1px solid rgba(56, 219, 255, 0.38);
+      background: rgba(8, 22, 36, 0.88);
+      border: 1px solid rgba(56, 219, 255, 0.4);
       box-shadow: inset 0 0 18px rgba(34, 211, 238, 0.08), 0 0 16px rgba(34, 211, 238, 0.12);
       cursor: pointer;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .cmd-shell-pill:hover {
-      border-color: rgba(56, 219, 255, 0.72);
-      box-shadow: inset 0 0 22px rgba(34, 211, 238, 0.15), 0 0 20px rgba(34, 211, 238, 0.22);
-    }
-    .cmd-shell-text {
-      font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      color: #cfeaff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .mini-wave {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      height: 18px;
-      flex-shrink: 0;
-    }
-    .mini-wave span {
-      display: block;
-      width: 2.5px;
-      border-radius: 2px;
-      background: var(--cyan);
-      animation: waveBar 1.15s ease-in-out infinite;
-    }
+    .cmd-shell-text { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.07em; color: #d6f0ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-wave { display: flex; align-items: center; gap: 2px; height: 16px; flex-shrink: 0; }
+    .mini-wave span { display: block; width: 2.5px; border-radius: 2px; background: var(--cyan); animation: waveBar 1.05s ease-in-out infinite; }
     .mini-wave span:nth-child(2n) { background: var(--orange); }
-    .mini-wave span:nth-child(1) { height: 6px; animation-delay: 0.0s; }
-    .mini-wave span:nth-child(2) { height: 14px; animation-delay: 0.15s; }
-    .mini-wave span:nth-child(3) { height: 9px; animation-delay: 0.3s; }
-    .mini-wave span:nth-child(4) { height: 16px; animation-delay: 0.05s; }
-    .mini-wave span:nth-child(5) { height: 12px; animation-delay: 0.25s; }
-    .mini-wave span:nth-child(6) { height: 17px; animation-delay: 0.1s; }
-    .mini-wave span:nth-child(7) { height: 8px; animation-delay: 0.35s; }
-    .mini-wave span:nth-child(8) { height: 13px; animation-delay: 0.2s; }
-    @keyframes waveBar {
-      0%, 100% { transform: scaleY(0.45); opacity: 0.7; }
-      50% { transform: scaleY(1); opacity: 1; }
-    }
+    .mini-wave span:nth-child(1) { height: 6px; animation-delay: 0s; }
+    .mini-wave span:nth-child(2) { height: 14px; animation-delay: .12s; }
+    .mini-wave span:nth-child(3) { height: 9px; animation-delay: .26s; }
+    .mini-wave span:nth-child(4) { height: 16px; animation-delay: .05s; }
+    .mini-wave span:nth-child(5) { height: 11px; animation-delay: .22s; }
+    .mini-wave span:nth-child(6) { height: 15px; animation-delay: .10s; }
+    @keyframes waveBar { 0%,100% { transform: scaleY(0.4); opacity: 0.7; } 50% { transform: scaleY(1); opacity: 1; } }
 
     .mantra-badge {
-      padding: 3px 22px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.18em;
+      padding: 3px 20px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
-      color: #ffd58c;
-      background: linear-gradient(180deg, rgba(64, 38, 12, 0.85), rgba(32, 18, 6, 0.92));
-      border: 1px solid rgba(255, 168, 48, 0.55);
-      clip-path: polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%);
-      box-shadow: 0 0 14px rgba(255, 138, 32, 0.22);
-      transition: all 0.25s ease;
+      color: #ffe09e;
+      background: linear-gradient(180deg, rgba(72, 42, 10, 0.90), rgba(34, 18, 5, 0.94));
+      border: 1px solid rgba(255, 168, 48, 0.62);
+      clip-path: polygon(6% 0, 94% 0, 100% 50%, 94% 100%, 6% 100%, 0 50%);
+      box-shadow: 0 0 14px rgba(255, 138, 32, 0.25);
+      transition: all 0.2s ease;
     }
-    .mantra-badge.listening {
-      color: #fff3c4;
-      border-color: #ff9c2a;
-      box-shadow: 0 0 22px rgba(255, 138, 32, 0.55);
+    .mantra-badge.burst {
+      color: #ffffff;
+      border-color: #fde047;
+      box-shadow: 0 0 26px rgba(255, 180, 40, 0.85);
+      animation: badgeBlink 0.35s ease-in-out infinite alternate;
     }
     .mantra-badge.speaking {
-      color: #a5f3fc;
+      color: #cffafe;
       border-color: #22d3ee;
-      background: linear-gradient(180deg, rgba(8, 56, 74, 0.92), rgba(4, 24, 38, 0.95));
-      box-shadow: 0 0 20px rgba(34, 211, 238, 0.5);
+      background: linear-gradient(180deg, rgba(8, 56, 74, 0.94), rgba(4, 24, 38, 0.96));
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.6);
     }
+    @keyframes badgeBlink { from { opacity: 1; } to { opacity: 0.55; } }
 
-    /* Right status pills (2x3) */
-    .status-matrix {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-    }
+    .status-matrix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
     .status-chip {
       display: flex;
       align-items: center;
       gap: 6px;
       padding: 5px 8px;
       border-radius: 7px;
-      background: rgba(9, 24, 40, 0.82);
+      background: rgba(9, 24, 40, 0.85);
       border: 1px solid rgba(56, 189, 248, 0.28);
       font-size: 9px;
       min-width: 0;
       cursor: pointer;
       transition: border-color 0.2s, transform 0.15s;
     }
-    .status-chip:hover { border-color: rgba(56, 219, 255, 0.6); transform: translateY(-1px); }
-    .status-chip svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .status-chip:hover { border-color: rgba(56, 219, 255, 0.65); transform: translateY(-1px); }
+    .status-chip svg { width: 13px; height: 13px; flex-shrink: 0; }
     .status-chip-meta { min-width: 0; line-height: 1.15; }
-    .status-chip-label { color: #d6ecff; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .status-chip-val { color: #67e8f9; font-weight: 600; font-family: var(--mono); font-size: 8.5px; }
+    .status-chip-label { color: #d6ecff; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap; }
+    .status-chip-val { color: #67e8f9; font-weight: 700; font-family: var(--mono); font-size: 8.5px; }
     .status-chip-val.amber { color: #fbbf24; }
     .status-chip-val.green { color: #4ade80; }
     .status-chip-val.warn { color: #fca5a5; }
 
-    /* Main 3-column HUD grid */
+    /* Main Layout */
     .workspace {
       flex: 1;
       display: grid;
-      grid-template-columns: 230px 1fr 336px;
-      gap: 12px;
-      padding: 10px 14px;
+      grid-template-columns: 226px 1fr 330px;
+      gap: 10px;
+      padding: 9px 12px;
       min-height: 0;
       overflow: hidden;
     }
-
-    /* Glass panels */
     .hud-panel {
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
       border-radius: 12px;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.12), 0 8px 32px rgba(0, 0, 0, 0.48);
+      box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.12), 0 8px 30px rgba(0, 0, 0, 0.48);
     }
 
     /* Left Sidebar */
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      padding: 10px 8px;
-      min-height: 0;
-      overflow-y: auto;
-    }
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
-    }
+    .sidebar { display: flex; flex-direction: column; padding: 8px 7px; min-height: 0; overflow-y: auto; }
+    .nav-list { display: flex; flex-direction: column; gap: 3px; flex: 1; }
     .nav-btn {
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
+      gap: 9px;
+      padding: 8.5px 11px;
       border-radius: 8px;
       border: 1px solid transparent;
       background: transparent;
       color: #c2daee;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-align: left;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
     }
-    .nav-btn svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
-    .nav-btn:hover {
-      background: rgba(34, 211, 238, 0.08);
-      border-color: rgba(34, 211, 238, 0.25);
-      color: #fff;
-    }
+    .nav-btn svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.88; }
+    .nav-btn:hover { background: rgba(34, 211, 238, 0.09); border-color: rgba(34, 211, 238, 0.25); color: #fff; }
     .nav-btn.active {
-      background: linear-gradient(90deg, rgba(255, 122, 24, 0.82) 0%, rgba(168, 78, 28, 0.45) 48%, rgba(12, 54, 78, 0.65) 100%);
+      background: linear-gradient(90deg, rgba(255, 122, 24, 0.86) 0%, rgba(168, 78, 28, 0.46) 50%, rgba(12, 54, 78, 0.68) 100%);
       border-color: rgba(56, 219, 255, 0.72);
       color: #fff;
-      box-shadow: 0 0 18px rgba(255, 122, 24, 0.28), inset 0 0 14px rgba(56, 219, 255, 0.18);
+      box-shadow: 0 0 18px rgba(255, 122, 24, 0.28), inset 0 0 14px rgba(56, 219, 255, 0.16);
     }
-    .nav-sub {
-      display: block;
-      font-size: 9px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      color: #8fb4cf;
-      margin-top: 1px;
-    }
+    .nav-sub { display: block; font-size: 8.5px; font-weight: 500; color: #8fb4cf; margin-top: 1px; }
     .nav-btn.active .nav-sub { color: #ffe4b5; }
     .nav-label-wrap { flex: 1; min-width: 0; }
     .sync-footer {
-      margin-top: 10px;
-      padding: 10px 10px 6px;
+      margin-top: 8px;
+      padding: 8px 9px 4px;
       border-top: 1px solid rgba(56, 189, 248, 0.18);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 10px;
-      letter-spacing: 0.06em;
+      font-size: 9.5px;
       color: #a9cbe4;
     }
     .sync-footer strong { color: #4ade80; }
@@ -394,39 +303,50 @@
       border-radius: 12px;
       overflow: hidden;
     }
-
-    /* Giant central canvas orb */
     .orb-layer {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      pointer-events: none;
-      padding-bottom: 195px;
+      padding-bottom: 196px;
     }
     #orbCanvas {
-      width: min(560px, 92%);
-      height: min(560px, 92%);
-      max-height: calc(100% - 10px);
-      object-fit: contain;
+      width: min(520px, 92%);
+      height: min(520px, 92%);
+      max-height: calc(100% - 4px);
+      cursor: pointer;
+      filter: drop-shadow(0 0 22px rgba(255, 128, 24, 0.35));
+    }
+    .orb-hint {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 138, 0.72);
+      pointer-events: none;
+      white-space: nowrap;
+      text-shadow: 0 0 8px rgba(255, 140, 24, 0.6);
     }
 
-    /* Sub-view overlay panel (shown for non-chat tabs) */
+    /* Subview Overlay */
     .subview-overlay {
       position: absolute;
-      inset: 8px 8px 86px 8px;
-      background: rgba(5, 16, 28, 0.90);
-      border: 1px solid rgba(56, 219, 255, 0.36);
+      inset: 6px 6px 86px 6px;
+      background: rgba(5, 15, 27, 0.94);
+      border: 1px solid rgba(56, 219, 255, 0.38);
       border-radius: 12px;
-      backdrop-filter: blur(18px);
-      padding: 16px 18px;
+      backdrop-filter: blur(20px);
+      padding: 15px 17px;
       overflow-y: auto;
       z-index: 5;
       display: none;
       flex-direction: column;
-      gap: 14px;
-      box-shadow: 0 12px 44px rgba(0, 0, 0, 0.65);
+      gap: 12px;
+      box-shadow: 0 12px 46px rgba(0, 0, 0, 0.72);
     }
     .subview-overlay.open { display: flex; }
     .subview-header {
@@ -434,44 +354,44 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding-bottom: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 9px;
       border-bottom: 1px solid rgba(56, 189, 248, 0.24);
     }
-    .subview-title {
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--cyan-soft);
-    }
+    .subview-title { font-size: 14px; font-weight: 800; letter-spacing: 0.10em; text-transform: uppercase; color: var(--cyan-soft); }
+
+    /* Buttons */
     .btn-ghost {
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 6px;
-      border: 1px solid rgba(56, 189, 248, 0.36);
-      background: rgba(12, 34, 54, 0.7);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      background: rgba(12, 34, 54, 0.78);
       color: #cceaff;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
     .btn-ghost:hover { border-color: var(--cyan); color: #fff; }
     .btn-primary {
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 7px;
-      border: 1px solid rgba(255, 176, 32, 0.6);
-      background: linear-gradient(90deg, rgba(255, 122, 24, 0.9), rgba(245, 158, 11, 0.85));
+      border: 1px solid rgba(255, 176, 32, 0.7);
+      background: linear-gradient(90deg, rgba(255, 122, 24, 0.95), rgba(245, 158, 11, 0.88));
       color: #0b1118;
       font-size: 11.5px;
       font-weight: 800;
-      letter-spacing: 0.05em;
       cursor: pointer;
     }
     .btn-primary:hover { filter: brightness(1.08); }
     .btn-cyan {
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 7px;
       border: 1px solid rgba(56, 219, 255, 0.65);
-      background: linear-gradient(90deg, rgba(14, 116, 144, 0.85), rgba(6, 182, 212, 0.78));
+      background: linear-gradient(90deg, rgba(14, 116, 144, 0.9), rgba(6, 182, 212, 0.82));
       color: #f0f9ff;
       font-size: 11.5px;
       font-weight: 700;
@@ -479,453 +399,259 @@
     }
     .btn-cyan:hover { filter: brightness(1.12); }
 
-    /* Subview cards/grids */
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
     .card {
-      background: rgba(10, 26, 44, 0.78);
+      background: rgba(10, 26, 44, 0.82);
       border: 1px solid rgba(56, 189, 248, 0.22);
       border-radius: 10px;
-      padding: 12px;
+      padding: 11px 12px;
+      min-width: 0;
     }
-    .card-k { font-size: 10px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
-    .card-v { font-size: 22px; font-weight: 800; color: #fff; margin-top: 4px; font-family: var(--mono); }
+    .card-k { font-size: 9.5px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
+    .card-v { font-size: 20px; font-weight: 800; color: #fff; margin-top: 3px; font-family: var(--mono); }
     .card-v.orange { color: #fbbf24; }
     .card-v.green { color: #4ade80; }
     .card-v.cyan { color: #38bdf8; }
     .card-v.red { color: #f87171; }
+    .progress-track { height: 6px; width: 100%; border-radius: 99px; background: rgba(56, 189, 248, 0.16); overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ff7a18, #fbbf24, #22d3ee); }
+
     .list-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 9px 11px;
+      gap: 9px;
+      padding: 8px 10px;
       border-radius: 8px;
-      background: rgba(7, 20, 34, 0.75);
+      background: rgba(6, 18, 32, 0.78);
       border: 1px solid rgba(56, 189, 248, 0.16);
-      font-size: 12px;
+      font-size: 11.5px;
     }
     .list-row + .list-row { margin-top: 6px; }
-    .badge {
-      padding: 2px 8px;
-      border-radius: 99px;
-      font-size: 10px;
-      font-weight: 700;
-      font-family: var(--mono);
-      white-space: nowrap;
-    }
+    .badge { padding: 2px 8px; border-radius: 99px; font-size: 9.5px; font-weight: 700; font-family: var(--mono); white-space: nowrap; }
     .badge-ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.45); }
     .badge-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
     .badge-err { background: rgba(248, 113, 113, 0.18); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45); }
     .badge-info { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
 
-    .field-label { display: block; font-size: 11px; color: #9fc4de; margin-bottom: 5px; font-weight: 600; }
+    .field-label { display: block; font-size: 10.5px; color: #9fc4de; margin-bottom: 4px; font-weight: 600; }
     .field-input, .field-select {
       width: 100%;
-      padding: 9px 11px;
+      padding: 8px 10px;
       border-radius: 8px;
-      background: rgba(4, 14, 24, 0.9);
+      background: rgba(4, 14, 24, 0.92);
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: #f0f9ff;
-      font-size: 12.5px;
+      font-size: 12px;
       font-family: var(--mono);
       outline: none;
     }
-    .field-input:focus, .field-select:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.18); }
+    .field-input:focus, .field-select:focus { border-color: var(--cyan); }
 
-    /* Chat overlay area (bottom half of center stage) */
+    /* Table */
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th, td { padding: 7px 9px; text-align: left; border-bottom: 1px solid rgba(56, 189, 248, 0.12); white-space: nowrap; }
+    th { background: rgba(8, 28, 46, 0.9); color: #7dd3fc; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+    td.title-cell { max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    tr:hover td { background: rgba(34, 211, 238, 0.05); }
+
+    /* Chat Area */
     .chat-area {
       position: relative;
       z-index: 2;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 0 18px 6px;
+      padding: 0 16px 6px;
       max-height: 196px;
       overflow-y: auto;
-      gap: 7px;
+      gap: 6px;
       mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 100%);
     }
-    .msg-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      max-width: 78%;
-      animation: fadeUp 0.22s ease-out;
-    }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .msg-avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 800;
-    }
-    .msg-avatar.user {
-      background: linear-gradient(135deg, #0ea5e9, #1e3a8a);
-      border: 1px solid rgba(125, 211, 252, 0.7);
-      color: #fff;
-    }
+    .msg-row { display: flex; align-items: flex-start; gap: 9px; max-width: 82%; animation: fadeUp 0.2s ease-out; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .msg-avatar { width: 27px; height: 27px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; }
+    .msg-avatar.user { background: linear-gradient(135deg, #0ea5e9, #1e3a8a); border: 1px solid rgba(125, 211, 252, 0.7); color: #fff; }
     .msg-avatar.jarvis {
-      background: radial-gradient(circle, #fff3c4 0%, #ffb020 42%, #ff5a00 80%, #2a0a00 100%);
-      border: 1px solid rgba(255, 200, 90, 0.85);
-      box-shadow: 0 0 12px rgba(255, 132, 24, 0.75);
+      background: radial-gradient(circle, #fff8dc 0%, #ffb020 45%, #ff5a00 82%, #2a0a00 100%);
+      border: 1px solid rgba(255, 200, 90, 0.9);
+      box-shadow: 0 0 14px rgba(255, 132, 24, 0.8);
+      color: #421800;
+      font-size: 13px;
     }
     .msg-bubble {
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 10px;
       font-size: 12px;
-      line-height: 1.42;
+      line-height: 1.44;
       color: #ebf6ff;
-      background: rgba(15, 34, 52, 0.86);
+      background: rgba(14, 34, 52, 0.88);
       border: 1px solid rgba(125, 211, 252, 0.24);
       backdrop-filter: blur(8px);
       white-space: pre-wrap;
       word-break: break-word;
     }
-    .msg-bubble.jarvis {
-      background: rgba(10, 26, 42, 0.88);
-      border-color: rgba(255, 176, 32, 0.34);
-    }
-    .msg-bubble a { color: var(--cyan-soft); text-decoration: underline; }
+    .msg-bubble.jarvis { background: rgba(10, 26, 42, 0.90); border-color: rgba(255, 176, 32, 0.36); }
 
-    /* Bottom Command Input Bar */
-    .command-dock {
-      position: relative;
-      z-index: 6;
-      padding: 6px 14px 4px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      flex-shrink: 0;
-    }
+    /* Bottom Dock */
+    .command-dock { position: relative; z-index: 6; padding: 5px 12px 4px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
     .input-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 5px 6px 5px 14px;
+      gap: 7px;
+      padding: 5px 6px 5px 13px;
       border-radius: 10px;
-      background: rgba(8, 22, 36, 0.90);
+      background: rgba(8, 22, 36, 0.92);
       border: 1px solid rgba(56, 219, 255, 0.45);
       box-shadow: inset 0 0 16px rgba(34, 211, 238, 0.08), 0 0 22px rgba(34, 211, 238, 0.16);
     }
-    .input-row:focus-within {
-      border-color: #67e8f9;
-      box-shadow: inset 0 0 18px rgba(34, 211, 238, 0.14), 0 0 26px rgba(34, 211, 238, 0.28);
-    }
-    #commandInput {
-      flex: 1;
-      min-width: 0;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: #f0f9ff;
-      font-size: 13px;
-      padding: 6px 0;
-    }
+    .input-row:focus-within { border-color: #67e8f9; box-shadow: 0 0 26px rgba(255, 148, 36, 0.28); }
+    #commandInput { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #f0f9ff; font-size: 12.5px; padding: 6px 0; }
     #commandInput::placeholder { color: #7fa7c4; }
     .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      background: rgba(12, 32, 52, 0.72);
-      color: #bfe9ff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: all 0.18s;
+      width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(12, 32, 52, 0.75); color: #bfe9ff; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
     }
-    .icon-btn:hover { border-color: var(--cyan); color: #fff; background: rgba(20, 56, 82, 0.9); }
-    .icon-btn.active-mic {
-      border-color: var(--orange);
-      color: #fff3c4;
-      background: rgba(255, 122, 24, 0.35);
-      box-shadow: 0 0 16px rgba(255, 122, 24, 0.65);
-    }
-    .icon-btn.active-tts {
-      border-color: var(--cyan);
-      color: #a5f3fc;
-      background: rgba(6, 182, 212, 0.28);
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
-    }
+    .icon-btn.active-mic { border-color: var(--orange); color: #fff3c4; background: rgba(255, 122, 24, 0.35); box-shadow: 0 0 16px rgba(255, 122, 24, 0.65); }
+    .icon-btn.active-tts { border-color: var(--cyan); color: #a5f3fc; background: rgba(6, 182, 212, 0.28); }
     .send-btn {
-      height: 34px;
-      padding: 0 18px;
-      border-radius: 7px;
-      border: 1px solid rgba(165, 243, 252, 0.6);
-      background: linear-gradient(135deg, rgba(14, 116, 144, 0.95), rgba(34, 211, 238, 0.85));
-      color: #fff;
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      flex-shrink: 0;
-      box-shadow: 0 0 16px rgba(34, 211, 238, 0.35);
-      transition: filter 0.18s, transform 0.12s;
+      height: 34px; padding: 0 16px; border-radius: 7px; border: 1px solid rgba(165, 243, 252, 0.6);
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.95), rgba(34, 211, 238, 0.88));
+      color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer; flex-shrink: 0; box-shadow: 0 0 16px rgba(34, 211, 238, 0.35);
     }
-    .send-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
-
-    .quick-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: center;
-      font-size: 10.5px;
-      color: #93b7d2;
-    }
+    .quick-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; font-size: 10px; color: #93b7d2; }
     .qa-btn {
-      padding: 3px 10px;
-      border-radius: 5px;
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      background: rgba(9, 26, 44, 0.72);
-      color: #cbe6fa;
-      font-size: 10.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.16s;
+      padding: 3px 9px; border-radius: 5px; border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(9, 26, 44, 0.75); color: #cbe6fa; font-size: 10px; font-weight: 600; cursor: pointer;
     }
-    .qa-btn:hover {
-      border-color: var(--orange);
-      color: #fff;
-      background: rgba(255, 122, 24, 0.18);
-    }
+    .qa-btn:hover { border-color: var(--orange); color: #fff; background: rgba(255, 122, 24, 0.22); }
 
-    /* Right Telemetry Sidebar */
-    .right-rail {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      min-height: 0;
-      overflow-y: auto;
-    }
-    .rail-card {
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .rail-title {
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      color: #d6edff;
-      text-transform: uppercase;
-      padding-bottom: 5px;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
-    }
+    /* Right Telemetry Rail */
+    .right-rail { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+    .rail-card { padding: 9px 11px; display: flex; flex-direction: column; gap: 7px; }
+    .rail-title { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; color: #d6edff; text-transform: uppercase; padding-bottom: 4px; border-bottom: 1px solid rgba(56, 189, 248, 0.18); display: flex; justify-content: space-between; align-items: center; }
 
-    .wf-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    .ch-mini {
       padding: 6px 8px;
       border-radius: 7px;
-      background: rgba(5, 17, 29, 0.72);
-      border: 1px solid rgba(56, 189, 248, 0.14);
-      font-size: 10.5px;
-    }
-    .wf-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
-    .wf-name { color: #e2f2ff; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .wf-sub { font-size: 9px; color: #7fa2bd; }
-    .wf-state { font-family: var(--mono); font-size: 9px; font-weight: 700; white-space: nowrap; }
-    .wf-state.ok { color: #4ade80; }
-    .wf-state.cyan { color: #38bdf8; }
-
-    /* Telemetry rings */
-    .rings-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-    }
-    .ring-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-    .ring-wrap { position: relative; width: 58px; height: 58px; }
-    .ring-wrap svg { width: 58px; height: 58px; transform: rotate(-90deg); }
-    .ring-val {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 800;
-      line-height: 1;
-      color: #f0f9ff;
-    }
-    .ring-val span { font-size: 7.5px; color: #9fc2dc; margin-top: 2px; font-weight: 500; }
-    .ring-label { font-size: 8.5px; letter-spacing: 0.06em; color: #9bc0da; text-transform: uppercase; font-weight: 600; }
-
-    /* Metrics tiles */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-    }
-    .metric-tile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      padding: 8px 4px;
-      border-radius: 8px;
-      background: rgba(6, 18, 30, 0.8);
-      border: 1px solid rgba(56, 189, 248, 0.22);
+      background: rgba(5, 17, 29, 0.76);
+      border: 1px solid rgba(56, 189, 248, 0.16);
       cursor: pointer;
-      transition: border-color 0.18s;
+      transition: border-color 0.16s;
+    }
+    .ch-mini:hover { border-color: var(--amber); }
+    .ch-mini-top { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 700; }
+    .ch-mini-meta { display: flex; justify-content: space-between; font-size: 9px; color: #8fb4cf; font-family: var(--mono); margin-top: 2px; }
+
+    .rings-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .ring-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .ring-wrap { position: relative; width: 54px; height: 54px; }
+    .ring-wrap svg { width: 54px; height: 54px; transform: rotate(-90deg); }
+    .ring-val { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--mono); font-size: 10px; font-weight: 800; line-height: 1; }
+    .ring-val span { font-size: 7px; color: #9fc2dc; margin-top: 2px; }
+    .ring-label { font-size: 8px; color: #9bc0da; text-transform: uppercase; font-weight: 600; }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .metric-tile {
+      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 4px;
+      border-radius: 8px; background: rgba(6, 18, 30, 0.84); border: 1px solid rgba(56, 189, 248, 0.22); cursor: pointer;
     }
     .metric-tile:hover { border-color: var(--cyan); }
-    .metric-num { font-family: var(--mono); font-size: 16px; font-weight: 800; color: #fff; line-height: 1.1; }
-    .metric-lbl { font-size: 9px; color: #8fb4cf; letter-spacing: 0.04em; }
+    .metric-num { font-family: var(--mono); font-size: 15px; font-weight: 800; color: #fff; line-height: 1.1; }
+    .metric-lbl { font-size: 8.5px; color: #8fb4cf; }
 
-    /* Terminal */
     .terminal-box {
-      background: rgba(2, 9, 16, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      border-radius: 8px;
-      padding: 8px;
-      height: 108px;
-      overflow-y: auto;
-      font-family: var(--mono);
-      font-size: 10px;
-      line-height: 1.5;
-      color: #a5e8c2;
+      background: rgba(2, 9, 16, 0.94); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 8px;
+      padding: 7px; height: 96px; overflow-y: auto; font-family: var(--mono); font-size: 9.5px; line-height: 1.48; color: #a5e8c2;
     }
-    .term-line { white-space: pre-wrap; word-break: break-word; }
     .term-ts { color: #67e8f9; }
     .term-warn { color: #fbbf24; }
     .term-err { color: #fca5a5; }
 
-    /* Bottom ticker */
     .footer-ticker {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 26px;
-      padding: 0 14px;
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      color: #a8cee8;
-      background: linear-gradient(90deg, rgba(3, 12, 22, 0.95), rgba(8, 28, 44, 0.95), rgba(3, 12, 22, 0.95));
-      border-top: 1px solid rgba(34, 211, 238, 0.28);
-      flex-shrink: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      display: flex; align-items: center; justify-content: center; height: 24px; padding: 0 12px;
+      font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em; color: #a8cee8;
+      background: linear-gradient(90deg, rgba(3, 12, 22, 0.96), rgba(8, 28, 44, 0.96), rgba(3, 12, 22, 0.96));
+      border-top: 1px solid rgba(34, 211, 238, 0.28); flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* Mobile drawer toggle */
     .mobile-menu-btn {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      border-radius: 7px;
-      border: 1px solid rgba(56, 219, 255, 0.45);
-      background: rgba(8, 24, 40, 0.85);
-      color: #67e8f9;
-      cursor: pointer;
+      display: none; align-items: center; justify-content: center; width: 34px; height: 34px;
+      border-radius: 7px; border: 1px solid rgba(56, 219, 255, 0.45); background: rgba(8, 24, 40, 0.88); color: #67e8f9; cursor: pointer;
     }
 
-    /* Responsive Breakpoints */
     @media (max-width: 1180px) {
       .topbar { grid-template-columns: 260px 1fr; }
       .status-matrix { display: none; }
-      .workspace { grid-template-columns: 215px 1fr; }
+      .workspace { grid-template-columns: 210px 1fr; }
       .right-rail { display: none; }
+      .grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 760px) {
       .app-shell { max-height: none; min-height: 100vh; overflow-y: auto; }
-      .crest-pill { font-size: 9px; letter-spacing: 0.12em; padding: 3px 14px; }
+      .crest-pill { font-size: 8.5px; letter-spacing: 0.1em; padding: 3px 12px; }
       .topbar { grid-template-columns: 1fr auto; padding: 8px 10px; }
       .header-center { display: none; }
       .mobile-menu-btn { display: inline-flex; }
       .brand-title { font-size: 16px; }
       .brand-orb { width: 42px; height: 42px; }
       .workspace { grid-template-columns: 1fr; padding: 8px; overflow: visible; }
-      .sidebar {
-        display: none;
-        position: fixed;
-        inset: 74px 12px 12px 12px;
-        z-index: 50;
-        background: rgba(5, 16, 28, 0.98);
-      }
+      .sidebar { display: none; position: fixed; inset: 70px 12px 12px 12px; z-index: 60; background: rgba(5, 16, 28, 0.98); }
       .sidebar.mobile-open { display: flex; }
-      .center-stage { min-height: 560px; }
-      .orb-layer { padding-bottom: 185px; }
+      .center-stage { min-height: 580px; }
+      .orb-layer { padding-bottom: 186px; }
       .msg-row { max-width: 96%; }
-      .grid-2, .grid-4 { grid-template-columns: 1fr; }
-      .footer-ticker { font-size: 8.5px; letter-spacing: 0.06em; }
+      .grid-2, .grid-3, .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .footer-ticker { font-size: 8px; letter-spacing: 0.04em; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Crest -->
     <div class="crest-strip">
-      <div class="crest-pill">JARVIS AI // PERSONAL OPERATING SYSTEM &amp; CENTRAL COMMAND</div>
+      <div class="crest-pill">JARVIS AI // MAHAMANTRA OPERATING SYSTEM &amp; CENTRAL COMMAND</div>
     </div>
 
-    <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
         <svg class="brand-orb" viewBox="0 0 80 80" fill="none" aria-hidden="true">
           <g class="spin-slow">
-            <circle cx="40" cy="40" r="34" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="6 4" opacity="0.85" />
-            <circle cx="40" cy="40" r="28" stroke="#38bdf8" stroke-width="2" stroke-dasharray="14 6 4 6" />
+            <circle cx="40" cy="40" r="35" stroke="#ff9933" stroke-width="1.6" stroke-dasharray="6 4" opacity="0.9" />
+            <circle cx="40" cy="40" r="29" stroke="#22d3ee" stroke-width="1.8" stroke-dasharray="14 6 3 6" />
           </g>
           <g class="spin-rev">
-            <circle cx="40" cy="40" r="21" stroke="#67e8f9" stroke-width="1.8" stroke-dasharray="9 5" />
-            <polygon points="40,19 58,50 22,50" stroke="#22d3ee" stroke-width="1.2" opacity="0.7" fill="none" />
+            <circle cx="40" cy="40" r="22" stroke="#ffe08a" stroke-width="1.6" stroke-dasharray="8 5" />
+            <polygon points="40,18 59,51 21,51" stroke="#ffb020" stroke-width="1.1" opacity="0.75" fill="none" />
           </g>
-          <circle cx="40" cy="40" r="11" fill="url(#coreCyan)" />
-          <circle cx="40" cy="40" r="6" fill="#e0faff" />
+          <circle cx="40" cy="40" r="13" fill="url(#coreOm)" />
+          <text x="40" y="45" text-anchor="middle" fill="#2a1000" font-size="14" font-weight="900">ॐ</text>
           <defs>
-            <radialGradient id="coreCyan" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="45%" stop-color="#22d3ee" />
-              <stop offset="100%" stop-color="#0369a1" stop-opacity="0.2" />
+            <radialGradient id="coreOm" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff8d6" />
+              <stop offset="55%" stop-color="#ffb020" />
+              <stop offset="100%" stop-color="#ff6a00" />
             </radialGradient>
           </defs>
         </svg>
         <div>
-          <div class="brand-title">JARVIS // OS v5.0</div>
-          <div class="brand-sub">CENTRAL INTELLIGENCE &amp; AUTOMATION</div>
+          <div class="brand-title">JARVIS // OS v5.2</div>
+          <div class="brand-sub">MAHAMANTRA INTELLIGENCE &amp; AUTOMATION</div>
           <div class="sys-pill"><span class="dot-pulse"></span>SYS: OPTIMAL // LIVE 24/7</div>
         </div>
       </div>
 
       <div class="header-center">
-        <div class="cmd-shell-pill" id="focusCmdBtn" title="Click to type or speak a command">
+        <div class="cmd-shell-pill" id="focusCmdBtn">
           <span class="cmd-shell-text">[ JARVIS COMMAND SHELL: VOICE &amp; TEXT INPUT... ]</span>
-          <div class="mini-wave" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span>
-          </div>
+          <div class="mini-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
         </div>
-        <div class="mantra-badge" id="mantraBadge">MANTRA SYSTEM: ONLINE // LISTENING...</div>
+        <div class="mantra-badge" id="mantraBadge">ॐ महामंत्र प्रणाली: सक्रिय // LISTENING...</div>
       </div>
 
       <div class="status-matrix">
@@ -935,48 +661,49 @@
         </div>
         <div class="status-chip" data-nav="social">
           <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><path d="M12 12c2-3 4-4 6-4a4 4 0 0 1 0 8c-2 0-4-1-6-4zm0 0c-2-3-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1 6-4z"/></svg>
-          <div class="status-chip-meta"><div class="status-chip-label">META GRAPH API</div><div class="status-chip-val">[AUTHORIZED]</div></div>
+          <div class="status-chip-meta"><div class="status-chip-label">META GRAPH API</div><div class="status-chip-val" id="metaHeaderStatus">[STANDBY]</div></div>
         </div>
         <div class="status-chip" data-nav="github">
           <svg viewBox="0 0 24 24" fill="none" stroke="#e2f2ff" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-          <div class="status-chip-meta"><div class="status-chip-label">GITHUB REPO</div><div class="status-chip-val green">[SYNCED]</div></div>
+          <div class="status-chip-meta"><div class="status-chip-label">GITHUB SYNC</div><div class="status-chip-val green" id="ghHeaderStatus">[LIVE]</div></div>
         </div>
-        <div class="status-chip" data-nav="cloud">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-          <div class="status-chip-meta"><div class="status-chip-label">RENDER HOST</div><div class="status-chip-val">[ONLINE]</div></div>
+        <div class="status-chip" data-nav="channels">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10,9 16,12 10,15" fill="#ef4444"/></svg>
+          <div class="status-chip-meta"><div class="status-chip-label">CHANNELS</div><div class="status-chip-val green" id="chHeaderStatus">[3 ACTIVE]</div></div>
         </div>
         <div class="status-chip" data-nav="apikeys">
           <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.4L12 16.5 5.7 21l2.3-7.4-6-4.4h7.6L12 2z"/></svg>
-          <div class="status-chip-meta"><div class="status-chip-label">GEMINI AI</div><div class="status-chip-val amber" id="geminiHeaderStatus">[CHECKING...]</div></div>
+          <div class="status-chip-meta"><div class="status-chip-label">AI ENGINE</div><div class="status-chip-val amber" id="geminiHeaderStatus">[CHECKING]</div></div>
         </div>
-        <div class="status-chip" data-nav="analytics">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <div class="status-chip-meta"><div class="status-chip-label">LATENCY:</div><div class="status-chip-val amber" id="latencyChip">14ms</div></div>
+        <div class="status-chip" data-nav="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <div class="status-chip-meta"><div class="status-chip-label">REPORTS</div><div class="status-chip-val green">[CSV / JSON]</div></div>
         </div>
       </div>
 
-      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
     </header>
 
-    <!-- Main 3-Column Workspace -->
     <div class="workspace">
-      <!-- Left Sidebar -->
       <aside class="hud-panel sidebar" id="sidebar">
         <nav class="nav-list">
           <button class="nav-btn" data-tab="overview">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
-            <span class="nav-label-wrap">OVERVIEW / HOME</span>
+            <span class="nav-label-wrap">OVERVIEW / DASHBOARD</span>
           </button>
           <button class="nav-btn active" data-tab="chat">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             <span class="nav-label-wrap">JARVIS VOICE &amp; CHAT</span>
-            <div class="mini-wave" style="height:14px" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
           </button>
-          <button class="nav-btn" data-tab="pipelines">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-            <span class="nav-label-wrap">AUTOMATION PIPELINES</span>
+          <button class="nav-btn" data-tab="channels">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10,9 16,12 10,15" fill="currentColor"/></svg>
+            <span class="nav-label-wrap">CHANNELS &amp; TARGETS<span class="nav-sub">Ch1 · Ch2 · Ch3 · Queue</span></span>
+          </button>
+          <button class="nav-btn" data-tab="reports">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="nav-label-wrap">REPORTS &amp; DOWNLOADS<span class="nav-sub">Excel CSV · JSON · TXT</span></span>
           </button>
           <button class="nav-btn" data-tab="social">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
@@ -988,19 +715,15 @@
           </button>
           <button class="nav-btn" data-tab="github">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-            <span class="nav-label-wrap">GITHUB REPOS &amp; WEBHOOKS</span>
-          </button>
-          <button class="nav-btn" data-tab="cloud">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-            <span class="nav-label-wrap">CLOUD RUNNER</span>
+            <span class="nav-label-wrap">GITHUB &amp; ECOSYSTEM</span>
           </button>
           <button class="nav-btn" data-tab="analytics">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            <span class="nav-label-wrap">DATA &amp; LOG ANALYTICS</span>
+            <span class="nav-label-wrap">ERRORS &amp; PENDING META</span>
           </button>
           <button class="nav-btn" data-tab="apikeys">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-            <span class="nav-label-wrap">API KEYS</span>
+            <span class="nav-label-wrap">AI KEYS &amp; CONNECT<span class="nav-sub">Gemini · Groq · OpenRouter</span></span>
           </button>
           <button class="nav-btn" data-tab="settings">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1008,31 +731,28 @@
           </button>
         </nav>
         <div class="sync-footer">
-          <span>MOBILE &amp; PC SYNC: <strong>ACTIVE</strong></span>
+          <span>LIVE SYNC: <strong id="liveSyncState">GITHUB</strong></span>
           <span class="dot-pulse"></span>
         </div>
       </aside>
 
-      <!-- Center Stage -->
       <main class="center-stage">
         <div class="orb-layer">
-          <canvas id="orbCanvas" width="760" height="760" aria-label="Jarvis Mantra Core Orb"></canvas>
+          <div class="orb-hint">ॐ महामंत्र कोर — क्लिक करके कमांड बोलें या नीचे टाइप करें</div>
+          <canvas id="orbCanvas" width="880" height="880" aria-label="Mahamantra Rotating Reactor Orb"></canvas>
         </div>
 
-        <!-- Overlay panel for non-chat tabs -->
         <section class="subview-overlay" id="subviewOverlay" aria-live="polite"></section>
 
-        <!-- Live Chat Feed -->
         <div class="chat-area" id="chatArea"></div>
 
-        <!-- Command Input Bar -->
         <div class="command-dock">
           <div class="input-row">
-            <input id="commandInput" type="text" placeholder="Speak or type command to Jarvis... (e.g. /status, /schedule, आज कितने वीडियो अपलोड हुए?)" autocomplete="off" />
-            <button class="icon-btn" id="micBtn" title="Voice Input (Hindi/English)">
+            <input id="commandInput" type="text" placeholder="Jarvis से कुछ भी बोलें या टाइप करें... (/channels, /pending, /status, /schedule, /download)" autocomplete="off" />
+            <button class="icon-btn" id="micBtn" title="Voice Input (Hindi / English)">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
             </button>
-            <button class="icon-btn active-tts" id="ttsBtn" title="Toggle Jarvis Voice Replies (TTS)">
+            <button class="icon-btn active-tts" id="ttsBtn" title="Voice Replies (TTS)">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="16" y1="7" x2="16" y2="17"/><line x1="20" y1="10" x2="20" y2="14"/></svg>
             </button>
             <button class="send-btn" id="sendBtn">
@@ -1041,57 +761,54 @@
             </button>
           </div>
           <div class="quick-row">
-            <span>Quick Actions:</span>
-            <button class="qa-btn" data-cmd="Deploy cross-platform automation pipeline for AutoTube">Deploy Pipeline</button>
-            <button class="qa-btn" data-cmd="/status">AutoTube Status</button>
-            <button class="qa-btn" data-cmd="/schedule">Check Schedule</button>
-            <button class="qa-btn" data-cmd="/failed">Check Failed</button>
-            <button class="qa-btn" data-cmd="Check Meta Token">Check Meta Token</button>
-            <button class="qa-btn" data-cmd="System Diagnostics">System Diagnostics</button>
+            <span>Quick:</span>
+            <button class="qa-btn" data-cmd="/channels">Channels Report</button>
+            <button class="qa-btn" data-cmd="/pending">Pending / Required</button>
+            <button class="qa-btn" data-cmd="/performance">Performance</button>
+            <button class="qa-btn" data-cmd="/schedule">IST Schedule</button>
+            <button class="qa-btn" data-cmd="/failed">Failed Errors</button>
+            <button class="qa-btn" data-action="csv">⬇ CSV Download</button>
+            <button class="qa-btn" data-action="burst">⚡ Pulse Orb</button>
           </div>
         </div>
       </main>
 
-      <!-- Right Telemetry Rail -->
       <aside class="right-rail">
         <div class="hud-panel rail-card">
-          <div class="rail-title">ACTIVE AUTOMATION WORKFLOWS</div>
-          <div class="wf-row">
-            <div class="wf-left">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="#38bdf8"><path d="M8 5v14l11-7z"/></svg>
-              <div style="min-width:0">
-                <div class="wf-name">Video Multi-Post Pipeline</div>
-                <div class="wf-sub">(FB, Insta, YouTube)</div>
-              </div>
-            </div>
-            <span class="wf-state ok">ACTIVE [100%]</span>
+          <div class="rail-title">
+            <span>CHANNEL PERFORMANCE</span>
+            <button class="qa-btn" style="padding:1px 6px;font-size:8.5px" data-nav="channels">ALL →</button>
           </div>
-          <div class="wf-row">
-            <div class="wf-left">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e2f2ff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
-              <div class="wf-name">GitHub Repo Auto-Sync</div>
-            </div>
-            <span class="wf-state cyan">SYNCED</span>
-          </div>
-          <div class="wf-row">
-            <div class="wf-left">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-              <div class="wf-name">Telegram Bot Webhook</div>
-            </div>
-            <span class="wf-state ok">LISTENING (200 OK)</span>
-          </div>
-          <div class="wf-row">
-            <div class="wf-left">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-              <div class="wf-name">Render Cloud Instance</div>
-            </div>
-            <span class="wf-state cyan">ONLINE (24/7)</span>
+          <div id="railChannels"></div>
+        </div>
+
+        <div class="hud-panel rail-card">
+          <div class="rail-title">LIVE QUEUE &amp; TODAY'S STATS</div>
+          <div class="metrics-grid">
+            <div class="metric-tile" data-nav="overview"><div class="metric-num" id="mUploaded" style="color:#4ade80">24</div><div class="metric-lbl">Uploaded</div></div>
+            <div class="metric-tile" data-nav="channels"><div class="metric-num" id="mReady" style="color:#38bdf8">13</div><div class="metric-lbl">Pending</div></div>
+            <div class="metric-tile" data-nav="social"><div class="metric-num" id="mScheduled" style="color:#fbbf24">5</div><div class="metric-lbl">Scheduled</div></div>
+            <div class="metric-tile" data-nav="analytics"><div class="metric-num" id="mFailed" style="color:#f87171">2</div><div class="metric-lbl">Failed</div></div>
           </div>
         </div>
 
         <div class="hud-panel rail-card">
-          <div class="rail-title">REAL-TIME TELEMETRY &amp; SERVER HEALTH</div>
+          <div class="rail-title">SYSTEM TELEMETRY &amp; HEALTH</div>
           <div class="rings-grid">
+            <div class="ring-item">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="5"/><circle id="ringSuccess" cx="32" cy="32" r="26" fill="none" stroke="#4ade80" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="13"/></svg>
+                <div class="ring-val" id="valSuccess">92%</div>
+              </div>
+              <div class="ring-label">Success</div>
+            </div>
+            <div class="ring-item">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,154,32,0.16)" stroke-width="5"/><circle id="ringMeta" cx="32" cy="32" r="26" fill="none" stroke="#ff9933" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="65"/></svg>
+                <div class="ring-val" id="valMeta">38%</div>
+              </div>
+              <div class="ring-label">Meta OK</div>
+            </div>
             <div class="ring-item">
               <div class="ring-wrap">
                 <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="5"/><circle id="ringCpu" cx="32" cy="32" r="26" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="140"/></svg>
@@ -1101,50 +818,10 @@
             </div>
             <div class="ring-item">
               <div class="ring-wrap">
-                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="5"/><circle id="ringRam" cx="32" cy="32" r="26" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="114"/></svg>
-                <div class="ring-val">2.4GB<span>/8GB</span></div>
-              </div>
-              <div class="ring-label">RAM</div>
-            </div>
-            <div class="ring-item">
-              <div class="ring-wrap">
-                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,154,32,0.16)" stroke-width="5"/><circle id="ringQuota" cx="32" cy="32" r="26" fill="none" stroke="#ff8a1f" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="5"/></svg>
-                <div class="ring-val">98%<span>Left</span></div>
-              </div>
-              <div class="ring-label">API QUOTA</div>
-            </div>
-            <div class="ring-item">
-              <div class="ring-wrap">
-                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="5"/><circle id="ringNet" cx="32" cy="32" r="26" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="48"/></svg>
+                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="5"/><circle id="ringNet" cx="32" cy="32" r="26" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="42"/></svg>
                 <div class="ring-val" id="valNet">142<span>Mbps</span></div>
               </div>
-              <div class="ring-label">NETWORK</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="hud-panel rail-card">
-          <div class="rail-title">AUTOTUBE &amp; PUBLISHING METRICS</div>
-          <div class="metrics-grid">
-            <div class="metric-tile" data-nav="social">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="#ef4444"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10,9 16,12 10,15" fill="#fff"/></svg>
-              <div class="metric-num" id="mUploaded">21</div>
-              <div class="metric-lbl">YT Live</div>
-            </div>
-            <div class="metric-tile" data-nav="pipelines">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-              <div class="metric-num" id="mReady">16</div>
-              <div class="metric-lbl">Ready</div>
-            </div>
-            <div class="metric-tile" data-nav="telegram">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-              <div class="metric-num" id="mScheduled">5</div>
-              <div class="metric-lbl">IST Slots</div>
-            </div>
-            <div class="metric-tile" data-nav="analytics">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              <div class="metric-num" id="mFailed">2</div>
-              <div class="metric-lbl">Failed</div>
+              <div class="ring-label">NET</div>
             </div>
           </div>
         </div>
@@ -1156,241 +833,367 @@
       </aside>
     </div>
 
-    <!-- Bottom Ticker -->
-    <footer class="footer-ticker">
-      SYSTEM TELEMETRY: ALL NODES ONLINE &nbsp;//&nbsp; AUTOTUBE QUEUE: 39 TOTAL (21 UPLOADED · 16 READY · 5 SCHEDULED) &nbsp;//&nbsp; MOBILE &amp; PC SYNCED &nbsp;//&nbsp; SECURE ENCRYPTED ENVIRONMENT
+    <footer class="footer-ticker" id="footerTicker">
+      ॐ महामंत्र प्रणाली सक्रिय // AUTOTUBE LIVE: 39 TOTAL (24 UPLOADED · 13 PENDING · 5 SCHEDULED · 2 FAILED) // CH1 · CH2 · CH3 CONNECTED
     </footer>
   </div>
 
   <script>
-    // === REAL DATA SNAPSHOT FROM hemrajfamda/autotube-multiplatform/queue.json ===
-    const AUTOTUBE_DATA = {
-      repo: "hemrajfamda/autotube-multiplatform",
-      jarvisRepo: "hemrajfamda/OpenJarvis",
-      counts: { total: 39, uploaded: 21, ready: 16, failed: 2, scheduled: 5 },
-      uploaded: [
-        { job_id: "AT-B9AA8A0D607C", title: "How Internet Actually Works | आपका इंटरनेट सैटेलाइट से नहीं, समुद्र से चलता है!", url: "https://youtu.be/YjBK63u8JRw" },
-        { job_id: "AT-A57C167636F7", title: "Digital Arrest Scam Explained | वीडियो कॉल से गिरफ्तारी का पूरा सच!", url: "https://youtu.be/27yX7cJf-JI" },
-        { job_id: "AT-3A5D95962436", title: "World's Fastest 400 km/h Train | 453 km/h की रफ़्तार वाली नई बुलेट ट्रेन!", url: "https://youtu.be/2wI2oPjB-yM" },
-        { job_id: "AT-2D4488DFA692", title: "World's Longest Immersed Tunnel | समुद्र के नीचे रखी जा रही 18 km सुरंग!", url: "https://youtu.be/9OKsuQa7Czk" },
-        { job_id: "AT-D7686114DFEC", title: "Video 1: Brahmaputra Underwater Tunnel", url: "https://youtu.be/8IMPu58S3kg" },
-        { job_id: "AT-D6B28F070363", title: "What If Earth Stops For 1 Second | धरती 1 सेकंड रुक जाए तो?", url: "https://youtu.be/UZV0vrQgVmI" },
-        { job_id: "AT-5F0F05F6AD2C", title: "Deepest Hole On Earth | दुनिया का सबसे गहरा बोरवेल क्यों बंद हुआ?", url: "https://youtu.be/pahMBIryEE8" }
-      ],
-      scheduled: [
-        { job_id: "AT-85AE562885CB", title: "Awake Brain Surgery | दिमाग के ऑपरेशन में दर्द क्यों नहीं होता?", scheduled_at: "2026-12-25 15:00 IST" },
-        { job_id: "AT-E8808A4CAB34", title: "How ATM Counts Notes & Catches Fake Cash | एटीएम का असली मैकेनिज्म!", scheduled_at: "2026-12-25 18:00 IST" },
-        { job_id: "AT-66C976C09C09", title: "Airplane Black Box Secrets | क्रैश में भी क्यों नहीं टूटता ब्लैक बॉक्स?", scheduled_at: "2026-12-26 09:00 IST" },
-        { job_id: "AT-0F1C2EA2F1EB", title: "Air India ₹2.5 Crore Parts Scam | एयरपोर्ट से विमान के पुर्जे कैसे गायब हुए?", scheduled_at: "2026-12-26 15:00 IST" },
-        { job_id: "AT-6920697F42E2", title: "₹150 Crore Helicopter Defense Scam | दिल्ली पुलिस ने कैसे खोला पोल?", scheduled_at: "2026-12-26 18:00 IST" }
-      ],
-      failed: [
-        { job_id: "ERR-1", title: "Untitled Video", error: "invalid_request: Missing required parameter: refresh_token" },
-        { job_id: "ERR-2", title: "Untitled Video", error: "HttpError 403: YouTube Data API v3 has not been used in project" }
-      ]
-    };
+    // === EMBEDDED FRESH SNAPSHOT (auto-refreshed live from GitHub queue.json) ===
+    const AUTOTUBE_DATA = {"repo": "hemrajfamda/autotube-multiplatform", "counts": {"total": 39, "uploaded": 24, "ready": 13, "needs_metadata": 8, "failed": 2, "scheduled": 5}, "channels": {"channel1": {"total": 13, "uploaded": 8, "ready": 5, "needs_metadata": 5, "scheduled": 0, "failed": 0, "ig_published": 0, "ig_failed": 0, "fb_published": 0, "fb_failed": 0}, "channel2": {"total": 9, "uploaded": 7, "ready": 2, "needs_metadata": 2, "scheduled": 0, "failed": 0, "ig_published": 0, "ig_failed": 0, "fb_published": 0, "fb_failed": 0}, "channel3": {"total": 10, "uploaded": 4, "ready": 6, "needs_metadata": 1, "scheduled": 5, "failed": 0, "ig_published": 0, "ig_failed": 2, "fb_published": 0, "fb_failed": 2}, "default": {"total": 3, "uploaded": 1, "ready": 0, "needs_metadata": 0, "scheduled": 0, "failed": 2, "ig_published": 0, "ig_failed": 0, "fb_published": 0, "fb_failed": 0}, "legacy--1005846537911": {"total": 4, "uploaded": 4, "ready": 0, "needs_metadata": 0, "scheduled": 0, "failed": 0, "ig_published": 0, "ig_failed": 0, "fb_published": 0, "fb_failed": 0}}, "daily_uploads": {"2026-12-20": 2, "2026-12-21": 3, "2026-12-22": 5, "2026-12-23": 5, "2026-12-24": 9}, "videos": [{"job_id": "ID-1", "channel": "default", "title": "Untitled Video", "status": "failed", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-20 12:35:11", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": "('invalid_request: Missing required parameter: refresh_token', {'error': 'invalid_request', 'error_description': 'Missin"}, {"job_id": "ID-2", "channel": "default", "title": "Untitled Video", "status": "failed", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-20 13:52:15", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": "<HttpError 403 when requesting None returned \"YouTube Data API v3 has not been used in project 230382767516 before or it"}, {"job_id": "ID-3", "channel": "default", "title": "Untitled Video", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-20 15:43:13", "youtube_url": "https://youtu.be/QrW373tmpoA", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-55B1F88B0233", "channel": "legacy--1005846537911", "title": "Deep Ocean Mission: भारत का 6000 मीटर गहरा मिशन! #shorts #india #science", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-20 22:11:38", "youtube_url": "https://youtu.be/s6LqBeuvxMg", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-B33B90F97331", "channel": "legacy--1005846537911", "title": "Antonov An-225 Mriya: दुनिया का सबसे बड़ा कार्गो विमान! #shorts #aviation #history", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-21 16:32:12", "youtube_url": "https://youtu.be/EbXp68Pj6vY", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-9A2E049186BE", "channel": "legacy--1005846537911", "title": "Deep Ocean Mission: भारत का 6000 मीटर गहरा मिशन! #shorts #india #science", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-21 16:32:14", "youtube_url": "https://youtu.be/jdrKQhlM4Zc", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-5C225FD74704", "channel": "legacy--1005846537911", "title": "Artificial Waterfall: चीन की इमारत से गिरता 108m झरना! #shorts #china #engineering", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-21 16:32:16", "youtube_url": "https://youtu.be/RDfCkC9AmjI", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-4B8CC076BFFF", "channel": "channel2", "title": "India's First Underwater Tunnel | ब्रह्मपुत्र नदी के नीचे दौड़ेगी ट्रेन! #shorts #india #engineering", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-22 02:44:50", "youtube_url": "https://youtu.be/p9uDy0fwORk", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-664408789BB7", "channel": "channel2", "title": "First Train To Sikkim | हिमालय को चीरकर पहुँचेगी पहली ट्रेन! #shorts #indianrailways #sikkim", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-22 02:44:52", "youtube_url": "https://youtu.be/yzsIdmy-oyU", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-4D2749E4956C", "channel": "channel1", "title": "A Sea of Solar Panels in the Rajasthan Desert! ☀️⚡ Bhadla Solar Park, India", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-22 02:44:54", "youtube_url": "https://youtu.be/uw8FWEGrx_0", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-1F1BFC8797C5", "channel": "channel1", "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-22 23:46:09", "youtube_url": "https://youtu.be/Z-rncXlhoBY", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-30351CB1117E", "channel": "channel1", "title": "Mars Without A Spacesuit | बिना स्पेस सूट के मंगल पर खड़े हों तो? #shorts #mars #space", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-23 09:00:38", "youtube_url": "https://youtu.be/G1cb_Xgxgu4", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-2839A7987525", "channel": "channel2", "title": "Title ram", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-22 23:46:34", "youtube_url": "https://youtu.be/HudFanZqGdo", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-13454ACD10DF", "channel": "channel1", "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-23 15:00:35", "youtube_url": "https://youtu.be/YyNydZDo9Fg", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-EABEADF033F9", "channel": "channel1", "title": "Mars Without A Spacesuit | बिना स्पेस सूट के मंगल पर खड़े हों तो? #shorts #mars #space", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-23 18:00:47", "youtube_url": "https://youtu.be/nSHOR0yl3n4", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-5F0F05F6AD2C", "channel": "channel1", "title": "Deepest Hole On Earth | दुनिया का सबसे गहरा बोरवेल क्यों बंद हुआ? #shorts #facts #science", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 09:01:24", "youtube_url": "https://youtu.be/pahMBIryEE8", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-D6B28F070363", "channel": "channel1", "title": "What If Earth Stops For 1 Second | धरती 1 सेकंड रुक जाए तो? #shorts #earth #whatif", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 15:01:15", "youtube_url": "https://youtu.be/UZV0vrQgVmI", "instagram_status": "skipped", "facebook_status": "skipped", "error": ""}, {"job_id": "AT-9CE2DCF72BE6", "channel": "channel1", "title": "What If The Moon Disappeared | चाँद गायब हो जाए तो क्या होगा? #shorts #moon #space", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 18:01:08", "youtube_url": "https://youtu.be/pis_swbo8uo", "instagram_status": "skipped", "facebook_status": "skipped", "error": ""}, {"job_id": "AT-D7686114DFEC", "channel": "channel2", "title": "Video 1: Brahmaputra Underwater Tunnel", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-23 15:01:10", "youtube_url": "https://youtu.be/8IMPu58S3kg", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-B3BF1DA69DD6", "channel": "channel1", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 12:21:24", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-EA60DCA15937", "channel": "channel1", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 12:21:24", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-97D5D5DC1EF5", "channel": "channel1", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 12:21:24", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-669780FF973B", "channel": "channel1", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 12:21:24", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-6A1D06AE1A2F", "channel": "channel1", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 12:21:24", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-2D4488DFA692", "channel": "channel2", "title": "World's Longest Immersed Tunnel | समुद्र के नीचे रखी जा रही 18 km सुरंग! #shorts #engineering #tunne", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 10:20:37", "youtube_url": "https://youtu.be/9OKsuQa7Czk", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-3A5D95962436", "channel": "channel2", "title": "World's Fastest 400 km/h Train | 453 km/h की रफ़्तार वाली नई बुलेट ट्रेन! #shorts #train #bullettrai", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 15:01:20", "youtube_url": "https://youtu.be/2wI2oPjB-yM", "instagram_status": "skipped", "facebook_status": "skipped", "error": ""}, {"job_id": "AT-D5FC190D10D1", "channel": "channel2", "title": "India's First Vertical-Lift Sea Bridge | हवा में उठने वाला रेलवे ब्रिज! #shorts #indianrailways #pam", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 18:01:27", "youtube_url": "https://youtu.be/rtS2TiSY_PM", "instagram_status": "skipped", "facebook_status": "skipped", "error": ""}, {"job_id": "AT-6B5E3E96C3EB", "channel": "channel2", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 12:37:30", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-F9647CAFB479", "channel": "channel2", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 12:37:30", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-BD179B250E98", "channel": "channel3", "title": "​Title:", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-23 18:02:08", "youtube_url": "https://youtu.be/QcOUFC4nN8w", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-A57C167636F7", "channel": "channel3", "title": "Digital Arrest Scam Explained | वीडियो कॉल से गिरफ्तारी का पूरा सच! #shorts #scamalert #cybercrime", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 09:02:38", "youtube_url": "https://youtu.be/27yX7cJf-JI", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-B9AA8A0D607C", "channel": "channel3", "title": "How Internet Actually Works | आपका इंटरनेट सैटेलाइट से नहीं, समुद्र से चलता है! #shorts #internet #t", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 15:02:02", "youtube_url": "https://youtu.be/YjBK63u8JRw", "instagram_status": "failed", "facebook_status": "failed", "error": "IG container creation failed: Meta API Error (100/33): Unsupported post request. Object with ID '828742553651608' does n"}, {"job_id": "AT-CD9E1B59C9A9", "channel": "channel3", "title": "Energy Drink Effects In 24 Hours | एनर्जी ड्रिंक पीने के 24 घंटे बाद शरीर में क्या होता है? #shorts", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 18:01:34", "youtube_url": "https://youtu.be/MrhvCEXhU-M", "instagram_status": "failed", "facebook_status": "failed", "error": "IG container creation failed: Meta API Error (190/463): Error validating access token: Session has expired on Thursday, "}, {"job_id": "AT-6D323F0604D8", "channel": "channel3", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 17:37:37", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-85AE562885CB", "channel": "channel3", "title": "Awake Brain Surgery | दिमाग के ऑपरेशन में दर्द क्यों नहीं होता? #shorts #science #medical", "status": "ready", "needs_metadata": false, "scheduled_at": "2026-12-25 15:00:00", "uploaded_at": "2026-12-23 23:33:16", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-E8808A4CAB34", "channel": "channel3", "title": "How ATM Counts Notes & Catches Fake Cash | एटीएम का असली मैकेनिज्म! #shorts #tech #science", "status": "ready", "needs_metadata": false, "scheduled_at": "2026-12-25 18:00:00", "uploaded_at": "2026-12-23 23:33:20", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-66C976C09C09", "channel": "channel3", "title": "Airplane Black Box Secrets | क्रैश में भी क्यों नहीं टूटता ब्लैक बॉक्स? #shorts #aviation #science", "status": "ready", "needs_metadata": false, "scheduled_at": "2026-12-26 09:00:00", "uploaded_at": "2026-12-23 23:33:24", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-0F1C2EA2F1EB", "channel": "channel3", "title": "Air India ₹2.5 Crore Parts Scam | एयरपोर्ट से विमान के पुर्जे कैसे गायब हुए? #shorts #india #news", "status": "ready", "needs_metadata": false, "scheduled_at": "2026-12-26 15:00:00", "uploaded_at": "2026-12-23 23:33:32", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-6920697F42E2", "channel": "channel3", "title": "₹150 Crore Helicopter Defense Scam | दिल्ली पुलिस ने कैसे खोला पोल? #shorts #scam #india", "status": "ready", "needs_metadata": false, "scheduled_at": "2026-12-26 18:00:00", "uploaded_at": "2026-12-23 23:33:36", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}]};
 
-    // === STATE ===
+    // === USER PREFERENCES & STATE ===
+    const DEFAULT_TARGETS = { channel1: 3, channel2: 3, channel3: 3 };
+    let savedTargets = {};
+    try { savedTargets = JSON.parse(localStorage.getItem("jarvis_ch_targets") || "{}"); } catch (_) {}
+
     const state = {
       activeTab: "chat",
       orbMode: "idle", // idle | listening | thinking | speaking
-      orbEnergy: 0.25,
+      orbSpeedMode: localStorage.getItem("jarvis_orb_speed") || "dynamic", // calm | dynamic | turbo
+      burstUntil: 0,
+      burstStrength: 0,
       ttsEnabled: true,
       voiceLang: localStorage.getItem("jarvis_voice_lang") || "hi-IN",
+      // Hybrid AI keys (server first; optional vault fallback for Static Site / Local)
+      provider: localStorage.getItem("jarvis_ai_provider") || "gemini", // gemini | groq | openrouter
       geminiModel: localStorage.getItem("jarvis_gemini_model") || "gemini-2.5-flash",
+      browserKey: localStorage.getItem("jarvis_browser_ai_key") || "",
       serverGemini: false,
       serverModel: "",
       hostMode: "checking", // checking | server | missing_key | static
       pinRequired: false,
       accessPin: localStorage.getItem("jarvis_access_pin") || "",
+      channelTargets: Object.assign({}, DEFAULT_TARGETS, savedTargets),
+      channelFilter: "all",
+      statusFilter: "all",
+      searchQuery: "",
+      repos: [],
       isListening: false,
-      recognition: null
+      recognition: null,
+      lastSyncSource: "snapshot"
     };
 
-    // === DOM REFS ===
     const orbCanvas = document.getElementById("orbCanvas");
     const ctx = orbCanvas.getContext("2d");
     const chatArea = document.getElementById("chatArea");
     const commandInput = document.getElementById("commandInput");
-    const sendBtn = document.getElementById("sendBtn");
-    const micBtn = document.getElementById("micBtn");
-    const ttsBtn = document.getElementById("ttsBtn");
     const mantraBadge = document.getElementById("mantraBadge");
     const terminalBox = document.getElementById("terminalBox");
     const subviewOverlay = document.getElementById("subviewOverlay");
     const geminiHeaderStatus = document.getElementById("geminiHeaderStatus");
     const sidebar = document.getElementById("sidebar");
 
-    // === LOGGING ===
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
     function logEvent(msg, level = "ok") {
-      const now = new Date();
-      const ts = now.toTimeString().slice(0, 8);
+      const ts = new Date().toTimeString().slice(0, 8);
       const div = document.createElement("div");
-      div.className = "term-line";
       const cls = level === "warn" ? "term-warn" : level === "err" ? "term-err" : "";
       div.innerHTML = `<span class="term-ts">[${ts}]</span> <span class="${cls}">${escapeHtml(msg)}</span>`;
       terminalBox.appendChild(div);
       terminalBox.scrollTop = terminalBox.scrollHeight;
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    // === ORB REACTION CONTROL ===
+    function triggerOrbBurst(ms = 2400, strength = 1.0) {
+      state.burstUntil = Math.max(state.burstUntil, Date.now() + ms);
+      state.burstStrength = Math.max(state.burstStrength, strength);
     }
-
-    // === ORB STATUS BADGE ===
     function setOrbMode(mode) {
       state.orbMode = mode;
-      mantraBadge.classList.remove("listening", "speaking");
+      mantraBadge.classList.remove("burst", "speaking");
       if (mode === "listening") {
-        mantraBadge.textContent = "MANTRA SYSTEM: VOICE CAPTURE // LISTENING...";
-        mantraBadge.classList.add("listening");
+        mantraBadge.textContent = "ॐ सुन रहा हूँ... VOICE CAPTURE ACTIVE";
+        mantraBadge.classList.add("burst");
       } else if (mode === "thinking") {
-        mantraBadge.textContent = "MANTRA SYSTEM: PROCESSING NEURAL COMMAND...";
-        mantraBadge.classList.add("listening");
+        mantraBadge.textContent = "ॐ महामंत्र प्रोसेसिंग... COMMAND OVERDRIVE";
+        mantraBadge.classList.add("burst");
+        triggerOrbBurst(2200, 1.0);
       } else if (mode === "speaking") {
-        mantraBadge.textContent = "MANTRA SYSTEM: TRANSMITTING VOICE RESPONSE...";
+        mantraBadge.textContent = "ॐ उत्तर प्रसारण... SPEAKING LIVE";
         mantraBadge.classList.add("speaking");
       } else {
-        mantraBadge.textContent = "MANTRA SYSTEM: ONLINE // LISTENING...";
+        mantraBadge.textContent = "ॐ महामंत्र प्रणाली: सक्रिय // LISTENING...";
       }
     }
 
-    // === GEMINI STATUS ===
+    // === STATUS BADGES ===
+    function hasAnyAI() {
+      return state.serverGemini || (state.browserKey && state.browserKey.trim().length > 8);
+    }
     function updateGeminiStatus() {
-      if (state.hostMode === "server" && state.serverGemini) {
+      if (state.serverGemini) {
         geminiHeaderStatus.textContent = "[SERVER LIVE]";
         geminiHeaderStatus.className = "status-chip-val green";
-      } else if (state.hostMode === "missing_key") {
-        geminiHeaderStatus.textContent = "[KEY MISSING]";
-        geminiHeaderStatus.className = "status-chip-val warn";
+      } else if (state.browserKey && state.browserKey.trim().length > 8) {
+        geminiHeaderStatus.textContent = `[${state.provider.toUpperCase()} LIVE]`;
+        geminiHeaderStatus.className = "status-chip-val green";
       } else if (state.hostMode === "static") {
-        geminiHeaderStatus.textContent = "[STATIC HOST]";
+        geminiHeaderStatus.textContent = "[STATIC / READY]";
         geminiHeaderStatus.className = "status-chip-val amber";
+      } else if (state.hostMode === "missing_key") {
+        geminiHeaderStatus.textContent = "[ADD KEY]";
+        geminiHeaderStatus.className = "status-chip-val warn";
       } else {
-        geminiHeaderStatus.textContent = "[CHECKING...]";
+        geminiHeaderStatus.textContent = "[CHECKING]";
         geminiHeaderStatus.className = "status-chip-val amber";
       }
+    }
+
+    // === CHANNEL ANALYTICS COMPUTATION ===
+    function getChannelStats() {
+      const chMap = AUTOTUBE_DATA.channels || {};
+      const order = ["channel1", "channel2", "channel3"];
+      const keys = [...order.filter((k) => chMap[k]), ...Object.keys(chMap).filter((k) => !order.includes(k)).sort()];
+      return keys.map((key) => {
+        const c = chMap[key];
+        const target = Number(state.channelTargets[key] ?? (key.startsWith("channel") ? 3 : 0));
+        const total = c.total || 0;
+        const uploaded = c.uploaded || 0;
+        const ready = c.ready || 0;
+        const needsMeta = c.needs_metadata || 0;
+        const scheduled = c.scheduled || 0;
+        const failed = c.failed || 0;
+        const igFailed = c.ig_failed || 0;
+        const fbFailed = c.fb_failed || 0;
+        const successRate = (uploaded + failed) > 0 ? Math.round((uploaded / (uploaded + failed)) * 100) : 100;
+        const metaReadyPct = ready > 0 ? Math.round(((ready - needsMeta) / ready) * 100) : 100;
+        const scheduleCoverage = target > 0 ? Math.min(100, Math.round((scheduled / target) * 100)) : 100;
+        const score = Math.round(successRate * 0.55 + metaReadyPct * 0.25 + scheduleCoverage * 0.20);
+        const neededToday = Math.max(0, target - Math.min(target, ready));
+        const label = key === "channel1" ? "Channel 1" : key === "channel2" ? "Channel 2" : key === "channel3" ? "Channel 3" : key === "default" ? "Legacy Default" : "Legacy Group";
+        return { key, label, target, total, uploaded, ready, needsMeta, scheduled, failed, igFailed, fbFailed, successRate, metaReadyPct, score, neededToday };
+      });
+    }
+
+    function updateRailAndMetrics() {
+      const c = AUTOTUBE_DATA.counts;
+      document.getElementById("mUploaded").textContent = c.uploaded;
+      document.getElementById("mReady").textContent = c.ready;
+      document.getElementById("mScheduled").textContent = c.scheduled;
+      document.getElementById("mFailed").textContent = c.failed;
+      const succPct = (c.uploaded + c.failed) > 0 ? Math.round((c.uploaded / (c.uploaded + c.failed)) * 100) : 100;
+      const metaOkPct = c.ready > 0 ? Math.round(((c.ready - (c.needs_metadata || 0)) / c.ready) * 100) : 100;
+      document.getElementById("valSuccess").textContent = `${succPct}%`;
+      document.getElementById("ringSuccess").setAttribute("stroke-dashoffset", String(163.36 * (1 - succPct / 100)));
+      document.getElementById("valMeta").textContent = `${metaOkPct}%`;
+      document.getElementById("ringMeta").setAttribute("stroke-dashoffset", String(163.36 * (1 - metaOkPct / 100)));
+
+      const mainCh = getChannelStats().filter((x) => x.key.startsWith("channel"));
+      const rail = document.getElementById("railChannels");
+      rail.innerHTML = mainCh.map((ch) => {
+        const color = ch.score >= 80 ? "#4ade80" : ch.score >= 60 ? "#fbbf24" : "#f87171";
+        return `<div class="ch-mini" onclick="switchTab('channels')">
+          <div class="ch-mini-top"><span>${escapeHtml(ch.label)}</span><span style="color:${color};font-family:var(--mono)">${ch.score}% SCORE</span></div>
+          <div class="ch-mini-meta"><span>UP:${ch.uploaded}</span><span>PEND:${ch.ready}</span><span>META:${ch.needsMeta}</span><span>SCH:${ch.scheduled}</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Math.round((ch.uploaded / Math.max(1, ch.total)) * 100))}%"></div></div>
+        </div>`;
+      }).join("");
+      document.getElementById("chHeaderStatus").textContent = `[${mainCh.length} ACTIVE]`;
+      document.getElementById("footerTicker").textContent =
+        `ॐ महामंत्र प्रणाली सक्रिय  //  AUTOTUBE LIVE (${state.lastSyncSource.toUpperCase()}): ${c.total} TOTAL · ${c.uploaded} UPLOADED · ${c.ready} PENDING · ${c.needs_metadata || 0} NEED TITLE · ${c.scheduled} SCHEDULED · ${c.failed} FAILED`;
+    }
+
+    // === DOWNLOAD HELPERS (UTF-8 BOM for Hindi Excel!) ===
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      logEvent(`Downloaded report: ${filename}`);
+      triggerOrbBurst(1200, 0.7);
+    }
+    function csvCell(v) { return `"${String(v ?? "").replace(/"/g, '""')}"`; }
+    function downloadVideosCsv() {
+      const headers = ["Job ID", "Channel", "Title", "Status", "Needs Title/Meta", "Scheduled IST", "Uploaded At", "YouTube URL", "IG Status", "FB Status", "Error"];
+      const rows = (AUTOTUBE_DATA.videos || []).map((v) =>
+        [v.job_id, v.channel, v.title, v.status, v.needs_metadata ? "YES" : "NO", v.scheduled_at, v.uploaded_at, v.youtube_url, v.instagram_status, v.facebook_status, v.error].map(csvCell).join(",")
+      );
+      triggerDownload("jarvis_autotube_full_videos.csv", "\uFEFF" + [headers.map(csvCell).join(","), ...rows].join("\n"), "text/csv;charset=utf-8;");
+    }
+    function downloadChannelsCsv() {
+      const headers = ["Channel", "Total", "Uploaded", "Pending/Ready", "Needs Title/Meta", "Scheduled IST", "Failed", "Daily Target", "Videos Needed Today", "IG Failed", "FB Failed", "Success Rate %", "Score %"];
+      const rows = getChannelStats().map((ch) =>
+        [ch.label, ch.total, ch.uploaded, ch.ready, ch.needsMeta, ch.scheduled, ch.failed, ch.target, ch.neededToday, ch.igFailed, ch.fbFailed, ch.successRate, ch.score].map(csvCell).join(",")
+      );
+      triggerDownload("jarvis_channels_summary.csv", "\uFEFF" + [headers.map(csvCell).join(","), ...rows].join("\n"), "text/csv;charset=utf-8;");
+    }
+    function downloadJsonBackup() {
+      const payload = { exported_at: new Date().toISOString(), counts: AUTOTUBE_DATA.counts, channels: getChannelStats(), daily_uploads: AUTOTUBE_DATA.daily_uploads, videos: AUTOTUBE_DATA.videos };
+      triggerDownload("jarvis_autotube_backup.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8;");
+    }
+    function downloadTxtReport() {
+      const c = AUTOTUBE_DATA.counts;
+      const lines = [
+        "=== JARVIS // OS v5.2 — AUTOTUBE CHANNEL REPORT ===",
+        `Generated: ${new Date().toLocaleString("en-IN")}`,
+        `Total Videos: ${c.total} | Uploaded: ${c.uploaded} | Pending: ${c.ready} | Need Metadata: ${c.needs_metadata || 0} | Scheduled: ${c.scheduled} | Failed: ${c.failed}`,
+        "",
+        "--- CHANNEL-BY-CHANNEL ---",
+        ...getChannelStats().map((ch) =>
+          `${ch.label}: Total=${ch.total} | Uploaded=${ch.uploaded} | Pending=${ch.ready} | NeedsTitle=${ch.needsMeta} | Scheduled=${ch.scheduled} | Target/Day=${ch.target} | NeedToday=${ch.neededToday} | Score=${ch.score}%`
+        ),
+        "",
+        "--- UPCOMING IST SCHEDULE ---",
+        ...(AUTOTUBE_DATA.videos || []).filter((v) => v.scheduled_at && v.status !== "uploaded").map((v) => `[${v.scheduled_at}] (${v.channel}) ${v.title}`),
+      ];
+      triggerDownload("jarvis_channel_report.txt", "\uFEFF" + lines.join("\n"), "text/plain;charset=utf-8;");
     }
 
     // === CHAT MESSAGES ===
-    function addMessage(role, text, isHtml = false) {
+    function addMessage(role, text) {
       const row = document.createElement("div");
       row.className = "msg-row";
       const av = document.createElement("div");
       av.className = `msg-avatar ${role}`;
-      av.textContent = role === "user" ? "U" : "";
+      av.textContent = role === "user" ? "U" : "ॐ";
       const bubble = document.createElement("div");
       bubble.className = `msg-bubble ${role}`;
-      if (isHtml) bubble.innerHTML = text;
-      else bubble.textContent = text;
+      bubble.textContent = text;
       row.appendChild(av);
       row.appendChild(bubble);
       chatArea.appendChild(row);
       chatArea.scrollTop = chatArea.scrollHeight;
     }
 
-    // === SPEECH SYNTHESIS (TTS) ===
+    // === TTS ===
     function speakText(text) {
       if (!state.ttsEnabled || !("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const clean = text.replace(/https?:\/\/\S+/g, "").replace(/[*_`#]/g, "").slice(0, 320);
-        const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = /[\u0900-\u097F]/.test(clean) ? "hi-IN" : state.voiceLang;
-        utter.rate = 1.03;
-        utter.pitch = 0.96;
-        utter.onstart = () => setOrbMode("speaking");
-        utter.onend = () => { if (!state.isListening) setOrbMode("idle"); };
-        utter.onerror = () => { if (!state.isListening) setOrbMode("idle"); };
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        if (!state.isListening) setOrbMode("idle");
-      }
+        const clean = text.replace(/https?:\/\/\S+/g, "").replace(/[*_`#•]/g, " ").slice(0, 340);
+        const u = new SpeechSynthesisUtterance(clean);
+        u.lang = /[\u0900-\u097F]/.test(clean) ? "hi-IN" : state.voiceLang;
+        u.rate = 1.04;
+        u.onstart = () => setOrbMode("speaking");
+        u.onend = () => { if (!state.isListening) setOrbMode("idle"); };
+        u.onerror = () => { if (!state.isListening) setOrbMode("idle"); };
+        window.speechSynthesis.speak(u);
+      } catch (_) { if (!state.isListening) setOrbMode("idle"); }
     }
 
-    // === SMART LOCAL + AUTOTUBE COMMAND ENGINE ===
+    // === SMART BUILT-IN ANALYTICS COMMAND ENGINE ===
+    function buildSystemContext() {
+      const chSummary = getChannelStats().map((ch) =>
+        `${ch.label}: total=${ch.total}, uploaded=${ch.uploaded}, pending=${ch.ready}, needsTitle=${ch.needsMeta}, scheduled=${ch.scheduled}, target=${ch.target}/day, score=${ch.score}%`
+      ).join("; ");
+      return `You are JARVIS // OS v5.2 (Mahamantra Command System), an intelligent Hindi/English personal AI assistant. Answer clearly, helpfully, and concisely in the user's language. Live AutoTube data (${AUTOTUBE_DATA.repo}): Total=${AUTOTUBE_DATA.counts.total}, Uploaded=${AUTOTUBE_DATA.counts.uploaded}, Pending=${AUTOTUBE_DATA.counts.ready}, NeedTitle=${AUTOTUBE_DATA.counts.needs_metadata || 0}, Scheduled=${AUTOTUBE_DATA.counts.scheduled}, Failed=${AUTOTUBE_DATA.counts.failed}. Daily uploads=${JSON.stringify(AUTOTUBE_DATA.daily_uploads)}. Channels: ${chSummary}.`;
+    }
+
     function localJarvisReply(prompt) {
       const p = prompt.toLowerCase();
-      if (p.includes("/status") || p.includes("status") || p.includes("स्टेटस") || p.includes("कितने वीडियो") || p.includes("queue")) {
-        logEvent("Executed /status on AutoTube queue.json");
-        return `AutoTube लाइव स्टेटस (${AUTOTUBE_DATA.repo}):\n• कुल वीडियो: ${AUTOTUBE_DATA.counts.total}\n• YouTube पर अपलोडेड: ${AUTOTUBE_DATA.counts.uploaded}\n• Ready Queue: ${AUTOTUBE_DATA.counts.ready}\n• Scheduled (IST): ${AUTOTUBE_DATA.counts.scheduled}\n• Failed: ${AUTOTUBE_DATA.counts.failed}\nअगला शेड्यूल्ड वीडियो: "${AUTOTUBE_DATA.scheduled[0].title}" (${AUTOTUBE_DATA.scheduled[0].scheduled_at})`;
+      const chs = getChannelStats();
+      const mainCh = chs.filter((x) => x.key.startsWith("channel"));
+      if (p.includes("/channel") || p.includes("channel") || p.includes("चैनल") || p.includes("पहले") || p.includes("दूसरे")) {
+        logEvent("Computed multi-channel breakdown");
+        return "चैनल-वाइज़ लाइव रिपोर्ट:\n" + mainCh.map((ch) =>
+          `• ${ch.label}: कुल ${ch.total} | अपलोडेड ${ch.uploaded} | पेंडिंग ${ch.ready} | बिना टाइटल ${ch.needsMeta} | शेड्यूल्ड ${ch.scheduled} | टारगेट ${ch.target}/दिन | स्कोर ${ch.score}%`
+        ).join("\n") + `\n\n('CHANNELS & TARGETS' टैब में पूरा टेबल और डाउनलोड बटन उपलब्ध हैं।)`;
       }
-      if (p.includes("/schedule") || p.includes("schedule") || p.includes("शेड्यूल") || p.includes("slot") || p.includes("अगला")) {
-        logEvent("Loaded 5 upcoming IST upload slots");
-        return "आगामी IST अपलोड शेड्यूल:\n" + AUTOTUBE_DATA.scheduled.map((v, i) => `${i + 1}. [${v.scheduled_at}] ${v.title}`).join("\n");
+      if (p.includes("/pending") || p.includes("pending") || p.includes("required") || p.includes("पेंडिंग") || p.includes("जरूरी") || p.includes("कितनी वीडियो")) {
+        const needMeta = (AUTOTUBE_DATA.videos || []).filter((v) => v.needs_metadata).length;
+        return `पेंडिंग और ज़रूरी वीडियो रिपोर्ट:\n` + mainCh.map((ch) =>
+          `• ${ch.label}: ${ch.ready} पेंडिंग (${ch.needsMeta} में Title/Metadata डालना बाकी), आज का टारगेट ${ch.target}/दिन → और चाहिए: ${ch.neededToday}`
+        ).join("\n") + `\n\nकुल ${needMeta} वीडियो बिना Title के रुकी हुई हैं — 'ERRORS & PENDING META' टैब में लिस्ट देखें!`;
       }
-      if (p.includes("/uploaded") || p.includes("uploaded") || p.includes("अपलोड") || p.includes("link") || p.includes("लिंक")) {
-        logEvent("Fetched latest uploaded YouTube Shorts");
-        return "हाल ही में अपलोड हुए वीडियो:\n" + AUTOTUBE_DATA.uploaded.slice(0, 4).map((v) => `• ${v.title} — ${v.url}`).join("\n");
+      if (p.includes("/performance") || p.includes("performance") || p.includes("परफॉर्मेंस") || p.includes("score")) {
+        const best = [...mainCh].sort((a, b) => b.score - a.score)[0];
+        const dates = Object.entries(AUTOTUBE_DATA.daily_uploads || {}).map(([d, n]) => `${d.slice(5)}: ${n}`).join(", ");
+        return `परफॉर्मेंस समरी:\n• बेस्ट चैनल: ${best ? best.label : "-"} (${best ? best.score : 0}%)\n• डेली अपलोड ट्रेंड: ${dates}\n• आज अपलोडेड: ${(AUTOTUBE_DATA.daily_uploads || {})["2026-12-24"] || 0} वीडियो!`;
       }
-      if (p.includes("/failed") || p.includes("/retry") || p.includes("fail") || p.includes("retry") || p.includes("फेल्ड") || p.includes("रिट्राय")) {
-        logEvent("Inspected 2 failed upload entries", "warn");
-        return `कुल ${AUTOTUBE_DATA.counts.failed} फेल्ड वीडियो मिले:\n` + AUTOTUBE_DATA.failed.map((f) => `• ${f.job_id}: ${f.error}`).join("\n") + `\n\nटिप: GitHub Actions में YOUTUBE_REFRESH_TOKEN और YouTube Data API v3 एनेबल चेक करें, फिर Telegram पर /retry भेजें।`;
+      if (p.includes("/download") || p.includes("download") || p.includes("डाउनलोड") || p.includes("csv") || p.includes("report")) {
+        downloadChannelsCsv();
+        return "मैंने आपकी चैनल समरी CSV फ़ाइल (jarvis_channels_summary.csv) डाउनलोड कर दी है! बाकी रिपोर्ट ('Full CSV', 'JSON', 'TXT') के लिए 'REPORTS & DOWNLOADS' टैब खोलें।";
       }
-      if (p.includes("deploy") || p.includes("pipeline")) {
-        logEvent("Pipeline deployment dry-run initialized", "ok");
-        logEvent("Connected to hemrajfamda/OpenJarvis & autotube-multiplatform");
-        return "Initializing neural pipeline... Connected to GitHub repos 'OpenJarvis' and 'autotube-multiplatform'. AutoTube queue verified (39 records, 5 IST slots ready). Telegram bot listener active. Ready for incoming media payload.";
+      if (p.includes("/schedule") || p.includes("schedule") || p.includes("शेड्यूल") || p.includes("slot")) {
+        const sch = (AUTOTUBE_DATA.videos || []).filter((v) => v.scheduled_at && v.status !== "uploaded");
+        return `आगामी IST शेड्यूल (${sch.length} वीडियो):\n` + sch.map((v, i) => `${i + 1}. [${v.scheduled_at}] (${v.channel}) ${v.title}`).join("\n");
       }
-      if (p.includes("meta") || p.includes("token")) {
-        logEvent("Meta Graph API check completed (standby)");
-        return "Meta Graph API status: Script ready (scripts/meta_publisher.py). Live Instagram/FB token check के लिए अपनी Meta credentials GitHub Secrets में जोड़ें।";
+      if (p.includes("/uploaded") || p.includes("uploaded") || p.includes("अपलोड") || p.includes("link")) {
+        const ups = (AUTOTUBE_DATA.videos || []).filter((v) => v.status === "uploaded").slice(-5).reverse();
+        return "ताज़ा अपलोड हुए वीडियो:\n" + ups.map((v) => `• (${v.channel}) ${v.title}${v.youtube_url ? " — " + v.youtube_url : ""}`).join("\n");
       }
-      if (p.includes("diagnostic") || p.includes("health") || p.includes("system")) {
-        logEvent("System diagnostics passed: all HUD modules nominal");
-        const aiStatus = state.serverGemini
-          ? `Server Proxy LIVE (${state.geminiModel})`
-          : state.hostMode === "missing_key"
-            ? "Server running, GEMINI_API_KEY missing in Render env"
-            : state.hostMode === "static"
-              ? "Static Site detected (switch to Python Web Service on Render)"
-              : "Checking server connection...";
-        return `System Diagnostics Complete:\n• UI Shell: JARVIS // OS v5.0 [ONLINE]\n• OpenJarvis Fork: hemrajfamda/OpenJarvis [SYNCED]\n• AutoTube Integration: ${AUTOTUBE_DATA.counts.total} videos indexed\n• Voice Engine: ${("webkitSpeechRecognition" in window || "SpeechRecognition" in window) ? "Web Speech API Ready" : "Text Mode"}\n• Gemini AI: ${aiStatus}`;
+      if (p.includes("/failed") || p.includes("fail") || p.includes("error") || p.includes("फेल्ड")) {
+        const fails = (AUTOTUBE_DATA.videos || []).filter((v) => v.status === "failed" || v.instagram_status === "failed" || v.facebook_status === "failed");
+        return `कुल ${fails.length} एरर/फेल्ड एंट्री:\n` + fails.slice(0, 6).map((f) => `• [${f.channel}] ${f.job_id}: ${f.error || f.instagram_status + "/" + f.facebook_status}`).join("\n");
       }
-      if (p.includes("hello") || p.includes("hi") || p.includes("नमस्ते") || p.includes("jarvis") || p.includes("जार्विस") || p.includes("कैसे हो")) {
-        return "नमस्ते! मैं JARVIS // OS v5.0 हूँ — आपका पर्सनल AI असिस्टेंट। आप मुझसे AutoTube स्टेटस (/status), शेड्यूल (/schedule), अपलोडेड वीडियो (/uploaded), या फेल्ड आइटम (/failed) पूछ सकते हैं, या कोई भी कमांड लिखकर या बोलकर दे सकते हैं!";
+      if (p.includes("/status") || p.includes("status") || p.includes("स्टेटस")) {
+        const c = AUTOTUBE_DATA.counts;
+        return `AutoTube लाइव स्टेटस (${state.lastSyncSource}):\n• कुल: ${c.total} | अपलोडेड: ${c.uploaded} | पेंडिंग: ${c.ready} | बिना टाइटल: ${c.needs_metadata || 0} | शेड्यूल्ड: ${c.scheduled} | फेल्ड: ${c.failed}\n• चैनल 1: ${AUTOTUBE_DATA.channels?.channel1?.uploaded || 0} UP / ${AUTOTUBE_DATA.channels?.channel1?.ready || 0} PEND\n• चैनल 2: ${AUTOTUBE_DATA.channels?.channel2?.uploaded || 0} UP / ${AUTOTUBE_DATA.channels?.channel2?.ready || 0} PEND\n• चैनल 3: ${AUTOTUBE_DATA.channels?.channel3?.uploaded || 0} UP / ${AUTOTUBE_DATA.channels?.channel3?.ready || 0} PEND`;
       }
-      if (p.includes("gemini") || p.includes("api key")) {
-        if (state.serverGemini) {
-          return `Gemini AI सर्वर पर सक्रिय है (${state.geminiModel}) — कोई लोकल API key डालने की ज़रूरत नहीं है!`;
-        }
-        if (state.hostMode === "static") {
-          return "यह लिंक अभी Render Static Site पर चल रहा है, इसलिए python3 jarvis-web/server.py बैकएंड चालू नहीं है। Render पर Python Web Service बनाते ही आपकी Render GEMINI_API_KEY अपने आप काम करने लगेगी।";
-        }
-        return "Render Web Service के Environment में GEMINI_API_KEY जोड़कर redeploy करें — ब्राउज़र में कोई लोकल key डालने की ज़रूरत नहीं है।";
-      }
-      if (state.hostMode === "static") {
-        return `कमांड प्राप्त हुई: "${prompt}"\nअभी यह पेज Render Static Site के रूप में चल रहा है, इसलिए /api/chat बैकएंड नहीं चल रहा है (AutoTube कमांड /status, /schedule, /uploaded, /failed अभी भी काम करते हैं)। फुल Gemini AI चैट के लिए Render पर इस रिपो को Python Web Service के रूप में डिप्लॉय करें।`;
-      }
-      return `कमांड प्राप्त हुई: "${prompt}"\nअभी सर्वर पर GEMINI_API_KEY कनेक्ट नहीं मिली। AutoTube कमांड (/status, /schedule, /uploaded, /failed) अभी भी तुरंत चलते हैं।`;
+      return `ॐ कमांड प्राप्त हुई: "${prompt}"\n\nअभी आप ये लाइव कमांड तुरंत चला सकते हैं: /channels, /pending, /performance, /status, /schedule, /uploaded, /failed, या /download — और खुले AI जवाब के लिए बाईं ओर 'AI KEYS & CONNECT' में Gemini / Groq / OpenRouter में से कोई भी एक key जोड़कर टेस्ट कर सकते हैं।`;
     }
 
-    function buildSystemContext() {
-      return `You are JARVIS // OS v5.0, the user's personal AI operating system and central command assistant. Reply concisely and smartly in the same language the user uses (Hindi/Hinglish or English). You have live knowledge of their connected GitHub automation repo (${AUTOTUBE_DATA.repo}): ${AUTOTUBE_DATA.counts.total} total videos, ${AUTOTUBE_DATA.counts.uploaded} uploaded to YouTube, ${AUTOTUBE_DATA.counts.ready} ready, ${AUTOTUBE_DATA.counts.scheduled} scheduled (IST), ${AUTOTUBE_DATA.counts.failed} failed. Upcoming schedule: ${AUTOTUBE_DATA.scheduled.map(s => `${s.scheduled_at}: ${s.title}`).join("; ")}. Failed errors: ${AUTOTUBE_DATA.failed.map(f => `${f.job_id}: ${f.error}`).join("; ")}.`;
-    }
-
-    // === GEMINI LIVE CALL (Server-Side Proxy via /api/chat) ===
-    async function callGemini(prompt) {
+    // === HYBRID AI ROUTER (Server Proxy -> Gemini / Groq / OpenRouter) ===
+    async function callAI(prompt) {
       const systemContext = buildSystemContext();
-      const headers = { "Content-Type": "application/json" };
-      if (state.accessPin) headers["X-Jarvis-Pin"] = state.accessPin;
-      const res = await fetch("/api/chat", {
+      // Priority 1: Server-side Render Python proxy
+      if (state.serverGemini && !state.browserKey) {
+        const headers = { "Content-Type": "application/json" };
+        if (state.accessPin) headers["X-Jarvis-Pin"] = state.accessPin;
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ prompt, model: state.geminiModel || state.serverModel, systemContext })
+        });
+        const ct = res.headers.get("content-type") || "";
+        if (!ct.includes("application/json")) throw new Error("Static host — server proxy unavailable.");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        return data.reply;
+      }
+      // Priority 2: Direct provider key configured in AI KEYS & CONNECT vault
+      const key = state.browserKey.trim();
+      if (state.provider === "groq") {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
+          body: JSON.stringify({
+            model: "llama-3.3-70b-versatile",
+            messages: [{ role: "system", content: systemContext }, { role: "user", content: prompt }],
+            temperature: 0.7, max_tokens: 600
+          })
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d?.error?.message || `Groq HTTP ${res.status}`);
+        return d?.choices?.[0]?.message?.content || "Empty reply";
+      }
+      if (state.provider === "openrouter") {
+        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${key}` },
+          body: JSON.stringify({
+            model: "google/gemini-2.0-flash-001",
+            messages: [{ role: "system", content: systemContext }, { role: "user", content: prompt }],
+            temperature: 0.7, max_tokens: 600
+          })
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d?.error?.message || `OpenRouter HTTP ${res.status}`);
+        return d?.choices?.[0]?.message?.content || "Empty reply";
+      }
+      // Default: Gemini REST API
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.geminiModel)}:generateContent?key=${encodeURIComponent(key)}`;
+      const res = await fetch(url, {
         method: "POST",
-        headers,
-        body: JSON.stringify({ prompt, model: state.geminiModel || state.serverModel, systemContext })
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: `${systemContext}\n\nUser Command: ${prompt}` }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 600 }
+        })
       });
-      const ct = res.headers.get("content-type") || "";
-      if (!ct.includes("application/json")) {
-        throw new Error("Render Static Site detected — /api/chat backend is not running.");
-      }
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || `Server proxy HTTP ${res.status}`);
-      }
-      return data.reply || "No response received from Gemini.";
+      const d = await res.json();
+      if (!res.ok) throw new Error(d?.error?.message || `Gemini HTTP ${res.status}`);
+      return d?.candidates?.[0]?.content?.parts?.[0]?.text || "No response from Gemini.";
     }
 
-    // === SEND COMMAND ===
     async function handleSend(rawText) {
       const text = (rawText ?? commandInput.value).trim();
       if (!text) return;
@@ -1400,245 +1203,357 @@
       addMessage("user", text);
       logEvent(`Command > ${text}`);
       setOrbMode("thinking");
-      state.orbEnergy = 0.85;
+      triggerOrbBurst(2800, 1.0);
 
       let reply = "";
-      const isQuickLocal = text.startsWith("/") || ["system diagnostics", "check meta token"].includes(text.toLowerCase());
-      if (state.serverGemini && !isQuickLocal) {
+      const isSlash = text.startsWith("/");
+      if (hasAnyAI() && !isSlash) {
         try {
-          logEvent(`Routing to Gemini (${state.geminiModel}) via server...`);
-          reply = await callGemini(text);
-          logEvent(`Gemini response received`);
+          logEvent(`AI (${state.serverGemini && !state.browserKey ? "Server Gemini" : state.provider}) thinking...`);
+          reply = await callAI(text);
+          logEvent("AI response received");
         } catch (err) {
-          logEvent(err.message, "err");
-          reply = `सर्वर से जवाब नहीं मिल पाया (${err.message}).`;
+          logEvent(`AI Error: ${err.message}`, "err");
+          reply = `AI कनेक्शन एरर: ${err.message}\n\n` + localJarvisReply(text);
         }
       } else {
-        await new Promise((r) => setTimeout(r, 260));
+        await new Promise((r) => setTimeout(r, 420));
         reply = localJarvisReply(text);
       }
 
       addMessage("jarvis", reply);
-      state.orbEnergy = 0.55;
-      if (state.ttsEnabled) {
-        speakText(reply);
-      } else if (!state.isListening) {
-        setOrbMode("idle");
-      }
+      triggerOrbBurst(1600, 0.75);
+      if (state.ttsEnabled) speakText(reply);
+      else if (!state.isListening) setOrbMode("idle");
     }
 
-    // === VOICE INPUT (Web Speech API) ===
+    // === VOICE INPUT ===
     function toggleVoiceInput() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        logEvent("Voice recognition not supported in this browser", "warn");
-        addMessage("jarvis", "आपके ब्राउज़र में Web Speech API उपलब्ध नहीं है। आप नीचे बॉक्स में टाइप करके बात कर सकते हैं (Chrome/Edge पर वॉइस माइक सीधे काम करता है)।");
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        logEvent("Browser does not support Web Speech API", "warn");
         return;
       }
-      if (state.isListening && state.recognition) {
-        state.recognition.stop();
-        return;
-      }
-      const rec = new SpeechRec();
+      if (state.isListening && state.recognition) { state.recognition.stop(); return; }
+      const rec = new SR();
       rec.lang = state.voiceLang;
       rec.interimResults = true;
-      rec.continuous = false;
       state.recognition = rec;
-
       rec.onstart = () => {
         state.isListening = true;
-        micBtn.classList.add("active-mic");
+        document.getElementById("micBtn").classList.add("active-mic");
         setOrbMode("listening");
-        state.orbEnergy = 0.95;
-        logEvent(`Voice listener active (${state.voiceLang})`);
+        triggerOrbBurst(3000, 0.9);
       };
       rec.onresult = (e) => {
-        let transcript = "";
-        for (let i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript;
-        commandInput.value = transcript;
-        if (e.results[e.results.length - 1].isFinal) {
-          handleSend(transcript);
-        }
+        let tr = "";
+        for (let i = 0; i < e.results.length; i++) tr += e.results[i][0].transcript;
+        commandInput.value = tr;
+        if (e.results[e.results.length - 1].isFinal) handleSend(tr);
       };
-      rec.onerror = (e) => {
-        logEvent(`Voice error: ${e.error}`, "warn");
-      };
+      rec.onerror = (e) => logEvent(`Voice error: ${e.error}`, "warn");
       rec.onend = () => {
         state.isListening = false;
-        micBtn.classList.remove("active-mic");
+        document.getElementById("micBtn").classList.remove("active-mic");
         if (state.orbMode === "listening") setOrbMode("idle");
-        state.orbEnergy = 0.3;
       };
       rec.start();
     }
 
-    // === SUBVIEW RENDERERS (all 10 sidebar tabs) ===
+    // === SVG CHARTS ===
+    function renderDailyBarChart() {
+      const entries = Object.entries(AUTOTUBE_DATA.daily_uploads || {}).slice(-7);
+      if (!entries.length) return `<div style="color:#84a5be;font-size:11px">No upload history yet.</div>`;
+      const max = Math.max(1, ...entries.map((e) => e[1]));
+      const w = 360, h = 135, bw = Math.min(34, (w - 40) / entries.length - 10);
+      const bars = entries.map(([d, n], i) => {
+        const bh = Math.max(6, Math.round((n / max) * 88));
+        const x = 28 + i * ((w - 42) / entries.length);
+        const y = 104 - bh;
+        return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="url(#barGrad)" />
+          <text x="${x + bw/2}" y="${y - 5}" text-anchor="middle" fill="#ffe08a" font-size="10" font-weight="700">${n}</text>
+          <text x="${x + bw/2}" y="122" text-anchor="middle" fill="#9bc0da" font-size="9">${d.slice(5)}</text>`;
+      }).join("");
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto">
+        <defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffb020"/><stop offset="100%" stop-color="#ff6a00"/></linearGradient></defs>
+        <line x1="18" y1="104" x2="${w - 10}" y2="104" stroke="rgba(56,189,248,0.28)" />
+        ${bars}
+      </svg>`;
+    }
+
+    function renderChannelChart() {
+      const chs = getChannelStats().filter((c) => c.key.startsWith("channel"));
+      const max = Math.max(1, ...chs.map((c) => c.total));
+      const w = 360, h = 135;
+      const rows = chs.map((ch, i) => {
+        const y = 18 + i * 38;
+        const upW = Math.round((ch.uploaded / max) * 210);
+        const rdW = Math.round((ch.ready / max) * 210);
+        const flW = Math.round((ch.failed / max) * 210);
+        return `<text x="6" y="${y + 13}" fill="#e2f2ff" font-size="10.5" font-weight="700">${ch.label}</text>
+          <rect x="78" y="${y}" width="${upW}" height="18" rx="3" fill="#22c55e" />
+          <rect x="${78 + upW}" y="${y}" width="${rdW}" height="18" rx="3" fill="#38bdf8" />
+          <rect x="${78 + upW + rdW}" y="${y}" width="${flW}" height="18" rx="3" fill="#f87171" />
+          <text x="${84 + upW + rdW + flW}" y="${y + 13}" fill="#ffe08a" font-size="10" font-family="monospace">${ch.uploaded}↑ / ${ch.ready}⏳</text>`;
+      }).join("");
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto">${rows}
+        <rect x="78" y="122" width="10" height="8" rx="2" fill="#22c55e"/><text x="92" y="129" fill="#9bc0da" font-size="8.5">Uploaded</text>
+        <rect x="148" y="122" width="10" height="8" rx="2" fill="#38bdf8"/><text x="162" y="129" fill="#9bc0da" font-size="8.5">Pending</text>
+        <rect x="214" y="122" width="10" height="8" rx="2" fill="#f87171"/><text x="228" y="129" fill="#9bc0da" font-size="8.5">Failed</text>
+      </svg>`;
+    }
+
+    // === SUBVIEW RENDERER ===
     function renderSubview(tab) {
-      if (tab === "chat") {
-        subviewOverlay.classList.remove("open");
-        return;
-      }
+      if (tab === "chat") { subviewOverlay.classList.remove("open"); return; }
       subviewOverlay.classList.add("open");
+      const c = AUTOTUBE_DATA.counts;
       let html = "";
 
       if (tab === "overview") {
+        const chs = getChannelStats().filter((x) => x.key.startsWith("channel"));
+        const needToday = chs.reduce((s, x) => s + x.neededToday, 0);
         html = `
           <div class="subview-header">
-            <div class="subview-title">OVERVIEW // CENTRAL COMMAND</div>
-            <button class="btn-ghost" onclick="switchTab('chat')">Back to Orb Chat</button>
+            <div class="subview-title">OVERVIEW // MULTI-CHANNEL COMMAND DASHBOARD</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn-cyan" onclick="refreshAllLive()">↻ Refresh Live</button>
+              <button class="btn-primary" onclick="downloadChannelsCsv()">⬇ Channels CSV</button>
+              <button class="btn-ghost" onclick="switchTab('chat')">Orb Chat</button>
+            </div>
           </div>
-          <div class="grid-4">
-            <div class="card"><div class="card-k">Total Queue</div><div class="card-v cyan">${AUTOTUBE_DATA.counts.total}</div></div>
-            <div class="card"><div class="card-k">YT Uploaded</div><div class="card-v green">${AUTOTUBE_DATA.counts.uploaded}</div></div>
-            <div class="card"><div class="card-k">Scheduled IST</div><div class="card-v orange">${AUTOTUBE_DATA.counts.scheduled}</div></div>
-            <div class="card"><div class="card-k">Failed Jobs</div><div class="card-v red">${AUTOTUBE_DATA.counts.failed}</div></div>
+          <div class="grid-6">
+            <div class="card"><div class="card-k">Total Queue</div><div class="card-v cyan">${c.total}</div></div>
+            <div class="card"><div class="card-k">Uploaded</div><div class="card-v green">${c.uploaded}</div></div>
+            <div class="card"><div class="card-k">Pending</div><div class="card-v cyan">${c.ready}</div></div>
+            <div class="card"><div class="card-k">Need Title</div><div class="card-v orange">${c.needs_metadata || 0}</div></div>
+            <div class="card"><div class="card-k">Scheduled</div><div class="card-v orange">${c.scheduled}</div></div>
+            <div class="card"><div class="card-k">Req Today</div><div class="card-v red">${needToday}</div></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div class="card-k" style="margin-bottom:6px">Daily Upload Velocity (Live)</div>${renderDailyBarChart()}</div>
+            <div class="card"><div class="card-k" style="margin-bottom:6px">Channel Comparison (Ch1 · Ch2 · Ch3)</div>${renderChannelChart()}</div>
           </div>
           <div class="card">
-            <div class="card-k" style="margin-bottom:8px">Upcoming IST Upload Slots (AutoTube)</div>
-            ${AUTOTUBE_DATA.scheduled.map(s => `<div class="list-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(s.title)}</span><span class="badge badge-warn">${escapeHtml(s.scheduled_at)}</span></div>`).join("")}
+            <div class="card-k" style="margin-bottom:7px">Quick Download Reports &amp; Backups</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-primary" onclick="downloadVideosCsv()">⬇ Full Videos CSV (Excel)</button>
+              <button class="btn-cyan" onclick="downloadChannelsCsv()">⬇ Channel Summary CSV</button>
+              <button class="btn-ghost" onclick="downloadJsonBackup()">⬇ JSON Backup</button>
+              <button class="btn-ghost" onclick="downloadTxtReport()">⬇ WhatsApp/TG TXT Report</button>
+            </div>
           </div>
         `;
-      } else if (tab === "pipelines") {
+      } else if (tab === "channels") {
+        const chs = getChannelStats();
+        const videos = (AUTOTUBE_DATA.videos || []).filter((v) => {
+          if (state.channelFilter !== "all" && v.channel !== state.channelFilter) return false;
+          if (state.statusFilter === "needs_meta" && !v.needs_metadata) return false;
+          if (state.statusFilter === "scheduled" && !(v.scheduled_at && v.status !== "uploaded")) return false;
+          if (!["all", "needs_meta", "scheduled"].includes(state.statusFilter) && v.status !== state.statusFilter) return false;
+          if (state.searchQuery && !`${v.title} ${v.job_id} ${v.channel}`.toLowerCase().includes(state.searchQuery.toLowerCase())) return false;
+          return true;
+        });
         html = `
           <div class="subview-header">
-            <div class="subview-title">AUTOMATION PIPELINES</div>
-            <button class="btn-primary" onclick="handleSend('Deploy cross-platform automation pipeline')">Deploy Now</button>
+            <div class="subview-title">CHANNELS, PENDING, TARGETS &amp; PERFORMANCE</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn-primary" onclick="downloadChannelsCsv()">⬇ Export CSV</button>
+              <button class="btn-cyan" onclick="refreshAllLive()">↻ Sync Live</button>
+            </div>
+          </div>
+          <div class="grid-3">
+            ${chs.filter((x) => x.key.startsWith("channel")).map((ch) => `
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <strong style="font-size:13px;color:#fff">${escapeHtml(ch.label)}</strong>
+                  <span class="badge ${ch.score >= 80 ? "badge-ok" : ch.score >= 60 ? "badge-warn" : "badge-err"}">${ch.score}% SCORE</span>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;font-family:var(--mono);font-size:11px">
+                  <div><span style="color:#84a5be;font-size:9px">UPLOADED</span><div style="color:#4ade80;font-weight:800">${ch.uploaded}</div></div>
+                  <div><span style="color:#84a5be;font-size:9px">PENDING</span><div style="color:#38bdf8;font-weight:800">${ch.ready}</div></div>
+                  <div><span style="color:#84a5be;font-size:9px">NEED TITLE</span><div style="color:#fbbf24;font-weight:800">${ch.needsMeta}</div></div>
+                  <div><span style="color:#84a5be;font-size:9px">SCHEDULED</span><div style="color:#fde047;font-weight:800">${ch.scheduled}</div></div>
+                  <div><span style="color:#84a5be;font-size:9px">IG/FB ERR</span><div style="color:#f87171;font-weight:800">${ch.igFailed}/${ch.fbFailed}</div></div>
+                  <div><span style="color:#84a5be;font-size:9px">REQ TODAY</span><div style="color:#fff;font-weight:800">${ch.neededToday}</div></div>
+                </div>
+                <div style="margin-top:8px;display:flex;align-items:center;gap:8px;font-size:10px;color:#9fc4de">
+                  Daily Target:
+                  <input type="number" min="1" max="20" value="${ch.target}" data-target-ch="${escapeHtml(ch.key)}" class="field-input" style="width:60px;padding:3px 6px;font-size:11px" />
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${ch.score}%"></div></div>
+              </div>
+            `).join("")}
           </div>
           <div class="card">
-            <div class="list-row"><div><strong>ZIP Batch Processor</strong><div style="font-size:11px;color:#84a5be">scripts/zip_processor.py · Extracts videos, matches manifests, queues IST slots</div></div><span class="badge badge-ok">READY</span></div>
-            <div class="list-row"><div><strong>YouTube Auto Uploader</strong><div style="font-size:11px;color:#84a5be">scripts/parse_and_upload.py · Dual-engine downloader + SHA-256 dedupe</div></div><span class="badge badge-ok">ACTIVE</span></div>
-            <div class="list-row"><div><strong>Meta Publisher (FB &amp; IG)</strong><div style="font-size:11px;color:#84a5be">scripts/meta_publisher.py · Cross-post Reels &amp; videos</div></div><span class="badge badge-warn">TOKEN STANDBY</span></div>
-            <div class="list-row"><div><strong>Report &amp; Commands Engine</strong><div style="font-size:11px;color:#84a5be">scripts/report_and_commands.py · /status, /uploaded, /sheet, /pdf, /retry</div></div><span class="badge badge-info">SYNCED</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center">
+              <select id="chFilterSel" class="field-select" style="width:auto">
+                <option value="all" ${state.channelFilter === "all" ? "selected" : ""}>All Channels</option>
+                ${chs.map((ch) => `<option value="${escapeHtml(ch.key)}" ${state.channelFilter === ch.key ? "selected" : ""}>${escapeHtml(ch.label)} (${ch.total})</option>`).join("")}
+              </select>
+              <select id="stFilterSel" class="field-select" style="width:auto">
+                <option value="all" ${state.statusFilter === "all" ? "selected" : ""}>All Status</option>
+                <option value="uploaded" ${state.statusFilter === "uploaded" ? "selected" : ""}>Uploaded</option>
+                <option value="ready" ${state.statusFilter === "ready" ? "selected" : ""}>Pending/Ready</option>
+                <option value="needs_meta" ${state.statusFilter === "needs_meta" ? "selected" : ""}>Needs Title/Meta</option>
+                <option value="scheduled" ${state.statusFilter === "scheduled" ? "selected" : ""}>Scheduled IST</option>
+                <option value="failed" ${state.statusFilter === "failed" ? "selected" : ""}>Failed</option>
+              </select>
+              <input id="videoSearchInp" class="field-input" style="flex:1;min-width:140px" placeholder="Search title or job ID..." value="${escapeHtml(state.searchQuery)}" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Channel</th><th>Job ID</th><th>Title</th><th>Status</th><th>Schedule / Link</th><th>IG / FB</th></tr></thead>
+                <tbody>
+                  ${videos.slice(0, 40).map((v) => `<tr>
+                    <td><span class="badge badge-info">${escapeHtml(v.channel)}</span></td>
+                    <td style="font-family:var(--mono);font-size:10px">${escapeHtml(v.job_id)}</td>
+                    <td class="title-cell" title="${escapeHtml(v.title)}">${escapeHtml(v.title)}</td>
+                    <td><span class="badge ${v.status === "uploaded" ? "badge-ok" : v.needs_metadata ? "badge-warn" : v.status === "failed" ? "badge-err" : "badge-info"}">${v.needs_metadata ? "NEED TITLE" : escapeHtml(v.status.toUpperCase())}</span></td>
+                    <td>${v.youtube_url ? `<a href="${escapeHtml(v.youtube_url)}" target="_blank" rel="noopener" style="color:#67e8f9">YouTube ↗</a>` : escapeHtml(v.scheduled_at || "-")}</td>
+                    <td style="font-family:var(--mono);font-size:9.5px">${escapeHtml(v.instagram_status)} / ${escapeHtml(v.facebook_status)}</td>
+                  </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (tab === "reports") {
+        html = `
+          <div class="subview-header"><div class="subview-title">REPORTS &amp; DOWNLOAD CENTER</div><span class="badge badge-ok">LIVE DATA</span></div>
+          <div class="grid-2">
+            <div class="card"><strong>Full Video Catalog (.csv)</strong><div style="font-size:11px;color:#8fb4cf;margin:5px 0 10px">सभी ${c.total} वीडियो — चैनल, टाइटल (Hindi Excel UTF-8), स्टेटस, YouTube लिंक, IG/FB स्टेटस, शेड्यूल और एरर।</div><button class="btn-primary" onclick="downloadVideosCsv()">⬇ Download Full CSV</button></div>
+            <div class="card"><strong>Channel Summary &amp; Targets (.csv)</strong><div style="font-size:11px;color:#8fb4cf;margin:5px 0 10px">Ch1 / Ch2 / Ch3 पर कितनी अपलोडेड, कितनी पेंडिंग, कितनी बिना टाइटल, और आज कितनी वीडियो चाहिए।</div><button class="btn-cyan" onclick="downloadChannelsCsv()">⬇ Download Channel CSV</button></div>
+            <div class="card"><strong>Complete JSON Backup (.json)</strong><div style="font-size:11px;color:#8fb4cf;margin:5px 0 10px">पूरा डेटाबेस बैकअप — एनालिटिक्स, चैनल स्कोर, डेली ट्रेंड और सभी रिकॉर्ड्स।</div><button class="btn-ghost" onclick="downloadJsonBackup()">⬇ Download JSON</button></div>
+            <div class="card"><strong>Shareable Text Briefing (.txt)</strong><div style="font-size:11px;color:#8fb4cf;margin:5px 0 10px">WhatsApp या Telegram पर सीधे शेयर करने के लिए साफ़ रिपोर्ट।</div><button class="btn-ghost" onclick="downloadTxtReport()">⬇ Download TXT Report</button></div>
           </div>
         `;
       } else if (tab === "social") {
+        const ups = (AUTOTUBE_DATA.videos || []).filter((v) => v.status === "uploaded").slice(-10).reverse();
+        const sch = (AUTOTUBE_DATA.videos || []).filter((v) => v.scheduled_at && v.status !== "uploaded");
         html = `
-          <div class="subview-header">
-            <div class="subview-title">SOCIAL PUBLISHER (FB · IG · YT · TG)</div>
-            <button class="btn-cyan" onclick="handleSend('/uploaded')">Ask Jarvis</button>
+          <div class="subview-header"><div class="subview-title">SOCIAL PUBLISHER (YT · IG · FB · TG)</div><button class="btn-cyan" onclick="handleSend('/schedule')">Ask Jarvis</button></div>
+          <div class="card"><div class="card-k" style="margin-bottom:7px">Upcoming Scheduled IST Slots (${sch.length})</div>
+            ${sch.map((v) => `<div class="list-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">[${escapeHtml(v.channel)}] ${escapeHtml(v.title)}</span><span class="badge badge-warn">${escapeHtml(v.scheduled_at)}</span></div>`).join("") || `<div style="color:#84a5be;font-size:12px">No upcoming scheduled slots.</div>`}
           </div>
-          <div class="card">
-            <div class="card-k" style="margin-bottom:8px">Latest Uploaded YouTube Shorts (${AUTOTUBE_DATA.counts.uploaded} Total)</div>
-            ${AUTOTUBE_DATA.uploaded.map(u => `<div class="list-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(u.title)}</span><a href="${escapeHtml(u.url)}" target="_blank" rel="noopener" class="badge badge-ok" style="text-decoration:none">OPEN YT ↗</a></div>`).join("")}
+          <div class="card"><div class="card-k" style="margin-bottom:7px">Latest Uploaded YouTube Videos</div>
+            ${ups.map((u) => `<div class="list-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">[${escapeHtml(u.channel)}] ${escapeHtml(u.title)}</span>${u.youtube_url ? `<a href="${escapeHtml(u.youtube_url)}" target="_blank" rel="noopener" class="badge badge-ok" style="text-decoration:none">OPEN YT ↗</a>` : `<span class="badge badge-ok">UPLOADED</span>`}</div>`).join("")}
           </div>
         `;
       } else if (tab === "telegram") {
         html = `
-          <div class="subview-header">
-            <div class="subview-title">TELEGRAM BOT ENGINE</div>
-            <span class="badge badge-ok">COMMANDS READY</span>
-          </div>
+          <div class="subview-header"><div class="subview-title">TELEGRAM &amp; JARVIS COMMAND ENGINE</div><span class="badge badge-ok">8 COMMANDS READY</span></div>
           <div class="grid-2">
             ${[
-              ["/status", "Live summary (Total, Uploaded, Ready, Failed)"],
-              ["/uploaded", "List uploaded videos with YouTube links"],
-              ["/schedule", "Show upcoming IST publishing slots"],
-              ["/failed", "Inspect failed jobs & errors"],
-              ["/sheet", "Generate CSV report"],
-              ["/pdf", "Generate PDF dashboard report"]
-            ].map(([cmd, desc]) => `
-              <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                <div><div style="font-family:var(--mono);font-weight:700;color:#67e8f9">${cmd}</div><div style="font-size:11px;color:#8fb4cf;margin-top:2px">${desc}</div></div>
-                <button class="btn-ghost" onclick="handleSend('${cmd}')">Run</button>
-              </div>
-            `).join("")}
+              ["/channels", "Ch1, Ch2, Ch3 live counts & scores"],
+              ["/pending", "Pending, untitled & videos needed today"],
+              ["/performance", "Best channel & daily velocity trend"],
+              ["/status", "Overall AutoTube queue summary"],
+              ["/schedule", "Upcoming IST publishing slots"],
+              ["/uploaded", "Latest uploaded YouTube links"],
+              ["/failed", "Failed YT/IG/FB errors"],
+              ["/download", "Instant CSV report download"]
+            ].map(([cmd, d]) => `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style="font-family:var(--mono);font-weight:700;color:#67e8f9">${cmd}</div><div style="font-size:10.5px;color:#8fb4cf;margin-top:2px">${d}</div></div><button class="btn-ghost" onclick="handleSend('${cmd}')">Run</button></div>`).join("")}
           </div>
         `;
       } else if (tab === "github") {
+        const repos = state.repos.length ? state.repos : [
+          { name: "OpenJarvis", html_url: "https://github.com/hemrajfamda/OpenJarvis", description: "JARVIS // OS v5.2 Web & AI Command Center", pushed_at: "2026-12-24" },
+          { name: "autotube-multiplatform", html_url: "https://github.com/hemrajfamda/autotube-multiplatform", description: "Multi-channel Telegram → YouTube/IG/FB Automation", pushed_at: "2026-12-24" },
+          { name: "autotube-flow", html_url: "https://github.com/hemrajfamda/autotube-flow", description: "YouTube Manager", pushed_at: "2026-12-19" },
+          { name: "worldmonitor", html_url: "https://github.com/hemrajfamda/worldmonitor", description: "Real-time global intelligence dashboard", pushed_at: "2026-03-19" }
+        ];
         html = `
-          <div class="subview-header">
-            <div class="subview-title">GITHUB REPOS &amp; WEBHOOKS</div>
-            <span class="badge badge-ok">SYNCED</span>
-          </div>
+          <div class="subview-header"><div class="subview-title">CONNECTED GITHUB ECOSYSTEM (hemrajfamda)</div><button class="btn-cyan" onclick="refreshRepos()">↻ Sync Repos</button></div>
           <div class="card">
-            <div class="list-row"><div><strong>hemrajfamda/OpenJarvis</strong><div style="font-size:11px;color:#84a5be">Forked Jarvis OS backend + React frontend + Voice &amp; Scheduler</div></div><a href="https://github.com/hemrajfamda/OpenJarvis" target="_blank" rel="noopener" class="badge badge-info" style="text-decoration:none">OPEN ↗</a></div>
-            <div class="list-row"><div><strong>hemrajfamda/autotube-multiplatform</strong><div style="font-size:11px;color:#84a5be">AutoTube Telegram-to-YouTube &amp; Meta automation (queue.json)</div></div><a href="https://github.com/hemrajfamda/autotube-multiplatform" target="_blank" rel="noopener" class="badge badge-ok" style="text-decoration:none">OPEN ↗</a></div>
-          </div>
-        `;
-      } else if (tab === "cloud") {
-        html = `
-          <div class="subview-header">
-            <div class="subview-title">CLOUD RUNNER &amp; DEPLOYMENT</div>
-            <span class="badge badge-info">RENDER READY</span>
-          </div>
-          <div class="card">
-            <div style="font-size:12.5px;color:#cbe6fa;line-height:1.6">
-              आपका <strong>OpenJarvis</strong> रिपॉजिटरी पहले से <code style="color:#67e8f9">render.yaml</code> के साथ तैयार है। Render या Cloud Run पर डिप्लॉय करने के बाद यह पेज 24/7 लाइव URL से मोबाइल और PC दोनों पर खुलेगा।
-            </div>
-            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn-cyan" onclick="handleSend('System Diagnostics')">Run Health Check</button>
-              <button class="btn-ghost" onclick="switchTab('apikeys')">Configure Gemini Key</button>
-            </div>
+            ${repos.map((r) => `<div class="list-row"><div><strong>${escapeHtml(r.name)}</strong><div style="font-size:10.5px;color:#8fb4cf">${escapeHtml(r.description || "GitHub repository")} · Updated ${escapeHtml(String(r.pushed_at || "").slice(0, 10))}</div></div><a href="${escapeHtml(r.html_url)}" target="_blank" rel="noopener" class="badge badge-info" style="text-decoration:none">OPEN ↗</a></div>`).join("")}
           </div>
         `;
       } else if (tab === "analytics") {
+        const needMeta = (AUTOTUBE_DATA.videos || []).filter((v) => v.needs_metadata);
+        const fails = (AUTOTUBE_DATA.videos || []).filter((v) => v.status === "failed" || v.instagram_status === "failed" || v.facebook_status === "failed");
         html = `
-          <div class="subview-header">
-            <div class="subview-title">DATA &amp; LOG ANALYTICS</div>
-            <button class="btn-ghost" onclick="handleSend('/failed')">Diagnose Errors</button>
+          <div class="subview-header"><div class="subview-title">ERRORS &amp; PENDING METADATA TRACKER</div><button class="btn-primary" onclick="downloadVideosCsv()">⬇ Export Errors CSV</button></div>
+          <div class="card"><div class="card-k" style="margin-bottom:7px">Videos Waiting for Title / Metadata (${needMeta.length})</div>
+            ${needMeta.map((v) => `<div class="list-row"><div><strong style="color:#fbbf24">[${escapeHtml(v.channel)}] ${escapeHtml(v.job_id)}</strong><div style="font-size:10.5px;color:#cbd5e1">${escapeHtml(v.title)}</div></div><span class="badge badge-warn">ADD TITLE</span></div>`).join("") || `<div style="color:#4ade80;font-size:12px">All videos have titles!</div>`}
           </div>
-          <div class="card">
-            <div class="card-k" style="margin-bottom:8px">Failed Jobs Requiring Attention (${AUTOTUBE_DATA.failed.length})</div>
-            ${AUTOTUBE_DATA.failed.map(f => `<div class="list-row"><div><strong style="color:#fca5a5">${escapeHtml(f.job_id)}</strong><div style="font-size:11px;color:#cbd5e1">${escapeHtml(f.error)}</div></div><span class="badge badge-err">FAILED</span></div>`).join("")}
+          <div class="card"><div class="card-k" style="margin-bottom:7px">Failed YT / Instagram / Facebook Jobs (${fails.length})</div>
+            ${fails.map((f) => `<div class="list-row"><div><strong style="color:#fca5a5">[${escapeHtml(f.channel)}] ${escapeHtml(f.job_id)}</strong><div style="font-size:10.5px;color:#cbd5e1">${escapeHtml(f.error || `IG:${f.instagram_status} FB:${f.facebook_status}`)}</div></div><span class="badge badge-err">ERROR</span></div>`).join("") || `<div style="color:#4ade80;font-size:12px">No errors!</div>`}
           </div>
         `;
       } else if (tab === "apikeys") {
-        const modeBadge = state.serverGemini
-          ? `<span class="badge badge-ok">SERVER KEY LIVE</span>`
-          : state.hostMode === "static"
-            ? `<span class="badge badge-warn">STATIC HOST</span>`
-            : state.hostMode === "missing_key"
-              ? `<span class="badge badge-err">KEY MISSING</span>`
-              : `<span class="badge badge-info">CHECKING...</span>`;
-        const statusDesc = state.serverGemini
-          ? `✅ <strong>Server-Side Gemini AI Live है!</strong> आपकी API Key सुरक्षित रूप से Render सर्वर पर कनेक्टेड है — किसी भी मोबाइल या PC से सीधे बात करें। कोई लोकल key डालने की ज़रूरत नहीं है।`
-          : state.hostMode === "static"
-            ? `यह लिंक अभी <strong>Render Static Site</strong> के रूप में चल रहा है, इसलिए <code style="color:#67e8f9">python3 jarvis-web/server.py</code> नहीं चल रहा और Render की <code style="color:#67e8f9">GEMINI_API_KEY</code> इस्तेमाल नहीं हो पा रही।<br><br><strong>ठीक करने के लिए:</strong> Render पर एक <strong>Web Service (Python)</strong> बनाएँ (Start Command: <code style="color:#67e8f9">python3 jarvis-web/server.py</code>, Health Check: <code style="color:#67e8f9">/api/health</code>) और वहाँ <code style="color:#67e8f9">GEMINI_API_KEY</code> सेट करें।`
-            : `Render Web Service चल रही है, लेकिन <code style="color:#67e8f9">GEMINI_API_KEY</code> नहीं मिली। Render → Environment में <code style="color:#67e8f9">GEMINI_API_KEY</code> जोड़कर redeploy करें।`;
         html = `
           <div class="subview-header">
-            <div class="subview-title">API KEYS // SERVER AI STATUS</div>
-            ${modeBadge}
+            <div class="subview-title">AI KEYS &amp; CONNECT (HYBRID MODE)</div>
+            <span class="badge ${hasAnyAI() ? "badge-ok" : "badge-warn"}">${state.serverGemini ? "SERVER LIVE" : state.browserKey ? state.provider.toUpperCase() + " LIVE" : "SETUP OPTIONAL"}</span>
           </div>
-          <div class="card" style="display:flex;flex-direction:column;gap:12px">
-            <div style="font-size:12px;color:#a9cbe4;line-height:1.58">${statusDesc}</div>
-            ${state.pinRequired ? `
-            <div>
-              <label class="field-label" for="accessPinInput">Access PIN (Protected Server Mode)</label>
-              <input id="accessPinInput" type="password" class="field-input" placeholder="Enter JARVIS_ACCESS_PIN" value="${escapeHtml(state.accessPin)}" />
-            </div>` : ""}
-            <div>
-              <label class="field-label" for="geminiModelSelect">Gemini Model</label>
-              <select id="geminiModelSelect" class="field-select">
-                <option value="gemini-2.5-flash" ${state.geminiModel === "gemini-2.5-flash" ? "selected" : ""}>gemini-2.5-flash (Recommended)</option>
-                <option value="gemini-2.0-flash" ${state.geminiModel === "gemini-2.0-flash" ? "selected" : ""}>gemini-2.0-flash</option>
-                <option value="gemini-1.5-flash" ${state.geminiModel === "gemini-1.5-flash" ? "selected" : ""}>gemini-1.5-flash</option>
-              </select>
+          <div class="card" style="display:flex;flex-direction:column;gap:10px">
+            <div style="font-size:11.5px;color:#b8d7ef;line-height:1.55">
+              ${state.serverGemini
+                ? `✅ <strong>Render Server Proxy LIVE है!</strong> हर डिवाइस से सीधे बिना किसी key के Gemini चल रहा है।`
+                : state.hostMode === "static"
+                  ? `ℹ️ यह लिंक अभी <strong>Render Static Site</strong> पर है, इसलिए Render Env की key सर्वर पर नहीं चल रही। आप <strong>नीचे किसी भी प्रोवाइडर (Gemini / Groq / OpenRouter) की API Key डालकर</strong> तुरंत चैट शुरू कर सकते हैं, <em>या</em> Render पर <strong>Python Web Service</strong> (` + `<code style="color:#67e8f9">python3 jarvis-web/server.py</code>` + `) डिप्लॉय कर सकते हैं।`
+                  : `Render Web Service चालू है पर <code style="color:#67e8f9">GEMINI_API_KEY</code> अभी खाली है — Render Environment में जोड़ें या नीचे अस्थायी key टेस्ट करें।`
+              }
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn-primary" id="saveGeminiBtn">Save Preferences</button>
-              <button class="btn-cyan" id="recheckServerBtn">Re-check Server</button>
+            <div class="grid-2">
+              <div>
+                <label class="field-label" for="aiProviderSel">AI Provider</label>
+                <select id="aiProviderSel" class="field-select">
+                  <option value="gemini" ${state.provider === "gemini" ? "selected" : ""}>Google Gemini (Recommended)</option>
+                  <option value="groq" ${state.provider === "groq" ? "selected" : ""}>Groq (Llama 3.3 70B — Fast Free)</option>
+                  <option value="openrouter" ${state.provider === "openrouter" ? "selected" : ""}>OpenRouter (Multi-Model)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="geminiModelSel">Gemini Model</label>
+                <select id="geminiModelSel" class="field-select">
+                  <option value="gemini-2.5-flash" ${state.geminiModel === "gemini-2.5-flash" ? "selected" : ""}>gemini-2.5-flash</option>
+                  <option value="gemini-2.0-flash" ${state.geminiModel === "gemini-2.0-flash" ? "selected" : ""}>gemini-2.0-flash</option>
+                  <option value="gemini-1.5-flash" ${state.geminiModel === "gemini-1.5-flash" ? "selected" : ""}>gemini-1.5-flash</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="vaultKeyInput">API Key (Optional — saved only in your browser)</label>
+              <input id="vaultKeyInput" type="password" class="field-input" placeholder="Paste Gemini / Groq / OpenRouter key here..." value="${escapeHtml(state.browserKey)}" />
+            </div>
+            ${state.pinRequired ? `<div><label class="field-label" for="accessPinInput">Server Access PIN</label><input id="accessPinInput" type="password" class="field-input" value="${escapeHtml(state.accessPin)}" /></div>` : ""}
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button class="btn-primary" id="saveAiBtn">Save &amp; Connect</button>
+              <button class="btn-cyan" id="testAiBtn">⚡ Test Connection</button>
+              <button class="btn-ghost" id="clearAiBtn">Clear Key</button>
+              <span id="aiTestResult" style="font-size:11px;font-family:var(--mono)"></span>
             </div>
           </div>
         `;
       } else if (tab === "settings") {
         html = `
-          <div class="subview-header">
-            <div class="subview-title">SYSTEM PREFERENCES</div>
-            <button class="btn-ghost" onclick="switchTab('chat')">Done</button>
-          </div>
+          <div class="subview-header"><div class="subview-title">SYSTEM &amp; MAHAMANTRA ORB PREFERENCES</div><button class="btn-ghost" onclick="switchTab('chat')">Done</button></div>
           <div class="card" style="display:flex;flex-direction:column;gap:12px">
             <div>
-              <label class="field-label" for="voiceLangSelect">Voice Recognition &amp; Speech Language</label>
-              <select id="voiceLangSelect" class="field-select">
-                <option value="hi-IN" ${state.voiceLang === "hi-IN" ? "selected" : ""}>Hindi (India) — hi-IN</option>
-                <option value="en-IN" ${state.voiceLang === "en-IN" ? "selected" : ""}>English (India) — en-IN</option>
-                <option value="en-US" ${state.voiceLang === "en-US" ? "selected" : ""}>English (US) — en-US</option>
+              <label class="field-label" for="orbSpeedSel">Mahamantra Orb Rotation Speed Mode</label>
+              <select id="orbSpeedSel" class="field-select">
+                <option value="calm" ${state.orbSpeedMode === "calm" ? "selected" : ""}>Calm (Sacred Meditation)</option>
+                <option value="dynamic" ${state.orbSpeedMode === "dynamic" ? "selected" : ""}>Dynamic (कभी धीमे, कभी तेज़ — Recommended)</option>
+                <option value="turbo" ${state.orbSpeedMode === "turbo" ? "selected" : ""}>Turbo Overdrive (High-Energy Reactor)</option>
               </select>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between">
-              <div><strong style="font-size:12.5px">Jarvis Voice Replies (TTS)</strong><div style="font-size:11px;color:#84a5be">Speak AI responses aloud automatically</div></div>
-              <button class="btn-cyan" id="toggleTtsSetting">${state.ttsEnabled ? "ENABLED" : "DISABLED"}</button>
+            <div>
+              <label class="field-label" for="voiceLangSel">Voice Language</label>
+              <select id="voiceLangSel" class="field-select">
+                <option value="hi-IN" ${state.voiceLang === "hi-IN" ? "selected" : ""}>Hindi (hi-IN)</option>
+                <option value="en-IN" ${state.voiceLang === "en-IN" ? "selected" : ""}>English India (en-IN)</option>
+                <option value="en-US" ${state.voiceLang === "en-US" ? "selected" : ""}>English US (en-US)</option>
+              </select>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><strong style="font-size:12px">Jarvis Voice Replies (TTS)</strong></div>
+              <button class="btn-cyan" id="toggleTtsSet">${state.ttsEnabled ? "ENABLED" : "DISABLED"}</button>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn-primary" onclick="triggerOrbBurst(4000, 1.2); switchTab('chat')">⚡ Test Orb Turbo Surge</button>
+              <button class="btn-ghost" onclick="refreshAllLive()">↻ Refresh All Live Data</button>
             </div>
           </div>
         `;
@@ -1647,45 +1562,71 @@
       subviewOverlay.innerHTML = html;
 
       // Wire dynamic controls
-      const saveBtn = document.getElementById("saveGeminiBtn");
-      if (saveBtn) {
-        saveBtn.onclick = () => {
-          state.geminiModel = document.getElementById("geminiModelSelect").value;
-          const pinEl = document.getElementById("accessPinInput");
-          if (pinEl) {
-            state.accessPin = pinEl.value.trim();
-            localStorage.setItem("jarvis_access_pin", state.accessPin);
-          }
-          localStorage.setItem("jarvis_gemini_model", state.geminiModel);
-          updateGeminiStatus();
-          logEvent(`Model preference saved: ${state.geminiModel}`);
-          switchTab("chat");
+      document.querySelectorAll("[data-target-ch]").forEach((inp) => {
+        inp.onchange = () => {
+          state.channelTargets[inp.dataset.targetCh] = Math.max(1, Math.min(20, Number(inp.value) || 3));
+          localStorage.setItem("jarvis_ch_targets", JSON.stringify(state.channelTargets));
+          updateRailAndMetrics();
+          renderSubview("channels");
         };
-      }
-      const recheckBtn = document.getElementById("recheckServerBtn");
-      if (recheckBtn) {
-        recheckBtn.onclick = async () => {
-          await checkServerConfig();
-          renderSubview("apikeys");
-        };
-      }
-      const langSel = document.getElementById("voiceLangSelect");
-      if (langSel) {
-        langSel.onchange = () => {
-          state.voiceLang = langSel.value;
-          localStorage.setItem("jarvis_voice_lang", state.voiceLang);
-          logEvent(`Voice language switched to ${state.voiceLang}`);
-        };
-      }
-      const ttsSet = document.getElementById("toggleTtsSetting");
-      if (ttsSet) {
-        ttsSet.onclick = () => {
-          state.ttsEnabled = !state.ttsEnabled;
-          ttsBtn.classList.toggle("active-tts", state.ttsEnabled);
-          ttsSet.textContent = state.ttsEnabled ? "ENABLED" : "DISABLED";
-          logEvent(`Voice replies ${state.ttsEnabled ? "enabled" : "muted"}`);
-        };
-      }
+      });
+      const chF = document.getElementById("chFilterSel");
+      if (chF) chF.onchange = () => { state.channelFilter = chF.value; renderSubview("channels"); };
+      const stF = document.getElementById("stFilterSel");
+      if (stF) stF.onchange = () => { state.statusFilter = stF.value; renderSubview("channels"); };
+      const sInp = document.getElementById("videoSearchInp");
+      if (sInp) sInp.oninput = () => { state.searchQuery = sInp.value; renderSubview("channels"); const el = document.getElementById("videoSearchInp"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } };
+
+      const saveAi = document.getElementById("saveAiBtn");
+      if (saveAi) saveAi.onclick = () => {
+        state.provider = document.getElementById("aiProviderSel").value;
+        state.geminiModel = document.getElementById("geminiModelSel").value;
+        state.browserKey = document.getElementById("vaultKeyInput").value.trim();
+        const pinEl = document.getElementById("accessPinInput");
+        if (pinEl) { state.accessPin = pinEl.value.trim(); localStorage.setItem("jarvis_access_pin", state.accessPin); }
+        localStorage.setItem("jarvis_ai_provider", state.provider);
+        localStorage.setItem("jarvis_gemini_model", state.geminiModel);
+        localStorage.setItem("jarvis_browser_ai_key", state.browserKey);
+        updateGeminiStatus();
+        logEvent(`AI Vault updated: ${state.provider} (${state.browserKey ? "key saved" : "empty"})`);
+        renderSubview("apikeys");
+      };
+      const testAi = document.getElementById("testAiBtn");
+      if (testAi) testAi.onclick = async () => {
+        const resEl = document.getElementById("aiTestResult");
+        state.provider = document.getElementById("aiProviderSel").value;
+        state.geminiModel = document.getElementById("geminiModelSel").value;
+        state.browserKey = document.getElementById("vaultKeyInput").value.trim();
+        resEl.style.color = "#fbbf24";
+        resEl.textContent = "Testing...";
+        try {
+          const out = await callAI("Say 'ॐ Jarvis Connected!' in 4 words.");
+          resEl.style.color = "#4ade80";
+          resEl.textContent = `✅ OK: ${out.slice(0, 48)}`;
+          logEvent("AI connection test PASSED");
+        } catch (err) {
+          resEl.style.color = "#f87171";
+          resEl.textContent = `❌ ${err.message.slice(0, 80)}`;
+          logEvent(`AI test failed: ${err.message}`, "err");
+        }
+      };
+      const clrAi = document.getElementById("clearAiBtn");
+      if (clrAi) clrAi.onclick = () => {
+        state.browserKey = "";
+        localStorage.removeItem("jarvis_browser_ai_key");
+        updateGeminiStatus();
+        renderSubview("apikeys");
+      };
+      const orbSp = document.getElementById("orbSpeedSel");
+      if (orbSp) orbSp.onchange = () => { state.orbSpeedMode = orbSp.value; localStorage.setItem("jarvis_orb_speed", state.orbSpeedMode); triggerOrbBurst(1800, 1.0); };
+      const vLang = document.getElementById("voiceLangSel");
+      if (vLang) vLang.onchange = () => { state.voiceLang = vLang.value; localStorage.setItem("jarvis_voice_lang", state.voiceLang); };
+      const ttsSet = document.getElementById("toggleTtsSet");
+      if (ttsSet) ttsSet.onclick = () => {
+        state.ttsEnabled = !state.ttsEnabled;
+        document.getElementById("ttsBtn").classList.toggle("active-tts", state.ttsEnabled);
+        ttsSet.textContent = state.ttsEnabled ? "ENABLED" : "DISABLED";
+      };
     }
 
     function switchTab(tab) {
@@ -1695,56 +1636,132 @@
       renderSubview(tab);
     }
 
-    // === GIANT FIERY MANTRA / ARC-REACTOR MANDALA ORB (HTML5 CANVAS) ===
-    const particles = Array.from({ length: 42 }, () => ({
-      angle: Math.random() * Math.PI * 2,
-      radius: 90 + Math.random() * 195,
-      speed: 0.004 + Math.random() * 0.01,
-      size: 1 + Math.random() * 2.2,
-      alpha: 0.25 + Math.random() * 0.65
+    // === ULTRA HIGH-LEVEL MAHAMANTRA ROTATING REACTOR ORB ===
+    const OUTER_MANTRA = "ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम् • उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात् • ";
+    const MID_MANTRA = "ॐ नमः शिवाय • ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि धियो यो नः प्रचोदयात् • ";
+    const INNER_MANTRA = "ॐ गं गणपतये नमः • ॐ नमो भगवते वासुदेवाय • ॐ श्री मात्रे नमः • ";
+
+    const sparks = Array.from({ length: 68 }, () => ({
+      a: Math.random() * Math.PI * 2,
+      r: 72 + Math.random() * 270,
+      sp: (Math.random() < 0.5 ? 1 : -1) * (0.004 + Math.random() * 0.014),
+      sz: 1 + Math.random() * 2.4,
+      al: 0.35 + Math.random() * 0.65,
+      cyan: Math.random() > 0.68
     }));
 
-    let t = 0;
+    // Draw circular Devanagari text around radius R
+    function drawCircularText(text, radius, angleOffset, fontSize, color, glowColor, glowBlur) {
+      ctx.save();
+      ctx.font = `800 ${fontSize}px "Noto Sans Devanagari", "Segoe UI", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = color;
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = glowBlur;
+      // Split by grapheme cluster when supported so Devanagari matras stay glued to consonants!
+      let chars;
+      if (typeof Intl !== "undefined" && Intl.Segmenter) {
+        chars = Array.from(new Intl.Segmenter("hi", { granularity: "grapheme" }).segment(text), (s) => s.segment);
+      } else {
+        chars = Array.from(text);
+      }
+      const step = (Math.PI * 2) / chars.length;
+      for (let i = 0; i < chars.length; i++) {
+        const a = angleOffset + i * step;
+        ctx.save();
+        ctx.rotate(a);
+        ctx.translate(0, -radius);
+        ctx.fillText(chars[i], 0, 0);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    let phase = 0;
+    let outerAngle = 0;
+    let midAngle = 0;
+    let innerAngle = 0;
+    let shockRadius = 0;
+    let lastBurst = 0;
+
     function drawOrb() {
-      t += 0.014;
+      const now = Date.now();
+      const bursting = now < state.burstUntil;
+      if (bursting && state.burstUntil !== lastBurst) {
+        shockRadius = 48;
+        lastBurst = state.burstUntil;
+      }
+
+      // Variable dynamic speed ("कभी धीमे, कभी तेज़, कभी सुपर-फ़ास्ट!")
+      const baseMult = state.orbSpeedMode === "calm" ? 0.55 : state.orbSpeedMode === "turbo" ? 1.85 : 1.0;
+      const waveSurge = state.orbSpeedMode === "dynamic"
+        ? (0.75 + 0.55 * Math.sin(phase * 0.7) + 0.35 * Math.sin(phase * 2.3))
+        : 1.0;
+      const modeBoost = state.orbMode === "thinking" ? 3.8 : state.orbMode === "listening" ? 2.6 : state.orbMode === "speaking" ? 2.1 : 1.0;
+      const burstBoost = bursting ? (2.2 + state.burstStrength * 3.0 * Math.abs(Math.sin(phase * 4.5))) : 0;
+
+      const speed = baseMult * waveSurge * modeBoost + burstBoost;
+      phase += 0.022;
+      outerAngle += 0.0028 * speed;
+      midAngle -= 0.0046 * speed;
+      innerAngle += 0.0074 * speed;
+
+      // Blinking strobe intensity on active command
+      const blink = bursting
+        ? (0.58 + 0.42 * Math.sin(phase * 14))
+        : state.orbMode === "listening"
+          ? (0.68 + 0.32 * Math.sin(phase * 9))
+          : (0.90 + 0.10 * Math.sin(phase * 2.4));
+
       const w = orbCanvas.width;
       const h = orbCanvas.height;
       const cx = w / 2;
       const cy = h / 2;
       ctx.clearRect(0, 0, w, h);
 
-      // Smooth energy decay
-      const targetEnergy = state.orbMode === "listening" ? 0.92 : state.orbMode === "thinking" ? 0.80 : state.orbMode === "speaking" ? 0.72 : 0.28;
-      state.orbEnergy += (targetEnergy - state.orbEnergy) * 0.06;
-      const e = state.orbEnergy;
+      const accentCyan = state.orbMode === "speaking" || (bursting && Math.sin(phase * 11) > 0.3);
 
-      const isSpeaking = state.orbMode === "speaking";
-      const glowHue = isSpeaking ? "34, 211, 238" : "255, 130, 24";
-
-      // Ambient radial aura
-      const aura = ctx.createRadialGradient(cx, cy, 40, cx, cy, 345);
-      aura.addColorStop(0, `rgba(255, 224, 140, ${0.42 + e * 0.2})`);
-      aura.addColorStop(0.32, `rgba(${glowHue}, ${0.32 + e * 0.16})`);
-      aura.addColorStop(0.62, `rgba(220, 75, 10, ${0.14 + e * 0.08})`);
+      // Massive atmospheric nebula halo
+      const aura = ctx.createRadialGradient(cx, cy, 42, cx, cy, 415);
+      aura.addColorStop(0, `rgba(255, 240, 175, ${0.42 * blink})`);
+      aura.addColorStop(0.28, accentCyan ? `rgba(34, 211, 238, ${0.34 * blink})` : `rgba(255, 145, 28, ${0.36 * blink})`);
+      aura.addColorStop(0.58, `rgba(234, 88, 12, ${0.15 * blink})`);
       aura.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(cx, cy, 345, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 415, 0, Math.PI * 2);
       ctx.fill();
 
-      // Outer radial sound-wave spikes (equalizer ring)
-      const bars = 128;
+      // Expanding command shockwave ring
+      if (shockRadius > 0 && shockRadius < 420) {
+        shockRadius += 7.5;
+        ctx.save();
+        ctx.strokeStyle = `rgba(103, 232, 249, ${(1 - shockRadius / 420) * 0.85})`;
+        ctx.lineWidth = 4;
+        ctx.shadowColor = "#22d3ee";
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(cx, cy, shockRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Outer 144-bar dynamic plasma equalizer
       ctx.save();
       ctx.translate(cx, cy);
+      const bars = 144;
       for (let i = 0; i < bars; i++) {
-        const a = (i / bars) * Math.PI * 2 + t * 0.08;
-        const cardinal = Math.pow(Math.abs(Math.cos(a * 2)), 14);
-        const wave = Math.sin(i * 0.45 + t * (4 + e * 6)) * 0.5 + 0.5;
-        const wave2 = Math.cos(i * 0.9 - t * 3.1) * 0.5 + 0.5;
-        const baseR = 236;
-        const len = 10 + (wave * wave2 * (28 + e * 44)) + cardinal * (48 + e * 24);
-        ctx.strokeStyle = cardinal > 0.3 ? `rgba(255, 198, 92, ${0.7 + e * 0.25})` : `rgba(255, 128, 28, ${0.45 + wave * 0.4})`;
-        ctx.lineWidth = cardinal > 0.3 ? 2.4 : 1.7;
+        const a = (i / bars) * Math.PI * 2 + outerAngle * 0.5;
+        const cardinal = Math.pow(Math.abs(Math.cos(a * 2)), 16);
+        const w1 = Math.sin(i * 0.42 + phase * (3.5 + speed * 0.7)) * 0.5 + 0.5;
+        const w2 = Math.cos(i * 0.85 - phase * 2.8) * 0.5 + 0.5;
+        const baseR = 326;
+        const len = 8 + w1 * w2 * (26 + (bursting ? 46 : 16)) + cardinal * (34 + (bursting ? 26 : 10));
+        ctx.strokeStyle = (i % 6 === 0 && accentCyan)
+          ? `rgba(103, 232, 249, ${0.85 * blink})`
+          : `rgba(255, ${135 + Math.round(w1 * 90)}, 36, ${(0.45 + w1 * 0.45) * blink})`;
+        ctx.lineWidth = cardinal > 0.35 ? 2.6 : 1.7;
         ctx.beginPath();
         ctx.moveTo(Math.cos(a) * baseR, Math.sin(a) * baseR);
         ctx.lineTo(Math.cos(a) * (baseR + len), Math.sin(a) * (baseR + len));
@@ -1752,191 +1769,140 @@
       }
       ctx.restore();
 
-      // Outer engraved Mantra rings
+      // Concentric glowing ring frames
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate(t * 0.14);
-      ctx.strokeStyle = "rgba(255, 190, 80, 0.85)";
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.arc(0, 0, 224, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(255, 145, 42, 0.55)";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(0, 0, 212, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(255, 220, 130, 0.72)";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 190, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Rune/mantra glyphs around ring
-      for (let i = 0; i < 48; i++) {
-        const a = (i / 48) * Math.PI * 2;
+      const ringSpecs = [
+        [314, 2.2, "rgba(255, 198, 92, 0.82)", []],
+        [278, 1.5, "rgba(34, 211, 238, 0.55)", [10, 6]],
+        [258, 2.0, "rgba(255, 168, 48, 0.78)", []],
+        [218, 1.6, "rgba(255, 224, 140, 0.72)", [18, 7, 4, 7]],
+        [192, 2.0, "rgba(255, 150, 32, 0.78)", []],
+      ];
+      ringSpecs.forEach(([r, lw, col, dash], idx) => {
         ctx.save();
-        ctx.rotate(a);
-        ctx.strokeStyle = i % 3 === 0 ? "rgba(255, 236, 179, 0.92)" : "rgba(255, 168, 56, 0.68)";
-        ctx.lineWidth = i % 3 === 0 ? 2 : 1.3;
-        if (i % 4 === 0) {
-          ctx.beginPath();
-          ctx.arc(0, -201, 4, 0, Math.PI * 2);
-          ctx.stroke();
-        } else if (i % 2 === 0) {
-          ctx.beginPath();
-          ctx.moveTo(-4, -196);
-          ctx.lineTo(0, -206);
-          ctx.lineTo(4, -196);
-          ctx.stroke();
-        } else {
-          ctx.beginPath();
-          ctx.moveTo(0, -194);
-          ctx.lineTo(0, -208);
-          ctx.stroke();
-        }
+        ctx.rotate(idx % 2 === 0 ? outerAngle : midAngle);
+        ctx.setLineDash(dash);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+      ctx.setLineDash([]);
+
+      // === RING 1: OUTER MAHAMRITYUNJAYA MAHAMANTRA ===
+      ctx.save();
+      drawCircularText(OUTER_MANTRA, 296, outerAngle, 21.5, `rgba(255, 244, 185, ${0.99 * blink})`, "#ff9900", bursting ? 22 : 14);
+      ctx.restore();
+
+      // === RING 2: MIDDLE GAYATRI / PANCHAKSHARI MANTRA ===
+      ctx.save();
+      drawCircularText(MID_MANTRA, 238, midAngle, 19, accentCyan ? `rgba(200, 250, 255, ${0.99 * blink})` : `rgba(255, 224, 128, ${0.98 * blink})`, accentCyan ? "#22d3ee" : "#ff7a00", bursting ? 20 : 12);
+      ctx.restore();
+
+      // === RING 3: INNER GANPATI / VASUDEVA MANTRA ===
+      ctx.save();
+      drawCircularText(INNER_MANTRA, 174, innerAngle, 16.5, `rgba(255, 248, 212, ${0.99 * blink})`, "#ffb020", 15);
+      ctx.restore();
+
+      // Rotating 12-petal sacred golden lotus
+      ctx.save();
+      ctx.rotate(-midAngle * 1.4);
+      ctx.shadowColor = "rgba(255, 165, 32, 0.9)";
+      ctx.shadowBlur = bursting ? 24 : 12;
+      for (let i = 0; i < 12; i++) {
+        ctx.save();
+        ctx.rotate((i / 12) * Math.PI * 2);
+        ctx.strokeStyle = i % 2 === 0 ? `rgba(255, 224, 130, ${0.88 * blink})` : `rgba(34, 211, 238, ${0.72 * blink})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -108);
+        ctx.quadraticCurveTo(22, -138, 0, -156);
+        ctx.quadraticCurveTo(-22, -138, 0, -108);
+        ctx.stroke();
         ctx.restore();
       }
       ctx.restore();
 
-      // Inner counter-rotating sacred geometry squares & stars
+      // Counter-rotating Sacred Sri-Yantra squares & triangles
       ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(-t * 0.22);
-      ctx.shadowColor = "rgba(255, 140, 20, 0.95)";
+      ctx.rotate(innerAngle * 1.15);
+      ctx.shadowColor = accentCyan ? "#22d3ee" : "#ff9900";
       ctx.shadowBlur = 18;
-
-      const drawSquare = (size, rot, alpha, lw) => {
+      for (let k = 0; k < 2; k++) {
         ctx.save();
-        ctx.rotate(rot);
-        ctx.strokeStyle = `rgba(255, 224, 140, ${alpha})`;
-        ctx.lineWidth = lw;
-        ctx.strokeRect(-size / 2, -size / 2, size, size);
+        ctx.rotate((k * Math.PI) / 4);
+        ctx.strokeStyle = `rgba(255, 230, 148, ${0.92 * blink})`;
+        ctx.lineWidth = 2.6;
+        ctx.strokeRect(-98, -98, 196, 196);
         ctx.restore();
-      };
-      drawSquare(242, 0, 0.92, 3.2);
-      drawSquare(242, Math.PI / 4, 0.92, 3.2);
-      drawSquare(202, Math.PI / 8, 0.78, 2.4);
-      drawSquare(202, (3 * Math.PI) / 8, 0.78, 2.4);
-
-      // Fiery inner halo ring
-      ctx.strokeStyle = "rgba(255, 240, 190, 0.95)";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(0, 0, 152, 0, Math.PI * 2);
-      ctx.stroke();
+      }
       ctx.restore();
 
-      // Spinning innermost lotus/star triangles
       ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(t * 0.35);
-      ctx.shadowColor = "rgba(255, 175, 45, 0.95)";
-      ctx.shadowBlur = 22;
+      ctx.rotate(-innerAngle * 1.5);
       for (let k = 0; k < 2; k++) {
         ctx.save();
         ctx.rotate(k * Math.PI);
-        ctx.strokeStyle = "rgba(255, 232, 165, 0.92)";
-        ctx.lineWidth = 2.6;
+        ctx.strokeStyle = accentCyan ? `rgba(103, 232, 249, ${0.92 * blink})` : `rgba(255, 196, 80, ${0.95 * blink})`;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
         for (let i = 0; i <= 3; i++) {
           const a = (i / 3) * Math.PI * 2 - Math.PI / 2;
-          const x = Math.cos(a) * 124;
-          const y = Math.sin(a) * 124;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+          const x = Math.cos(a) * 102;
+          const y = Math.sin(a) * 102;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
         ctx.restore();
       }
       ctx.restore();
 
-      // Blazing core
-      const pulseR = 66 + Math.sin(t * 3.4) * (4 + e * 11);
-      const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, pulseR * 1.65);
+      // Blazing Plasma Core + Glowing Sacred ॐ
+      const coreR = 54 + Math.sin(phase * 4.2) * (bursting ? 11 : 4.5);
+      const core = ctx.createRadialGradient(0, 0, 4, 0, 0, coreR * 1.75);
       core.addColorStop(0, "rgba(255, 255, 255, 1)");
-      core.addColorStop(0.28, "rgba(255, 244, 196, 0.98)");
-      core.addColorStop(0.55, "rgba(255, 168, 36, 0.85)");
-      core.addColorStop(0.82, "rgba(234, 88, 12, 0.38)");
+      core.addColorStop(0.32, "rgba(255, 242, 180, 0.98)");
+      core.addColorStop(0.60, accentCyan ? "rgba(34, 211, 238, 0.85)" : "rgba(255, 154, 28, 0.90)");
       core.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = core;
       ctx.beginPath();
-      ctx.arc(cx, cy, pulseR * 1.65, 0, Math.PI * 2);
+      ctx.arc(0, 0, coreR * 1.75, 0, Math.PI * 2);
       ctx.fill();
 
-      // Floating glowing ember particles
-      for (const p of particles) {
-        p.angle += p.speed;
-        const px = cx + Math.cos(p.angle) * (p.radius + Math.sin(t * 2 + p.angle) * 6);
-        const py = cy + Math.sin(p.angle) * (p.radius + Math.cos(t * 1.8 + p.angle) * 6);
-        ctx.fillStyle = `rgba(255, 214, 120, ${p.alpha * (0.65 + e * 0.35)})`;
+      // Crisp Sacred OM symbol in center
+      ctx.save();
+      ctx.font = `900 ${Math.round(54 + Math.sin(phase * 3.5) * 3)}px "Noto Sans Devanagari", "Segoe UI", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#3d1600";
+      ctx.shadowColor = "#fff6d1";
+      ctx.shadowBlur = 16;
+      ctx.fillText("ॐ", 0, 3);
+      ctx.restore();
+
+      // Orbiting energy sparks & comets
+      for (const s of sparks) {
+        s.a += s.sp * (0.8 + speed * 0.55);
+        const px = Math.cos(s.a) * (s.r + Math.sin(phase * 2.2 + s.a) * 7);
+        const py = Math.sin(s.a) * (s.r + Math.cos(phase * 1.8 + s.a) * 7);
+        ctx.fillStyle = s.cyan
+          ? `rgba(103, 232, 249, ${s.al * blink})`
+          : `rgba(255, 224, 130, ${s.al * blink})`;
         ctx.beginPath();
-        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+        ctx.arc(px, py, s.sz * (bursting ? 1.35 : 1), 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Inner bright arc ring
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.arc(0, 0, 38 + Math.sin(t * 4) * (2 + e * 4), 0, Math.PI * 2);
-      ctx.stroke();
       ctx.restore();
-
       requestAnimationFrame(drawOrb);
     }
 
-    // === LIVE TELEMETRY SUBTLE HEARTBEAT ===
-    setInterval(() => {
-      const cpu = 11 + Math.floor(Math.random() * 9);
-      const net = 128 + Math.floor(Math.random() * 34);
-      const lat = 11 + Math.floor(Math.random() * 8);
-      document.getElementById("valCpu").textContent = `${cpu}%`;
-      document.getElementById("ringCpu").setAttribute("stroke-dashoffset", String(163.36 * (1 - cpu / 100)));
-      document.getElementById("valNet").innerHTML = `${net}<span>Mbps</span>`;
-      document.getElementById("latencyChip").textContent = `${lat}ms`;
-    }, 2800);
-
-    // === EVENT WIRING ===
-    sendBtn.addEventListener("click", () => handleSend());
-    commandInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleSend();
-    });
-    micBtn.addEventListener("click", toggleVoiceInput);
-    ttsBtn.addEventListener("click", () => {
-      state.ttsEnabled = !state.ttsEnabled;
-      ttsBtn.classList.toggle("active-tts", state.ttsEnabled);
-      if (!state.ttsEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
-      logEvent(`Jarvis voice replies ${state.ttsEnabled ? "ON" : "MUTED"}`);
-    });
-    document.getElementById("focusCmdBtn").addEventListener("click", () => {
-      switchTab("chat");
-      commandInput.focus();
-    });
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-    document.querySelectorAll("[data-nav]").forEach((el) => {
-      el.addEventListener("click", () => switchTab(el.dataset.nav));
-    });
-    document.querySelectorAll(".qa-btn").forEach((btn) => {
-      btn.addEventListener("click", () => handleSend(btn.dataset.cmd));
-    });
-    document.getElementById("mobileMenuBtn").addEventListener("click", () => {
-      sidebar.classList.toggle("mobile-open");
-    });
-
-    // === SERVER CONFIG & LIVE AUTOTUBE SYNC ===
+    // === LIVE DATA FETCHERS ===
     async function checkServerConfig() {
-      if (location.protocol === "file:") {
-        state.hostMode = "static";
-        updateGeminiStatus();
-        return;
-      }
+      if (location.protocol === "file:") { state.hostMode = "static"; updateGeminiStatus(); return; }
       try {
         const res = await fetch("/api/config", { cache: "no-store" });
         const ct = res.headers.get("content-type") || "";
@@ -1944,65 +1910,163 @@
           state.serverGemini = false;
           state.hostMode = "static";
           updateGeminiStatus();
-          logEvent("Static host detected: /api/config returned HTML instead of JSON", "warn");
           return;
         }
         const cfg = await res.json();
         state.serverGemini = Boolean(cfg.serverGemini);
         state.pinRequired = Boolean(cfg.pinRequired);
         state.hostMode = state.serverGemini ? "server" : "missing_key";
-        if (cfg.model) {
-          state.serverModel = cfg.model;
-          if (!localStorage.getItem("jarvis_gemini_model")) state.geminiModel = cfg.model;
-        }
+        if (cfg.model) state.serverModel = cfg.model;
         updateGeminiStatus();
-        if (state.serverGemini) {
-          logEvent(`Server-side Gemini AI LIVE (${state.serverModel || state.geminiModel})`);
-          if (state.pinRequired) logEvent("Access PIN protection active", "warn");
-        } else {
-          logEvent("Server running, waiting for GEMINI_API_KEY in Render env", "warn");
-        }
-      } catch (_err) {
-        state.serverGemini = false;
+        if (state.serverGemini) logEvent(`Server AI LIVE (${state.serverModel})`);
+      } catch (_) {
         state.hostMode = "static";
         updateGeminiStatus();
       }
     }
 
+    function normalizeRawQueue(data) {
+      const videos = Array.isArray(data) ? data : (data.videos || []);
+      const isUnt = (t) => { const s = String(t || "").trim().toLowerCase(); return !s || ["untitled", "untitled video", "\u200btitle:", "title:"].includes(s); };
+      const chKey = (v) => v.channel_id ? String(v.channel_id).trim() : (v.chat_id ? `legacy-${v.chat_id}` : "default");
+      const channels = {};
+      const daily = {};
+      const compact = videos.filter((v) => v && typeof v === "object").map((v) => {
+        const ch = chKey(v);
+        const st = String(v.status || "unknown");
+        const unt = st === "ready" && isUnt(v.title);
+        if (!channels[ch]) channels[ch] = { total: 0, uploaded: 0, ready: 0, needs_metadata: 0, scheduled: 0, failed: 0, ig_published: 0, ig_failed: 0, fb_published: 0, fb_failed: 0 };
+        channels[ch].total++;
+        if (st === "uploaded") {
+          channels[ch].uploaded++;
+          const dk = String(v.uploaded_at || v.updated_at || v.created_at || "").slice(0, 10);
+          if (dk.length === 10) daily[dk] = (daily[dk] || 0) + 1;
+        }
+        if (st === "ready") channels[ch].ready++;
+        if (unt) channels[ch].needs_metadata++;
+        if (v.scheduled_at && st !== "uploaded") channels[ch].scheduled++;
+        if (st === "failed") channels[ch].failed++;
+        if (v.instagram_status === "published" || v.instagram_status === "uploaded") channels[ch].ig_published++;
+        if (v.instagram_status === "failed") channels[ch].ig_failed++;
+        if (v.facebook_status === "published" || v.facebook_status === "uploaded") channels[ch].fb_published++;
+        if (v.facebook_status === "failed") channels[ch].fb_failed++;
+        return {
+          job_id: v.job_id || `ID-${v.id}`,
+          channel: ch,
+          title: String(v.title || "Untitled Video").trim(),
+          status: st,
+          needs_metadata: unt,
+          scheduled_at: v.scheduled_at || "",
+          uploaded_at: String(v.uploaded_at || v.updated_at || "").slice(0, 19),
+          youtube_url: v.youtube_url || "",
+          instagram_status: v.instagram_status || "none",
+          facebook_status: v.facebook_status || "none",
+          error: String(v.error || v.instagram_error || v.facebook_error || "").slice(0, 120)
+        };
+      });
+      return {
+        repo: "hemrajfamda/autotube-multiplatform",
+        counts: {
+          total: compact.length,
+          uploaded: compact.filter((x) => x.status === "uploaded").length,
+          ready: compact.filter((x) => x.status === "ready").length,
+          needs_metadata: compact.filter((x) => x.needs_metadata).length,
+          failed: compact.filter((x) => x.status === "failed").length,
+          scheduled: compact.filter((x) => x.scheduled_at && x.status !== "uploaded").length
+        },
+        channels,
+        daily_uploads: Object.fromEntries(Object.entries(daily).sort()),
+        videos: compact
+      };
+    }
+
     async function refreshLiveAutoTube() {
-      if (location.protocol === "file:") return;
+      // Try Python server endpoint first
       try {
-        const res = await fetch("/api/autotube", { cache: "no-store" });
-        const ct = res.headers.get("content-type") || "";
-        if (!res.ok || !ct.includes("application/json")) return;
-        const live = await res.json();
-        if (!live || !live.ok || !live.counts) return;
-        Object.assign(AUTOTUBE_DATA, live);
-        document.getElementById("mUploaded").textContent = String(live.counts.uploaded);
-        document.getElementById("mReady").textContent = String(live.counts.ready);
-        document.getElementById("mScheduled").textContent = String(live.counts.scheduled);
-        document.getElementById("mFailed").textContent = String(live.counts.failed);
-        logEvent(`Live AutoTube synced: ${live.counts.total} total (${live.counts.uploaded} uploaded, ${live.counts.scheduled} scheduled)`);
-      } catch (_err) {
-        // Keep embedded snapshot quietly.
+        if (location.protocol !== "file:") {
+          const r = await fetch("/api/autotube", { cache: "no-store" });
+          if (r.ok && (r.headers.get("content-type") || "").includes("application/json")) {
+            const d = await r.json();
+            if (d && d.ok && d.channels) {
+              Object.assign(AUTOTUBE_DATA, d);
+              state.lastSyncSource = "server";
+              updateRailAndMetrics();
+              logEvent(`AutoTube synced via server (${d.counts.total} videos)`);
+              return;
+            }
+          }
+        }
+      } catch (_) {}
+      // Direct browser fetch from GitHub raw (works even on Static Site!)
+      try {
+        const r = await fetch("https://raw.githubusercontent.com/hemrajfamda/autotube-multiplatform/main/queue.json", { cache: "no-store" });
+        if (r.ok) {
+          const raw = await r.json();
+          const norm = normalizeRawQueue(raw);
+          Object.assign(AUTOTUBE_DATA, norm);
+          state.lastSyncSource = "github live";
+          document.getElementById("liveSyncState").textContent = "LIVE";
+          updateRailAndMetrics();
+          logEvent(`AutoTube synced live from GitHub (${norm.counts.total} videos, ${norm.counts.uploaded} uploaded)`);
+        }
+      } catch (_) {
+        logEvent("Using cached AutoTube snapshot", "warn");
       }
     }
 
-    // === INITIAL BOOT ===
-    updateGeminiStatus();
-    logEvent("JARVIS // OS v5.0 core booted");
-    logEvent("Forked repo hemrajfamda/OpenJarvis synced");
-    logEvent("AutoTube queue loaded: 39 total (21 uploaded, 16 ready, 5 scheduled, 2 failed)");
-    logEvent("Voice input & command shell standing by...");
+    async function refreshRepos() {
+      try {
+        const r = await fetch("https://api.github.com/users/hemrajfamda/repos?sort=pushed&per_page=10");
+        if (r.ok) {
+          state.repos = await r.json();
+          document.getElementById("ghHeaderStatus").textContent = `[${state.repos.length} REPOS]`;
+          logEvent(`Synced ${state.repos.length} GitHub repositories`);
+          if (state.activeTab === "github") renderSubview("github");
+        }
+      } catch (_) {}
+    }
 
-    addMessage("user", "Deploy cross-platform automation for AutoTube video publishing.");
-    addMessage(
-      "jarvis",
-      `Initializing neural pipeline... Connected to GitHub repos 'OpenJarvis' and 'autotube-multiplatform'.\nLive Queue: 21 YouTube Shorts Uploaded · 16 Ready · 5 Scheduled (IST) · 2 Failed.\nआप मुझसे बोलकर या टाइप करके सीधे बात कर सकते हैं और AutoTube कमांड (/status, /schedule, /uploaded, /failed) चला सकते हैं!`
-    );
+    async function refreshAllLive() {
+      triggerOrbBurst(1600, 0.85);
+      await Promise.all([checkServerConfig(), refreshLiveAutoTube(), refreshRepos()]);
+      if (state.activeTab !== "chat") renderSubview(state.activeTab);
+    }
+
+    // === HEARTBEAT ===
+    setInterval(() => {
+      const cpu = 11 + Math.floor(Math.random() * 10);
+      const net = 128 + Math.floor(Math.random() * 38);
+      document.getElementById("valCpu").textContent = `${cpu}%`;
+      document.getElementById("ringCpu").setAttribute("stroke-dashoffset", String(163.36 * (1 - cpu / 100)));
+      document.getElementById("valNet").innerHTML = `${net}<span>Mbps</span>`;
+    }, 3000);
+
+    // === EVENTS ===
+    document.getElementById("sendBtn").addEventListener("click", () => handleSend());
+    commandInput.addEventListener("keydown", (e) => { if (e.key === "Enter") handleSend(); });
+    document.getElementById("micBtn").addEventListener("click", toggleVoiceInput);
+    orbCanvas.addEventListener("click", () => { triggerOrbBurst(2600, 1.1); toggleVoiceInput(); });
+    document.getElementById("ttsBtn").addEventListener("click", () => {
+      state.ttsEnabled = !state.ttsEnabled;
+      document.getElementById("ttsBtn").classList.toggle("active-tts", state.ttsEnabled);
+      if (!state.ttsEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    });
+    document.getElementById("focusCmdBtn").addEventListener("click", () => { switchTab("chat"); commandInput.focus(); });
+    document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => switchTab(el.dataset.nav)));
+    document.querySelectorAll(".qa-btn[data-cmd]").forEach((b) => b.addEventListener("click", () => handleSend(b.dataset.cmd)));
+    document.querySelectorAll(".qa-btn[data-action='csv']").forEach((b) => b.addEventListener("click", downloadChannelsCsv));
+    document.querySelectorAll(".qa-btn[data-action='burst']").forEach((b) => b.addEventListener("click", () => { triggerOrbBurst(3500, 1.25); setOrbMode("thinking"); setTimeout(() => setOrbMode("idle"), 2600); }));
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => sidebar.classList.toggle("mobile-open"));
+
+    // === BOOT ===
+    updateGeminiStatus();
+    updateRailAndMetrics();
+    logEvent("ॐ JARVIS // OS v5.2 Mahamantra Core Online");
+    logEvent(`Loaded ${AUTOTUBE_DATA.counts.total} videos across 3 active channels`);
+    addMessage("jarvis", `ॐ नमस्ते! मैं JARVIS // OS v5.2 हूँ।\nलाइव मल्टी-चैनल स्थिति:\n• Channel 1: ${AUTOTUBE_DATA.channels.channel1.uploaded} अपलोडेड · ${AUTOTUBE_DATA.channels.channel1.ready} पेंडिंग (${AUTOTUBE_DATA.channels.channel1.needs_metadata} बिना टाइटल)\n• Channel 2: ${AUTOTUBE_DATA.channels.channel2.uploaded} अपलोडेड · ${AUTOTUBE_DATA.channels.channel2.ready} पेंडिंग (${AUTOTUBE_DATA.channels.channel2.needs_metadata} बिना टाइटल)\n• Channel 3: ${AUTOTUBE_DATA.channels.channel3.uploaded} अपलोडेड · ${AUTOTUBE_DATA.channels.channel3.ready} पेंडिंग · ${AUTOTUBE_DATA.channels.channel3.scheduled} शेड्यूल्ड\nमहामंत्र ऑर्ब पर क्लिक करके बोलें, या नीचे कमांड लिखें (/channels, /pending, /performance, /download)!`);
     drawOrb();
-    checkServerConfig();
-    refreshLiveAutoTube();
+    refreshAllLive();
   </script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Lightweight zero-dependency web server for JARVIS // OS v5.0.
 
-Serves jarvis-web/index.html over HTTP and securely proxies Gemini AI requests
-using the server-side GEMINI_API_KEY environment variable (never exposed to
-the browser), so every device opening the Render link can chat immediately.
+Serves jarvis-web/index.html over HTTP, securely proxies Gemini/Groq/OpenRouter
+requests when server env vars are set, and exposes rich live multi-channel
+AutoTube analytics via /api/autotube.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter, defaultdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -23,7 +24,7 @@ from typing import Any
 BASE_DIR = Path(__file__).resolve().parent
 INDEX_FILE = BASE_DIR / "index.html"
 MAX_BODY_BYTES = 64 * 1024  # 64 KB
-ALLOWED_MODELS = {
+ALLOWED_GEMINI_MODELS = {
     "gemini-2.5-flash",
     "gemini-2.0-flash",
     "gemini-1.5-flash",
@@ -53,56 +54,104 @@ def _is_pin_valid(provided: str) -> bool:
     return hmac.compare_digest(provided.strip(), expected)
 
 
+def _normalize_channel_key(video: dict[str, Any]) -> str:
+    ch = str(video.get("channel_id") or "").strip()
+    if ch:
+        return ch
+    chat_id = str(video.get("chat_id") or "").strip()
+    if chat_id:
+        return f"legacy-{chat_id}"
+    return "default"
+
+
+def _is_untitled(title: str) -> bool:
+    t = (title or "").strip().lower()
+    return not t or t in ("untitled", "untitled video", "​title:", "title:")
+
+
 def _load_live_autotube() -> dict[str, Any]:
     url = os.environ.get("AUTOTUBE_QUEUE_URL", DEFAULT_AUTOTUBE_URL).strip()
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "JarvisOS-v5/1.0"},
+        headers={"User-Agent": "JarvisOS-v5/2.0"},
         method="GET",
     )
-    with urllib.request.urlopen(req, timeout=6) as resp:
+    with urllib.request.urlopen(req, timeout=8) as resp:
         data = json.loads(resp.read().decode("utf-8"))
 
     videos = data.get("videos", []) if isinstance(data, dict) else data
-    uploaded = [v for v in videos if isinstance(v, dict) and v.get("status") == "uploaded"]
-    ready = [v for v in videos if isinstance(v, dict) and v.get("status") == "ready"]
-    failed = [v for v in videos if isinstance(v, dict) and v.get("status") == "failed"]
-    scheduled = [v for v in videos if isinstance(v, dict) and v.get("scheduled_at")]
+    by_ch: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    daily_uploads: Counter[str] = Counter()
+
+    all_videos_compact: list[dict[str, Any]] = []
+    for v in videos:
+        if not isinstance(v, dict):
+            continue
+        ch = _normalize_channel_key(v)
+        by_ch[ch].append(v)
+        status = str(v.get("status") or "unknown")
+        if status == "uploaded":
+            date_key = str(v.get("uploaded_at") or v.get("updated_at") or v.get("created_at") or "")[:10]
+            if len(date_key) == 10:
+                daily_uploads[date_key] += 1
+        all_videos_compact.append(
+            {
+                "job_id": v.get("job_id") or f"ID-{v.get('id')}",
+                "channel": ch,
+                "title": (v.get("title") or "Untitled Video").strip(),
+                "status": status,
+                "needs_metadata": bool(status == "ready" and _is_untitled(str(v.get("title") or ""))),
+                "scheduled_at": v.get("scheduled_at") or "",
+                "uploaded_at": str(v.get("uploaded_at") or v.get("updated_at") or "")[:19],
+                "youtube_url": v.get("youtube_url") or "",
+                "instagram_status": v.get("instagram_status") or "none",
+                "facebook_status": v.get("facebook_status") or "none",
+                "error": (v.get("error") or v.get("instagram_error") or v.get("facebook_error") or "")[:160],
+            }
+        )
+
+    channels: dict[str, dict[str, Any]] = {}
+    for ch, items in sorted(by_ch.items()):
+        st = Counter(str(i.get("status") or "unknown") for i in items)
+        fb = Counter(str(i.get("facebook_status") or "none") for i in items)
+        ig = Counter(str(i.get("instagram_status") or "none") for i in items)
+        sched = sum(1 for i in items if i.get("scheduled_at") and i.get("status") != "uploaded")
+        needs_meta = sum(1 for i in items if i.get("status") == "ready" and _is_untitled(str(i.get("title") or "")))
+        channels[ch] = {
+            "total": len(items),
+            "uploaded": st.get("uploaded", 0),
+            "ready": st.get("ready", 0),
+            "needs_metadata": needs_meta,
+            "scheduled": sched,
+            "failed": st.get("failed", 0),
+            "ig_published": ig.get("published", 0) + ig.get("uploaded", 0),
+            "ig_failed": ig.get("failed", 0),
+            "ig_skipped": ig.get("skipped", 0),
+            "fb_published": fb.get("published", 0) + fb.get("uploaded", 0),
+            "fb_failed": fb.get("failed", 0),
+        }
+
+    uploaded_list = [v for v in all_videos_compact if v["status"] == "uploaded"]
+    scheduled_list = [v for v in all_videos_compact if v["scheduled_at"] and v["status"] != "uploaded"]
+    failed_list = [v for v in all_videos_compact if v["status"] == "failed" or v["instagram_status"] == "failed" or v["facebook_status"] == "failed"]
 
     return {
         "ok": True,
         "repo": "hemrajfamda/autotube-multiplatform",
         "counts": {
-            "total": len(videos),
-            "uploaded": len(uploaded),
-            "ready": len(ready),
-            "failed": len(failed),
-            "scheduled": len(scheduled),
+            "total": len(all_videos_compact),
+            "uploaded": len(uploaded_list),
+            "ready": sum(1 for v in all_videos_compact if v["status"] == "ready"),
+            "needs_metadata": sum(1 for v in all_videos_compact if v["needs_metadata"]),
+            "failed": sum(1 for v in all_videos_compact if v["status"] == "failed"),
+            "scheduled": len(scheduled_list),
         },
-        "uploaded": [
-            {
-                "job_id": v.get("job_id") or f"YT-{v.get('id')}",
-                "title": v.get("title") or "Untitled Video",
-                "url": v.get("youtube_url", ""),
-            }
-            for v in uploaded[-8:]
-        ],
-        "scheduled": [
-            {
-                "job_id": v.get("job_id") or f"AT-{v.get('id')}",
-                "title": v.get("title") or "Untitled",
-                "scheduled_at": v.get("scheduled_at", ""),
-            }
-            for v in scheduled
-        ],
-        "failed": [
-            {
-                "job_id": v.get("job_id") or f"ERR-{v.get('id')}",
-                "title": v.get("title") or "Untitled Video",
-                "error": (v.get("error") or "")[:140],
-            }
-            for v in failed
-        ],
+        "channels": channels,
+        "daily_uploads": dict(sorted(daily_uploads.items())),
+        "uploaded": uploaded_list[-12:],
+        "scheduled": scheduled_list,
+        "failed": failed_list,
+        "videos": all_videos_compact,
     }
 
 
@@ -112,7 +161,7 @@ def _call_gemini(prompt: str, model: str, system_context: str) -> str:
         raise RuntimeError("GEMINI_API_KEY is not configured on the server.")
 
     default_model = _get_default_model()
-    selected_model = model if (model in ALLOWED_MODELS or model == default_model) else default_model
+    selected_model = model if (model in ALLOWED_GEMINI_MODELS or model == default_model) else default_model
     safe_model = urllib.parse.quote(selected_model, safe="-.")
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/{safe_model}:generateContent"
@@ -122,7 +171,7 @@ def _call_gemini(prompt: str, model: str, system_context: str) -> str:
     full_text = f"{system_context}\n\nUser Command: {prompt}" if system_context else prompt
     payload = {
         "contents": [{"role": "user", "parts": [{"text": full_text}]}],
-        "generationConfig": {"temperature": 0.7, "maxOutputTokens": 600},
+        "generationConfig": {"temperature": 0.7, "maxOutputTokens": 700},
     }
     body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
@@ -135,10 +184,8 @@ def _call_gemini(prompt: str, model: str, system_context: str) -> str:
         with urllib.request.urlopen(req, timeout=25) as resp:
             data = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        err_body = exc.read().decode("utf-8", errors="replace")
-        # Never leak the API key in error text.
-        err_body = err_body.replace(api_key, "[REDACTED]")
-        raise RuntimeError(f"Gemini API HTTP {exc.code}: {err_body[:160]}") from None
+        err_body = exc.read().decode("utf-8", errors="replace").replace(api_key, "[REDACTED]")
+        raise RuntimeError(f"Gemini API HTTP {exc.code}: {err_body[:180]}") from None
     except urllib.error.URLError as exc:
         raise RuntimeError(f"Gemini network error: {exc.reason}") from None
 
@@ -151,7 +198,7 @@ def _call_gemini(prompt: str, model: str, system_context: str) -> str:
 
 
 class JarvisHandler(BaseHTTPRequestHandler):
-    server_version = "JarvisOS/5.0"
+    server_version = "JarvisOS/5.2"
 
     def log_message(self, format: str, *args: Any) -> None:
         sys.stderr.write(f"[jarvis-web] {self.address_string()} - {format % args}\n")
@@ -171,9 +218,8 @@ class JarvisHandler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def _read_json(self) -> dict[str, Any] | None:
-        length_raw = self.headers.get("Content-Length", "0")
         try:
-            length = int(length_raw)
+            length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             self._send_json(400, {"error": "Invalid Content-Length header."})
             return None
@@ -245,13 +291,11 @@ class JarvisHandler(BaseHTTPRequestHandler):
             self._serve_file(INDEX_FILE)
             return
 
-        # Serve any safe static file inside jarvis-web/ without directory traversal.
         candidate = (BASE_DIR / parsed_path.lstrip("/")).resolve()
         if candidate.is_file() and candidate.is_relative_to(BASE_DIR) and candidate.suffix != ".py":
             self._serve_file(candidate)
             return
 
-        # SPA fallback
         self._serve_file(INDEX_FILE)
 
     def do_POST(self) -> None:
@@ -261,18 +305,11 @@ class JarvisHandler(BaseHTTPRequestHandler):
             return
 
         if not _get_api_key():
-            self._send_json(
-                503,
-                {"error": "Server GEMINI_API_KEY is not configured yet."},
-            )
+            self._send_json(503, {"error": "Server GEMINI_API_KEY is not configured yet."})
             return
 
-        pin_header = self.headers.get("X-Jarvis-Pin", "")
-        if not _is_pin_valid(pin_header):
-            self._send_json(
-                401,
-                {"error": "Invalid or missing Access PIN. Enter it in API KEYS tab."},
-            )
+        if not _is_pin_valid(self.headers.get("X-Jarvis-Pin", "")):
+            self._send_json(401, {"error": "Invalid or missing Access PIN."})
             return
 
         payload = self._read_json()
@@ -285,7 +322,7 @@ class JarvisHandler(BaseHTTPRequestHandler):
             return
 
         model = str(payload.get("model", _get_default_model())).strip()
-        system_context = str(payload.get("systemContext", "")).strip()[:4000]
+        system_context = str(payload.get("systemContext", "")).strip()[:5000]
 
         try:
             reply = _call_gemini(prompt, model, system_context)
@@ -293,7 +330,7 @@ class JarvisHandler(BaseHTTPRequestHandler):
             self._send_json(502, {"error": str(exc)})
             return
 
-        used_model = model if (model in ALLOWED_MODELS or model == _get_default_model()) else _get_default_model()
+        used_model = model if (model in ALLOWED_GEMINI_MODELS or model == _get_default_model()) else _get_default_model()
         self._send_json(200, {"reply": reply, "model": used_model})
 
 
@@ -302,7 +339,7 @@ def main() -> None:
     host = os.environ.get("HOST", "0.0.0.0")
     server = ThreadingHTTPServer((host, port), JarvisHandler)
     print(
-        f"JARVIS // OS v5.0 listening on http://{host}:{port} "
+        f"JARVIS // OS v5.2 listening on http://{host}:{port} "
         f"(serverGemini={bool(_get_api_key())}, pinRequired={bool(_get_access_pin())})",
         flush=True,
     )
