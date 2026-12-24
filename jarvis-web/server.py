@@ -197,8 +197,25 @@ def _call_gemini(prompt: str, model: str, system_context: str) -> str:
     return text or "No text response received from Gemini."
 
 
+def _send_telegram(bot_token: str, chat_id: str, text: str) -> dict[str, Any]:
+    url = f"https://api.telegram.org/bot{urllib.parse.quote(bot_token, safe=':')}/sendMessage"
+    payload = json.dumps({"chat_id": chat_id, "text": text}).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace").replace(bot_token, "[REDACTED]")
+        raise RuntimeError(f"Telegram HTTP {exc.code}: {err_body[:160]}") from None
+
+
 class JarvisHandler(BaseHTTPRequestHandler):
-    server_version = "JarvisOS/5.2"
+    server_version = "JarvisOS/6.0"
 
     def log_message(self, format: str, *args: Any) -> None:
         sys.stderr.write(f"[jarvis-web] {self.address_string()} - {format % args}\n")
@@ -248,7 +265,7 @@ class JarvisHandler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", ctype or "application/octet-stream")
         self.send_header("Content-Length", str(len(content)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "no-store" if target.suffix == ".html" else "public, max-age=86400")
         self._send_security_headers()
         self.end_headers()
         self.wfile.write(content)
@@ -261,7 +278,9 @@ class JarvisHandler(BaseHTTPRequestHandler):
                 200,
                 {
                     "ok": True,
+                    "version": "6.0",
                     "gemini_configured": bool(_get_api_key()),
+                    "telegram_configured": bool(os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()),
                     "pin_required": bool(_get_access_pin()),
                     "model": _get_default_model(),
                 },
@@ -273,6 +292,7 @@ class JarvisHandler(BaseHTTPRequestHandler):
                 200,
                 {
                     "serverGemini": bool(_get_api_key()),
+                    "serverTelegram": bool(os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()),
                     "pinRequired": bool(_get_access_pin()),
                     "model": _get_default_model(),
                 },
@@ -300,6 +320,29 @@ class JarvisHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed_path = urllib.parse.urlparse(self.path).path
+        if parsed_path == "/api/telegram/send":
+            if not _is_pin_valid(self.headers.get("X-Jarvis-Pin", "")):
+                self._send_json(401, {"error": "Invalid or missing Access PIN."})
+                return
+            payload = self._read_json()
+            if payload is None:
+                return
+            bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+            chat_id = str(payload.get("chat_id") or os.environ.get("TELEGRAM_CHAT_ID", "")).strip()
+            text = str(payload.get("text", "")).strip()
+            if not bot_token:
+                self._send_json(503, {"error": "Server TELEGRAM_BOT_TOKEN is not configured."})
+                return
+            if not chat_id or not text:
+                self._send_json(400, {"error": "chat_id and text are required."})
+                return
+            try:
+                result = _send_telegram(bot_token, chat_id, text[:4000])
+                self._send_json(200, {"ok": bool(result.get("ok")), "result": result.get("result")})
+            except Exception as exc:
+                self._send_json(502, {"error": str(exc)})
+            return
+
         if parsed_path != "/api/chat":
             self._send_json(404, {"error": "Unknown API endpoint"})
             return
