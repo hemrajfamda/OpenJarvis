@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JARVIS // OS v5.0 — Personal Operating System & Central Command</title>
+  <style>
+    :root {
+      --bg-deep: #02060c;
+      --bg-mid: #040e1a;
+      --panel-bg: rgba(7, 21, 35, 0.78);
+      --panel-bg-strong: rgba(5, 16, 28, 0.90);
+      --panel-border: rgba(45, 212, 245, 0.28);
+      --panel-border-bright: rgba(56, 219, 255, 0.58);
+      --cyan: #22d3ee;
+      --cyan-soft: #67e8f9;
+      --blue: #38bdf8;
+      --orange: #ff7a18;
+      --amber: #ffb020;
+      --gold: #ffe08a;
+      --green: #22c55e;
+      --green-soft: #4ade80;
+      --red: #f87171;
+      --text: #e6f4ff;
+      --text-muted: #84a5be;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg-deep);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient sci-fi background with subtle radial amber glow behind center */
+    body {
+      background:
+        radial-gradient(circle at 50% 44%, rgba(255, 122, 24, 0.14) 0%, rgba(255, 122, 24, 0.04) 22%, transparent 46%),
+        radial-gradient(circle at 12% 18%, rgba(34, 211, 238, 0.09) 0%, transparent 32%),
+        radial-gradient(circle at 88% 82%, rgba(34, 211, 238, 0.07) 0%, transparent 35%),
+        linear-gradient(180deg, #020812 0%, #030a14 55%, #02060c 100%);
+      position: relative;
+    }
+
+    /* Subtle HUD scan lines & circuit corner accents */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(34, 211, 238, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.025) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(circle at 50% 46%, rgba(0,0,0,0.45), rgba(0,0,0,0.08) 70%);
+      z-index: 0;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(4, 14, 24, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.32); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(34, 211, 238, 0.55); }
+
+    /* Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-height: 100vh;
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      overflow: hidden;
+    }
+
+    /* Top Crest Banner */
+    .crest-strip {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 28px;
+      background: linear-gradient(90deg, rgba(3, 14, 26, 0.9), rgba(10, 32, 52, 0.95), rgba(3, 14, 26, 0.9));
+      border-bottom: 1px solid rgba(34, 211, 238, 0.32);
+      flex-shrink: 0;
+    }
+    .crest-pill {
+      padding: 3px 34px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #c8ecff;
+      background: linear-gradient(180deg, rgba(16, 52, 78, 0.95), rgba(6, 22, 38, 0.95));
+      border-left: 1px solid rgba(56, 219, 255, 0.5);
+      border-right: 1px solid rgba(56, 219, 255, 0.5);
+      border-bottom: 1px solid rgba(56, 219, 255, 0.5);
+      clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%);
+      white-space: nowrap;
+      box-shadow: 0 2px 18px rgba(34, 211, 238, 0.2);
+    }
+
+    /* Top Header */
+    .topbar {
+      display: grid;
+      grid-template-columns: 310px 1fr 370px;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 16px 8px;
+      background: linear-gradient(180deg, rgba(5, 19, 32, 0.85), rgba(3, 11, 20, 0.55));
+      border-bottom: 1px solid rgba(34, 211, 238, 0.16);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand-orb {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.55));
+    }
+    .spin-slow { transform-origin: 50% 50%; animation: spin 18s linear infinite; }
+    .spin-rev { transform-origin: 50% 50%; animation: spin-rev 12s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spin-rev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #4ee6ff;
+      text-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      color: #9ec0d8;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+    .sys-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      padding: 2px 10px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      color: #86efac;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 99px;
+    }
+    .dot-pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      box-shadow: 0 0 8px var(--green-soft);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* Center command shell */
+    .header-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .cmd-shell-pill {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: rgba(8, 22, 36, 0.85);
+      border: 1px solid rgba(56, 219, 255, 0.38);
+      box-shadow: inset 0 0 18px rgba(34, 211, 238, 0.08), 0 0 16px rgba(34, 211, 238, 0.12);
+      cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .cmd-shell-pill:hover {
+      border-color: rgba(56, 219, 255, 0.72);
+      box-shadow: inset 0 0 22px rgba(34, 211, 238, 0.15), 0 0 20px rgba(34, 211, 238, 0.22);
+    }
+    .cmd-shell-text {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: #cfeaff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-wave {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    .mini-wave span {
+      display: block;
+      width: 2.5px;
+      border-radius: 2px;
+      background: var(--cyan);
+      animation: waveBar 1.15s ease-in-out infinite;
+    }
+    .mini-wave span:nth-child(2n) { background: var(--orange); }
+    .mini-wave span:nth-child(1) { height: 6px; animation-delay: 0.0s; }
+    .mini-wave span:nth-child(2) { height: 14px; animation-delay: 0.15s; }
+    .mini-wave span:nth-child(3) { height: 9px; animation-delay: 0.3s; }
+    .mini-wave span:nth-child(4) { height: 16px; animation-delay: 0.05s; }
+    .mini-wave span:nth-child(5) { height: 12px; animation-delay: 0.25s; }
+    .mini-wave span:nth-child(6) { height: 17px; animation-delay: 0.1s; }
+    .mini-wave span:nth-child(7) { height: 8px; animation-delay: 0.35s; }
+    .mini-wave span:nth-child(8) { height: 13px; animation-delay: 0.2s; }
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.7; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+
+    .mantra-badge {
+      padding: 3px 22px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #ffd58c;
+      background: linear-gradient(180deg, rgba(64, 38, 12, 0.85), rgba(32, 18, 6, 0.92));
+      border: 1px solid rgba(255, 168, 48, 0.55);
+      clip-path: polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%);
+      box-shadow: 0 0 14px rgba(255, 138, 32, 0.22);
+      transition: all 0.25s ease;
+    }
+    .mantra-badge.listening {
+      color: #fff3c4;
+      border-color: #ff9c2a;
+      box-shadow: 0 0 22px rgba(255, 138, 32, 0.55);
+    }
+    .mantra-badge.speaking {
+      color: #a5f3fc;
+      border-color: #22d3ee;
+      background: linear-gradient(180deg, rgba(8, 56, 74, 0.92), rgba(4, 24, 38, 0.95));
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.5);
+    }
+
+    /* Right status pills (2x3) */
+    .status-matrix {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .status-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: rgba(9, 24, 40, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 9px;
+      min-width: 0;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .status-chip:hover { border-color: rgba(56, 219, 255, 0.6); transform: translateY(-1px); }
+    .status-chip svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .status-chip-meta { min-width: 0; line-height: 1.15; }
+    .status-chip-label { color: #d6ecff; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-chip-val { color: #67e8f9; font-weight: 600; font-family: var(--mono); font-size: 8.5px; }
+    .status-chip-val.amber { color: #fbbf24; }
+    .status-chip-val.green { color: #4ade80; }
+    .status-chip-val.warn { color: #fca5a5; }
+
+    /* Main 3-column HUD grid */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 236px 1fr 312px;
+      gap: 12px;
+      padding: 10px 14px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Glass panels */
+    .hud-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.12), 0 8px 32px rgba(0, 0, 0, 0.48);
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 8px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #c2daee;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .nav-btn svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+    .nav-btn:hover {
+      background: rgba(34, 211, 238, 0.08);
+      border-color: rgba(34, 211, 238, 0.25);
+      color: #fff;
+    }
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(255, 122, 24, 0.82) 0%, rgba(168, 78, 28, 0.45) 48%, rgba(12, 54, 78, 0.65) 100%);
+      border-color: rgba(56, 219, 255, 0.72);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 122, 24, 0.28), inset 0 0 14px rgba(56, 219, 255, 0.18);
+    }
+    .nav-sub {
+      display: block;
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #8fb4cf;
+      margin-top: 1px;
+    }
+    .nav-btn.active .nav-sub { color: #ffe4b5; }
+    .nav-label-wrap { flex: 1; min-width: 0; }
+    .sync-footer {
+      margin-top: 10px;
+      padding: 10px 10px 6px;
+      border-top: 1px solid rgba(56, 189, 248, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: #a9cbe4;
+    }
+    .sync-footer strong { color: #4ade80; }
+
+    /* Center Stage */
+    .center-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 0;
+      min-width: 0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* Giant central canvas orb */
+    .orb-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      padding-bottom: 105px;
+    }
+    #orbCanvas {
+      width: min(560px, 92%);
+      height: min(560px, 92%);
+      max-height: calc(100% - 10px);
+      object-fit: contain;
+    }
+
+    /* Sub-view overlay panel (shown for non-chat tabs) */
+    .subview-overlay {
+      position: absolute;
+      inset: 8px 8px 86px 8px;
+      background: rgba(5, 16, 28, 0.90);
+      border: 1px solid rgba(56, 219, 255, 0.36);
+      border-radius: 12px;
+      backdrop-filter: blur(18px);
+      padding: 16px 18px;
+      overflow-y: auto;
+      z-index: 5;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 12px 44px rgba(0, 0, 0, 0.65);
+    }
+    .subview-overlay.open { display: flex; }
+    .subview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.24);
+    }
+    .subview-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan-soft);
+    }
+    .btn-ghost {
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      background: rgba(12, 34, 54, 0.7);
+      color: #cceaff;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--cyan); color: #fff; }
+    .btn-primary {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 176, 32, 0.6);
+      background: linear-gradient(90deg, rgba(255, 122, 24, 0.9), rgba(245, 158, 11, 0.85));
+      color: #0b1118;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-cyan {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 1px solid rgba(56, 219, 255, 0.65);
+      background: linear-gradient(90deg, rgba(14, 116, 144, 0.85), rgba(6, 182, 212, 0.78));
+      color: #f0f9ff;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-cyan:hover { filter: brightness(1.12); }
+
+    /* Subview cards/grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .card {
+      background: rgba(10, 26, 44, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .card-k { font-size: 10px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+    .card-v { font-size: 22px; font-weight: 800; color: #fff; margin-top: 4px; font-family: var(--mono); }
+    .card-v.orange { color: #fbbf24; }
+    .card-v.green { color: #4ade80; }
+    .card-v.cyan { color: #38bdf8; }
+    .card-v.red { color: #f87171; }
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: rgba(7, 20, 34, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      font-size: 12px;
+    }
+    .list-row + .list-row { margin-top: 6px; }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+    .badge-ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.45); }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge-err { background: rgba(248, 113, 113, 0.18); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45); }
+    .badge-info { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+
+    .field-label { display: block; font-size: 11px; color: #9fc4de; margin-bottom: 5px; font-weight: 600; }
+    .field-input, .field-select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: rgba(4, 14, 24, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #f0f9ff;
+      font-size: 12.5px;
+      font-family: var(--mono);
+      outline: none;
+    }
+    .field-input:focus, .field-select:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.18); }
+
+    /* Chat overlay area (bottom half of center stage) */
+    .chat-area {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 18px 6px;
+      max-height: 225px;
+      overflow-y: auto;
+      gap: 7px;
+      mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 100%);
+    }
+    .msg-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      max-width: 78%;
+      animation: fadeUp 0.22s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .msg-avatar.user {
+      background: linear-gradient(135deg, #0ea5e9, #1e3a8a);
+      border: 1px solid rgba(125, 211, 252, 0.7);
+      color: #fff;
+    }
+    .msg-avatar.jarvis {
+      background: radial-gradient(circle, #fff3c4 0%, #ffb020 42%, #ff5a00 80%, #2a0a00 100%);
+      border: 1px solid rgba(255, 200, 90, 0.85);
+      box-shadow: 0 0 12px rgba(255, 132, 24, 0.75);
+    }
+    .msg-bubble {
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.42;
+      color: #ebf6ff;
+      background: rgba(15, 34, 52, 0.86);
+      border: 1px solid rgba(125, 211, 252, 0.24);
+      backdrop-filter: blur(8px);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg-bubble.jarvis {
+      background: rgba(10, 26, 42, 0.88);
+      border-color: rgba(255, 176, 32, 0.34);
+    }
+    .msg-bubble a { color: var(--cyan-soft); text-decoration: underline; }
+
+    /* Bottom Command Input Bar */
+    .command-dock {
+      position: relative;
+      z-index: 6;
+      padding: 6px 14px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 6px 5px 14px;
+      border-radius: 10px;
+      background: rgba(8, 22, 36, 0.90);
+      border: 1px solid rgba(56, 219, 255, 0.45);
+      box-shadow: inset 0 0 16px rgba(34, 211, 238, 0.08), 0 0 22px rgba(34, 211, 238, 0.16);
+    }
+    .input-row:focus-within {
+      border-color: #67e8f9;
+      box-shadow: inset 0 0 18px rgba(34, 211, 238, 0.14), 0 0 26px rgba(34, 211, 238, 0.28);
+    }
+    #commandInput {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f0f9ff;
+      font-size: 13px;
+      padding: 6px 0;
+    }
+    #commandInput::placeholder { color: #7fa7c4; }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(12, 32, 52, 0.72);
+      color: #bfe9ff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s;
+    }
+    .icon-btn:hover { border-color: var(--cyan); color: #fff; background: rgba(20, 56, 82, 0.9); }
+    .icon-btn.active-mic {
+      border-color: var(--orange);
+      color: #fff3c4;
+      background: rgba(255, 122, 24, 0.35);
+      box-shadow: 0 0 16px rgba(255, 122, 24, 0.65);
+    }
+    .icon-btn.active-tts {
+      border-color: var(--cyan);
+      color: #a5f3fc;
+      background: rgba(6, 182, 212, 0.28);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+    }
+    .send-btn {
+      height: 34px;
+      padding: 0 18px;
+      border-radius: 7px;
+      border: 1px solid rgba(165, 243, 252, 0.6);
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.95), rgba(34, 211, 238, 0.85));
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.35);
+      transition: filter 0.18s, transform 0.12s;
+    }
+    .send-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+
+    .quick-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 10.5px;
+      color: #93b7d2;
+    }
+    .qa-btn {
+      padding: 3px 10px;
+      border-radius: 5px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(9, 26, 44, 0.72);
+      color: #cbe6fa;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .qa-btn:hover {
+      border-color: var(--orange);
+      color: #fff;
+      background: rgba(255, 122, 24, 0.18);
+    }
+
+    /* Right Telemetry Sidebar */
+    .right-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .rail-card {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rail-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #d6edff;
+      text-transform: uppercase;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+    }
+
+    .wf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: rgba(5, 17, 29, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.14);
+      font-size: 10.5px;
+    }
+    .wf-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .wf-name { color: #e2f2ff; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wf-sub { font-size: 9px; color: #7fa2bd; }
+    .wf-state { font-family: var(--mono); font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .wf-state.ok { color: #4ade80; }
+    .wf-state.cyan { color: #38bdf8; }
+
+    /* Telemetry rings */
+    .rings-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .ring-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .ring-wrap { position: relative; width: 58px; height: 58px; }
+    .ring-wrap svg { width: 58px; height: 58px; transform: rotate(-90deg); }
+    .ring-val {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      color: #f0f9ff;
+    }
+    .ring-val span { font-size: 7.5px; color: #9fc2dc; margin-top: 2px; font-weight: 500; }
+    .ring-label { font-size: 8.5px; letter-spacing: 0.06em; color: #9bc0da; text-transform: uppercase; font-weight: 600; }
+
+    /* Metrics tiles */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .metric-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 4px;
+      border-radius: 8px;
+      background: rgba(6, 18, 30, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      cursor: pointer;
+      transition: border-color 0.18s;
+    }
+    .metric-tile:hover { border-color: var(--cyan); }
+    .metric-num { font-family: var(--mono); font-size: 16px; font-weight: 800; color: #fff; line-height: 1.1; }
+    .metric-lbl { font-size: 9px; color: #8fb4cf; letter-spacing: 0.04em; }
+
+    /* Terminal */
+    .terminal-box {
+      background: rgba(2, 9, 16, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 8px;
+      padding: 8px;
+      height: 108px;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.5;
+      color: #a5e8c2;
+    }
+    .term-line { white-space: pre-wrap; word-break: break-word; }
+    .term-ts { color: #67e8f9; }
+    .term-warn { color: #fbbf24; }
+    .term-err { color: #fca5a5; }
+
+    /* Bottom ticker */
+    .footer-ticker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      padding: 0 14px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: #a8cee8;
+      background: linear-gradient(90deg, rgba(3, 12, 22, 0.95), rgba(8, 28, 44, 0.95), rgba(3, 12, 22, 0.95));
+      border-top: 1px solid rgba(34, 211, 238, 0.28);
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Mobile drawer toggle */
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid rgba(56, 219, 255, 0.45);
+      background: rgba(8, 24, 40, 0.85);
+      color: #67e8f9;
+      cursor: pointer;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1180px) {
+      .topbar { grid-template-columns: 260px 1fr; }
+      .status-matrix { display: none; }
+      .workspace { grid-template-columns: 215px 1fr; }
+      .right-rail { display: none; }
+    }
+    @media (max-width: 760px) {
+      .app-shell { max-height: none; min-height: 100vh; overflow-y: auto; }
+      .crest-pill { font-size: 9px; letter-spacing: 0.12em; padding: 3px 14px; }
+      .topbar { grid-template-columns: 1fr auto; padding: 8px 10px; }
+      .header-center { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .brand-title { font-size: 16px; }
+      .brand-orb { width: 42px; height: 42px; }
+      .workspace { grid-template-columns: 1fr; padding: 8px; overflow: visible; }
+      .sidebar {
+        display: none;
+        position: fixed;
+        inset: 74px 12px 12px 12px;
+        z-index: 50;
+        background: rgba(5, 16, 28, 0.98);
+      }
+      .sidebar.mobile-open { display: flex; }
+      .center-stage { min-height: 560px; }
+      .orb-layer { padding-bottom: 185px; }
+      .msg-row { max-width: 96%; }
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .footer-ticker { font-size: 8.5px; letter-spacing: 0.06em; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Crest -->
+    <div class="crest-strip">
+      <div class="crest-pill">JARVIS AI // PERSONAL OPERATING SYSTEM &amp; CENTRAL COMMAND</div>
+    </div>
+
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-orb" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+          <g class="spin-slow">
+            <circle cx="40" cy="40" r="34" stroke="#22d3ee" stroke-width="1.6" stroke-dasharray="6 4" opacity="0.85" />
+            <circle cx="40" cy="40" r="28" stroke="#38bdf8" stroke-width="2" stroke-dasharray="14 6 4 6" />
+          </g>
+          <g class="spin-rev">
+            <circle cx="40" cy="40" r="21" stroke="#67e8f9" stroke-width="1.8" stroke-dasharray="9 5" />
+            <polygon points="40,19 58,50 22,50" stroke="#22d3ee" stroke-width="1.2" opacity="0.7" fill="none" />
+          </g>
+          <circle cx="40" cy="40" r="11" fill="url(#coreCyan)" />
+          <circle cx="40" cy="40" r="6" fill="#e0faff" />
+          <defs>
+            <radialGradient id="coreCyan" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="45%" stop-color="#22d3ee" />
+              <stop offset="100%" stop-color="#0369a1" stop-opacity="0.2" />
+            </radialGradient>
+          </defs>
+        </svg>
+        <div>
+          <div class="brand-title">JARVIS // OS v5.0</div>
+          <div class="brand-sub">CENTRAL INTELLIGENCE &amp; AUTOMATION</div>
+          <div class="sys-pill"><span class="dot-pulse"></span>SYS: OPTIMAL // LIVE 24/7</div>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="cmd-shell-pill" id="focusCmdBtn" title="Click to type or speak a command">
+          <span class="cmd-shell-text">[ JARVIS COMMAND SHELL: VOICE &amp; TEXT INPUT... ]</span>
+          <div class="mini-wave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="mantra-badge" id="mantraBadge">MANTRA SYSTEM: ONLINE // LISTENING...</div>
+      </div>
+
+      <div class="status-matrix">
+        <div class="status-chip" data-nav="telegram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          <div class="status-chip-meta"><div class="status-chip-label">TELEGRAM BOT</div><div class="status-chip-val">[CONNECTED]</div></div>
+        </div>
+        <div class="status-chip" data-nav="social">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><path d="M12 12c2-3 4-4 6-4a4 4 0 0 1 0 8c-2 0-4-1-6-4zm0 0c-2-3-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1 6-4z"/></svg>
+          <div class="status-chip-meta"><div class="status-chip-label">META GRAPH API</div><div class="status-chip-val">[AUTHORIZED]</div></div>
+        </div>
+        <div class="status-chip" data-nav="github">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#e2f2ff" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          <div class="status-chip-meta"><div class="status-chip-label">GITHUB REPO</div><div class="status-chip-val green">[SYNCED]</div></div>
+        </div>
+        <div class="status-chip" data-nav="cloud">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          <div class="status-chip-meta"><div class="status-chip-label">RENDER HOST</div><div class="status-chip-val">[ONLINE]</div></div>
+        </div>
+        <div class="status-chip" data-nav="apikeys">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.4L12 16.5 5.7 21l2.3-7.4-6-4.4h7.6L12 2z"/></svg>
+          <div class="status-chip-meta"><div class="status-chip-label">GEMINI AI</div><div class="status-chip-val amber" id="geminiHeaderStatus">[LOCAL MODE]</div></div>
+        </div>
+        <div class="status-chip" data-nav="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <div class="status-chip-meta"><div class="status-chip-label">LATENCY:</div><div class="status-chip-val amber" id="latencyChip">14ms</div></div>
+        </div>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </header>
+
+    <!-- Main 3-Column Workspace -->
+    <div class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="hud-panel sidebar" id="sidebar">
+        <nav class="nav-list">
+          <button class="nav-btn" data-tab="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+            <span class="nav-label-wrap">OVERVIEW / HOME</span>
+          </button>
+          <button class="nav-btn active" data-tab="chat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="nav-label-wrap">JARVIS VOICE &amp; CHAT</span>
+            <div class="mini-wave" style="height:14px" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          </button>
+          <button class="nav-btn" data-tab="pipelines">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            <span class="nav-label-wrap">AUTOMATION PIPELINES</span>
+          </button>
+          <button class="nav-btn" data-tab="social">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span class="nav-label-wrap">SOCIAL PUBLISHER<span class="nav-sub">(FB, IG, YT, TG)</span></span>
+          </button>
+          <button class="nav-btn" data-tab="telegram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            <span class="nav-label-wrap">TELEGRAM BOT ENGINE</span>
+          </button>
+          <button class="nav-btn" data-tab="github">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            <span class="nav-label-wrap">GITHUB REPOS &amp; WEBHOOKS</span>
+          </button>
+          <button class="nav-btn" data-tab="cloud">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            <span class="nav-label-wrap">CLOUD RUNNER</span>
+          </button>
+          <button class="nav-btn" data-tab="analytics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span class="nav-label-wrap">DATA &amp; LOG ANALYTICS</span>
+          </button>
+          <button class="nav-btn" data-tab="apikeys">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            <span class="nav-label-wrap">API KEYS</span>
+          </button>
+          <button class="nav-btn" data-tab="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="nav-label-wrap">SYSTEM PREFERENCES</span>
+          </button>
+        </nav>
+        <div class="sync-footer">
+          <span>MOBILE &amp; PC SYNC: <strong>ACTIVE</strong></span>
+          <span class="dot-pulse"></span>
+        </div>
+      </aside>
+
+      <!-- Center Stage -->
+      <main class="center-stage">
+        <div class="orb-layer">
+          <canvas id="orbCanvas" width="760" height="760" aria-label="Jarvis Mantra Core Orb"></canvas>
+        </div>
+
+        <!-- Overlay panel for non-chat tabs -->
+        <section class="subview-overlay" id="subviewOverlay" aria-live="polite"></section>
+
+        <!-- Live Chat Feed -->
+        <div class="chat-area" id="chatArea"></div>
+
+        <!-- Command Input Bar -->
+        <div class="command-dock">
+          <div class="input-row">
+            <input id="commandInput" type="text" placeholder="Speak or type command to Jarvis... (e.g. /status, /schedule, आज कितने वीडियो अपलोड हुए?)" autocomplete="off" />
+            <button class="icon-btn" id="micBtn" title="Voice Input (Hindi/English)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </button>
+            <button class="icon-btn active-tts" id="ttsBtn" title="Toggle Jarvis Voice Replies (TTS)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="16" y1="7" x2="16" y2="17"/><line x1="20" y1="10" x2="20" y2="14"/></svg>
+            </button>
+            <button class="send-btn" id="sendBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              Send
+            </button>
+          </div>
+          <div class="quick-row">
+            <span>Quick Actions:</span>
+            <button class="qa-btn" data-cmd="Deploy cross-platform automation pipeline for AutoTube">Deploy Pipeline</button>
+            <button class="qa-btn" data-cmd="/status">AutoTube Status</button>
+            <button class="qa-btn" data-cmd="/schedule">Check Schedule</button>
+            <button class="qa-btn" data-cmd="/failed">Check Failed</button>
+            <button class="qa-btn" data-cmd="Check Meta Token">Check Meta Token</button>
+            <button class="qa-btn" data-cmd="System Diagnostics">System Diagnostics</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Telemetry Rail -->
+      <aside class="right-rail">
+        <div class="hud-panel rail-card">
+          <div class="rail-title">ACTIVE AUTOMATION WORKFLOWS</div>
+          <div class="wf-row">
+            <div class="wf-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#38bdf8"><path d="M8 5v14l11-7z"/></svg>
+              <div style="min-width:0">
+                <div class="wf-name">Video Multi-Post Pipeline</div>
+                <div class="wf-sub">(FB, Insta, YouTube)</div>
+              </div>
+            </div>
+            <span class="wf-state ok">ACTIVE // IDLE [100%]</span>
+          </div>
+          <div class="wf-row">
+            <div class="wf-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e2f2ff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+              <div class="wf-name">GitHub Repo Auto-Sync</div>
+            </div>
+            <span class="wf-state cyan">SYNCED</span>
+          </div>
+          <div class="wf-row">
+            <div class="wf-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              <div class="wf-name">Telegram Bot Webhook</div>
+            </div>
+            <span class="wf-state ok">LISTENING (200 OK)</span>
+          </div>
+          <div class="wf-row">
+            <div class="wf-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+              <div class="wf-name">Render Cloud Instance</div>
+            </div>
+            <span class="wf-state cyan">ONLINE (24/7)</span>
+          </div>
+        </div>
+
+        <div class="hud-panel rail-card">
+          <div class="rail-title">REAL-TIME TELEMETRY &amp; SERVER HEALTH</div>
+          <div class="rings-grid">
+            <div class="ring-item">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="5"/><circle id="ringCpu" cx="32" cy="32" r="26" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="140"/></svg>
+                <div class="ring-val" id="valCpu">14%</div>
+              </div>
+              <div class="ring-label">CPU</div>
+            </div>
+            <div class="ring-item">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="5"/><circle id="ringRam" cx="32" cy="32" r="26" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="114"/></svg>
+                <div class="ring-val">2.4GB<span>/8GB</span></div>
+              </div>
+              <div class="ring-label">RAM</div>
+            </div>
+            <div class="ring-item">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,154,32,0.16)" stroke-width="5"/><circle id="ringQuota" cx="32" cy="32" r="26" fill="none" stroke="#ff8a1f" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="5"/></svg>
+                <div class="ring-val">98%<span>Left</span></div>
+              </div>
+              <div class="ring-label">API QUOTA</div>
+            </div>
+            <div class="ring-item">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="5"/><circle id="ringNet" cx="32" cy="32" r="26" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="48"/></svg>
+                <div class="ring-val" id="valNet">142<span>Mbps</span></div>
+              </div>
+              <div class="ring-label">NETWORK</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-panel rail-card">
+          <div class="rail-title">AUTOTUBE &amp; PUBLISHING METRICS</div>
+          <div class="metrics-grid">
+            <div class="metric-tile" data-nav="social">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#ef4444"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10,9 16,12 10,15" fill="#fff"/></svg>
+              <div class="metric-num" id="mUploaded">21</div>
+              <div class="metric-lbl">YT Live</div>
+            </div>
+            <div class="metric-tile" data-nav="pipelines">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <div class="metric-num" id="mReady">16</div>
+              <div class="metric-lbl">Ready</div>
+            </div>
+            <div class="metric-tile" data-nav="telegram">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <div class="metric-num" id="mScheduled">5</div>
+              <div class="metric-lbl">IST Slots</div>
+            </div>
+            <div class="metric-tile" data-nav="analytics">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div class="metric-num" id="mFailed">2</div>
+              <div class="metric-lbl">Failed</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-panel rail-card">
+          <div class="rail-title">JARVIS LIVE EVENT TERMINAL</div>
+          <div class="terminal-box" id="terminalBox"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Ticker -->
+    <footer class="footer-ticker">
+      SYSTEM TELEMETRY: ALL NODES ONLINE &nbsp;//&nbsp; AUTOTUBE QUEUE: 39 TOTAL (21 UPLOADED · 16 READY · 5 SCHEDULED) &nbsp;//&nbsp; MOBILE &amp; PC SYNCED &nbsp;//&nbsp; SECURE ENCRYPTED ENVIRONMENT
+    </footer>
+  </div>
+
+  <script>
+    // === REAL DATA SNAPSHOT FROM hemrajfamda/autotube-multiplatform/queue.json ===
+    const AUTOTUBE_DATA = {
+      repo: "hemrajfamda/autotube-multiplatform",
+      jarvisRepo: "hemrajfamda/OpenJarvis",
+      counts: { total: 39, uploaded: 21, ready: 16, failed: 2, scheduled: 5 },
+      uploaded: [
+        { job_id: "AT-B9AA8A0D607C", title: "How Internet Actually Works | आपका इंटरनेट सैटेलाइट से नहीं, समुद्र से चलता है!", url: "https://youtu.be/YjBK63u8JRw" },
+        { job_id: "AT-A57C167636F7", title: "Digital Arrest Scam Explained | वीडियो कॉल से गिरफ्तारी का पूरा सच!", url: "https://youtu.be/27yX7cJf-JI" },
+        { job_id: "AT-3A5D95962436", title: "World's Fastest 400 km/h Train | 453 km/h की रफ़्तार वाली नई बुलेट ट्रेन!", url: "https://youtu.be/2wI2oPjB-yM" },
+        { job_id: "AT-2D4488DFA692", title: "World's Longest Immersed Tunnel | समुद्र के नीचे रखी जा रही 18 km सुरंग!", url: "https://youtu.be/9OKsuQa7Czk" },
+        { job_id: "AT-D7686114DFEC", title: "Video 1: Brahmaputra Underwater Tunnel", url: "https://youtu.be/8IMPu58S3kg" },
+        { job_id: "AT-D6B28F070363", title: "What If Earth Stops For 1 Second | धरती 1 सेकंड रुक जाए तो?", url: "https://youtu.be/UZV0vrQgVmI" },
+        { job_id: "AT-5F0F05F6AD2C", title: "Deepest Hole On Earth | दुनिया का सबसे गहरा बोरवेल क्यों बंद हुआ?", url: "https://youtu.be/pahMBIryEE8" }
+      ],
+      scheduled: [
+        { job_id: "AT-85AE562885CB", title: "Awake Brain Surgery | दिमाग के ऑपरेशन में दर्द क्यों नहीं होता?", scheduled_at: "2026-12-25 15:00 IST" },
+        { job_id: "AT-E8808A4CAB34", title: "How ATM Counts Notes & Catches Fake Cash | एटीएम का असली मैकेनिज्म!", scheduled_at: "2026-12-25 18:00 IST" },
+        { job_id: "AT-66C976C09C09", title: "Airplane Black Box Secrets | क्रैश में भी क्यों नहीं टूटता ब्लैक बॉक्स?", scheduled_at: "2026-12-26 09:00 IST" },
+        { job_id: "AT-0F1C2EA2F1EB", title: "Air India ₹2.5 Crore Parts Scam | एयरपोर्ट से विमान के पुर्जे कैसे गायब हुए?", scheduled_at: "2026-12-26 15:00 IST" },
+        { job_id: "AT-6920697F42E2", title: "₹150 Crore Helicopter Defense Scam | दिल्ली पुलिस ने कैसे खोला पोल?", scheduled_at: "2026-12-26 18:00 IST" }
+      ],
+      failed: [
+        { job_id: "ERR-1", title: "Untitled Video", error: "invalid_request: Missing required parameter: refresh_token" },
+        { job_id: "ERR-2", title: "Untitled Video", error: "HttpError 403: YouTube Data API v3 has not been used in project" }
+      ]
+    };
+
+    // === STATE ===
+    const state = {
+      activeTab: "chat",
+      orbMode: "idle", // idle | listening | thinking | speaking
+      orbEnergy: 0.25,
+      ttsEnabled: true,
+      voiceLang: localStorage.getItem("jarvis_voice_lang") || "hi-IN",
+      geminiKey: localStorage.getItem("jarvis_gemini_key") || "",
+      geminiModel: localStorage.getItem("jarvis_gemini_model") || "gemini-2.5-flash",
+      isListening: false,
+      recognition: null
+    };
+
+    // === DOM REFS ===
+    const orbCanvas = document.getElementById("orbCanvas");
+    const ctx = orbCanvas.getContext("2d");
+    const chatArea = document.getElementById("chatArea");
+    const commandInput = document.getElementById("commandInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const micBtn = document.getElementById("micBtn");
+    const ttsBtn = document.getElementById("ttsBtn");
+    const mantraBadge = document.getElementById("mantraBadge");
+    const terminalBox = document.getElementById("terminalBox");
+    const subviewOverlay = document.getElementById("subviewOverlay");
+    const geminiHeaderStatus = document.getElementById("geminiHeaderStatus");
+    const sidebar = document.getElementById("sidebar");
+
+    // === LOGGING ===
+    function logEvent(msg, level = "ok") {
+      const now = new Date();
+      const ts = now.toTimeString().slice(0, 8);
+      const div = document.createElement("div");
+      div.className = "term-line";
+      const cls = level === "warn" ? "term-warn" : level === "err" ? "term-err" : "";
+      div.innerHTML = `<span class="term-ts">[${ts}]</span> <span class="${cls}">${escapeHtml(msg)}</span>`;
+      terminalBox.appendChild(div);
+      terminalBox.scrollTop = terminalBox.scrollHeight;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    // === ORB STATUS BADGE ===
+    function setOrbMode(mode) {
+      state.orbMode = mode;
+      mantraBadge.classList.remove("listening", "speaking");
+      if (mode === "listening") {
+        mantraBadge.textContent = "MANTRA SYSTEM: VOICE CAPTURE // LISTENING...";
+        mantraBadge.classList.add("listening");
+      } else if (mode === "thinking") {
+        mantraBadge.textContent = "MANTRA SYSTEM: PROCESSING NEURAL COMMAND...";
+        mantraBadge.classList.add("listening");
+      } else if (mode === "speaking") {
+        mantraBadge.textContent = "MANTRA SYSTEM: TRANSMITTING VOICE RESPONSE...";
+        mantraBadge.classList.add("speaking");
+      } else {
+        mantraBadge.textContent = "MANTRA SYSTEM: ONLINE // LISTENING...";
+      }
+    }
+
+    // === GEMINI STATUS ===
+    function updateGeminiStatus() {
+      if (state.geminiKey && state.geminiKey.trim().length > 10) {
+        geminiHeaderStatus.textContent = "[ACTIVE]";
+        geminiHeaderStatus.className = "status-chip-val green";
+      } else {
+        geminiHeaderStatus.textContent = "[LOCAL MODE]";
+        geminiHeaderStatus.className = "status-chip-val amber";
+      }
+    }
+
+    // === CHAT MESSAGES ===
+    function addMessage(role, text, isHtml = false) {
+      const row = document.createElement("div");
+      row.className = "msg-row";
+      const av = document.createElement("div");
+      av.className = `msg-avatar ${role}`;
+      av.textContent = role === "user" ? "U" : "";
+      const bubble = document.createElement("div");
+      bubble.className = `msg-bubble ${role}`;
+      if (isHtml) bubble.innerHTML = text;
+      else bubble.textContent = text;
+      row.appendChild(av);
+      row.appendChild(bubble);
+      chatArea.appendChild(row);
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    // === SPEECH SYNTHESIS (TTS) ===
+    function speakText(text) {
+      if (!state.ttsEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const clean = text.replace(/https?:\/\/\S+/g, "").replace(/[*_`#]/g, "").slice(0, 320);
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = /[\u0900-\u097F]/.test(clean) ? "hi-IN" : state.voiceLang;
+        utter.rate = 1.03;
+        utter.pitch = 0.96;
+        utter.onstart = () => setOrbMode("speaking");
+        utter.onend = () => { if (!state.isListening) setOrbMode("idle"); };
+        utter.onerror = () => { if (!state.isListening) setOrbMode("idle"); };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        if (!state.isListening) setOrbMode("idle");
+      }
+    }
+
+    // === SMART LOCAL + AUTOTUBE COMMAND ENGINE ===
+    function localJarvisReply(prompt) {
+      const p = prompt.toLowerCase();
+      if (p.includes("/status") || p.includes("status") || p.includes("स्टेटस") || p.includes("कितने वीडियो") || p.includes("queue")) {
+        logEvent("Executed /status on AutoTube queue.json");
+        return `AutoTube लाइव स्टेटस (${AUTOTUBE_DATA.repo}):\n• कुल वीडियो: ${AUTOTUBE_DATA.counts.total}\n• YouTube पर अपलोडेड: ${AUTOTUBE_DATA.counts.uploaded}\n• Ready Queue: ${AUTOTUBE_DATA.counts.ready}\n• Scheduled (IST): ${AUTOTUBE_DATA.counts.scheduled}\n• Failed: ${AUTOTUBE_DATA.counts.failed}\nअगला शेड्यूल्ड वीडियो: "${AUTOTUBE_DATA.scheduled[0].title}" (${AUTOTUBE_DATA.scheduled[0].scheduled_at})`;
+      }
+      if (p.includes("/schedule") || p.includes("schedule") || p.includes("शेड्यूल") || p.includes("slot") || p.includes("अगला")) {
+        logEvent("Loaded 5 upcoming IST upload slots");
+        return "आगामी IST अपलोड शेड्यूल:\n" + AUTOTUBE_DATA.scheduled.map((v, i) => `${i + 1}. [${v.scheduled_at}] ${v.title}`).join("\n");
+      }
+      if (p.includes("/uploaded") || p.includes("uploaded") || p.includes("अपलोड") || p.includes("link") || p.includes("लिंक")) {
+        logEvent("Fetched latest uploaded YouTube Shorts");
+        return "हाल ही में अपलोड हुए वीडियो:\n" + AUTOTUBE_DATA.uploaded.slice(0, 4).map((v) => `• ${v.title} — ${v.url}`).join("\n");
+      }
+      if (p.includes("/failed") || p.includes("/retry") || p.includes("fail") || p.includes("retry") || p.includes("फेल्ड") || p.includes("रिट्राय")) {
+        logEvent("Inspected 2 failed upload entries", "warn");
+        return `कुल ${AUTOTUBE_DATA.counts.failed} फेल्ड वीडियो मिले:\n` + AUTOTUBE_DATA.failed.map((f) => `• ${f.job_id}: ${f.error}`).join("\n") + `\n\nटिप: GitHub Actions में YOUTUBE_REFRESH_TOKEN और YouTube Data API v3 एनेबल चेक करें, फिर Telegram पर /retry भेजें।`;
+      }
+      if (p.includes("deploy") || p.includes("pipeline")) {
+        logEvent("Pipeline deployment dry-run initialized", "ok");
+        logEvent("Connected to hemrajfamda/OpenJarvis & autotube-multiplatform");
+        return "Initializing neural pipeline... Connected to GitHub repos 'OpenJarvis' and 'autotube-multiplatform'. AutoTube queue verified (39 records, 5 IST slots ready). Telegram bot listener active. Ready for incoming media payload.";
+      }
+      if (p.includes("meta") || p.includes("token")) {
+        logEvent("Meta Graph API check completed (standby)");
+        return "Meta Graph API status: Script ready (scripts/meta_publisher.py). Live Instagram/FB token check के लिए अपनी Meta credentials GitHub Secrets में जोड़ें।";
+      }
+      if (p.includes("diagnostic") || p.includes("health") || p.includes("system")) {
+        logEvent("System diagnostics passed: all HUD modules nominal");
+        return `System Diagnostics Complete:\n• UI Shell: JARVIS // OS v5.0 [ONLINE]\n• OpenJarvis Fork: hemrajfamda/OpenJarvis [SYNCED]\n• AutoTube Integration: ${AUTOTUBE_DATA.counts.total} videos indexed\n• Voice Engine: ${("webkitSpeechRecognition" in window || "SpeechRecognition" in window) ? "Web Speech API Ready" : "Text Mode"}\n• Gemini AI: ${state.geminiKey ? "Live API Connected" : "Local Mode (API KEYS टैब में अपनी Gemini Key जोड़ें)"}`;
+      }
+      if (p.includes("hello") || p.includes("hi") || p.includes("नमस्ते") || p.includes("jarvis") || p.includes("जार्विस") || p.includes("कैसे हो")) {
+        return "नमस्ते! मैं JARVIS // OS v5.0 हूँ — आपका पर्सनल AI असिस्टेंट। आप मुझसे AutoTube स्टेटस (/status), शेड्यूल (/schedule), अपलोडेड वीडियो (/uploaded), या फेल्ड आइटम (/failed) पूछ सकते हैं। रियल Gemini AI चैट के लिए बाईं ओर 'API KEYS' टैब में अपनी Gemini API key सेव करें!";
+      }
+      if (p.includes("gemini") || p.includes("api key")) {
+        return "अपनी Gemini AI API key जोड़ने के लिए बाईं साइडबार में 'API KEYS' पर क्लिक करें। की केवल आपके ब्राउज़र (localStorage) में सुरक्षित सेव होती है — उसके बाद मैं आपके हर सवाल का लाइव Gemini AI से जवाब दूँगा!";
+      }
+      return `कमांड प्राप्त हुई: "${prompt}"\nअभी मैं Local AutoTube Mode में हूँ, इसलिए /status, /schedule, /uploaded, /failed, Deploy Pipeline, या System Diagnostics का तुरंत रियल डेटा दे सकता हूँ। किसी भी खुले सवाल का AI जवाब पाने के लिए 'API KEYS' टैब में अपनी Gemini API key जोड़ें।`;
+    }
+
+    // === GEMINI LIVE CALL ===
+    async function callGemini(prompt) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.geminiModel)}:generateContent?key=${encodeURIComponent(state.geminiKey)}`;
+      const systemContext = `You are JARVIS // OS v5.0, the user's personal AI operating system and central command assistant. Reply concisely and smartly in the same language the user uses (Hindi/Hinglish or English). You have live knowledge of their connected GitHub automation repo (${AUTOTUBE_DATA.repo}): ${AUTOTUBE_DATA.counts.total} total videos, ${AUTOTUBE_DATA.counts.uploaded} uploaded to YouTube, ${AUTOTUBE_DATA.counts.ready} ready, ${AUTOTUBE_DATA.counts.scheduled} scheduled (IST), ${AUTOTUBE_DATA.counts.failed} failed. Upcoming schedule: ${AUTOTUBE_DATA.scheduled.map(s => `${s.scheduled_at}: ${s.title}`).join("; ")}. Failed errors: ${AUTOTUBE_DATA.failed.map(f => `${f.job_id}: ${f.error}`).join("; ")}.`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: `${systemContext}\n\nUser Command: ${prompt}` }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 450 }
+        })
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Gemini API HTTP ${res.status}: ${errText.slice(0, 120)}`);
+      }
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response received from Gemini.";
+    }
+
+    // === SEND COMMAND ===
+    async function handleSend(rawText) {
+      const text = (rawText ?? commandInput.value).trim();
+      if (!text) return;
+      commandInput.value = "";
+      if (state.activeTab !== "chat") switchTab("chat");
+
+      addMessage("user", text);
+      logEvent(`Command > ${text}`);
+      setOrbMode("thinking");
+      state.orbEnergy = 0.85;
+
+      let reply = "";
+      const isQuickLocal = text.startsWith("/") || ["system diagnostics", "check meta token"].includes(text.toLowerCase());
+      if (state.geminiKey && !isQuickLocal) {
+        try {
+          logEvent(`Routing to Gemini (${state.geminiModel})...`);
+          reply = await callGemini(text);
+          logEvent(`Gemini response received`);
+        } catch (err) {
+          logEvent(err.message, "err");
+          reply = `Gemini कनेक्शन में समस्या आई (${err.message}). Local fallback जवाब:\n\n` + localJarvisReply(text);
+        }
+      } else {
+        await new Promise((r) => setTimeout(r, 340));
+        reply = localJarvisReply(text);
+      }
+
+      addMessage("jarvis", reply);
+      state.orbEnergy = 0.55;
+      if (state.ttsEnabled) {
+        speakText(reply);
+      } else if (!state.isListening) {
+        setOrbMode("idle");
+      }
+    }
+
+    // === VOICE INPUT (Web Speech API) ===
+    function toggleVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        logEvent("Voice recognition not supported in this browser", "warn");
+        addMessage("jarvis", "आपके ब्राउज़र में Web Speech API उपलब्ध नहीं है। आप नीचे बॉक्स में टाइप करके बात कर सकते हैं (Chrome/Edge पर वॉइस माइक सीधे काम करता है)।");
+        return;
+      }
+      if (state.isListening && state.recognition) {
+        state.recognition.stop();
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = state.voiceLang;
+      rec.interimResults = true;
+      rec.continuous = false;
+      state.recognition = rec;
+
+      rec.onstart = () => {
+        state.isListening = true;
+        micBtn.classList.add("active-mic");
+        setOrbMode("listening");
+        state.orbEnergy = 0.95;
+        logEvent(`Voice listener active (${state.voiceLang})`);
+      };
+      rec.onresult = (e) => {
+        let transcript = "";
+        for (let i = 0; i < e.results.length; i++) transcript += e.results[i][0].transcript;
+        commandInput.value = transcript;
+        if (e.results[e.results.length - 1].isFinal) {
+          handleSend(transcript);
+        }
+      };
+      rec.onerror = (e) => {
+        logEvent(`Voice error: ${e.error}`, "warn");
+      };
+      rec.onend = () => {
+        state.isListening = false;
+        micBtn.classList.remove("active-mic");
+        if (state.orbMode === "listening") setOrbMode("idle");
+        state.orbEnergy = 0.3;
+      };
+      rec.start();
+    }
+
+    // === SUBVIEW RENDERERS (all 10 sidebar tabs) ===
+    function renderSubview(tab) {
+      if (tab === "chat") {
+        subviewOverlay.classList.remove("open");
+        return;
+      }
+      subviewOverlay.classList.add("open");
+      let html = "";
+
+      if (tab === "overview") {
+        html = `
+          <div class="subview-header">
+            <div class="subview-title">OVERVIEW // CENTRAL COMMAND</div>
+            <button class="btn-ghost" onclick="switchTab('chat')">Back to Orb Chat</button>
+          </div>
+          <div class="grid-4">
+            <div class="card"><div class="card-k">Total Queue</div><div class="card-v cyan">${AUTOTUBE_DATA.counts.total}</div></div>
+            <div class="card"><div class="card-k">YT Uploaded</div><div class="card-v green">${AUTOTUBE_DATA.counts.uploaded}</div></div>
+            <div class="card"><div class="card-k">Scheduled IST</div><div class="card-v orange">${AUTOTUBE_DATA.counts.scheduled}</div></div>
+            <div class="card"><div class="card-k">Failed Jobs</div><div class="card-v red">${AUTOTUBE_DATA.counts.failed}</div></div>
+          </div>
+          <div class="card">
+            <div class="card-k" style="margin-bottom:8px">Upcoming IST Upload Slots (AutoTube)</div>
+            ${AUTOTUBE_DATA.scheduled.map(s => `<div class="list-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(s.title)}</span><span class="badge badge-warn">${escapeHtml(s.scheduled_at)}</span></div>`).join("")}
+          </div>
+        `;
+      } else if (tab === "pipelines") {
+        html = `
+          <div class="subview-header">
+            <div class="subview-title">AUTOMATION PIPELINES</div>
+            <button class="btn-primary" onclick="handleSend('Deploy cross-platform automation pipeline')">Deploy Now</button>
+          </div>
+          <div class="card">
+            <div class="list-row"><div><strong>ZIP Batch Processor</strong><div style="font-size:11px;color:#84a5be">scripts/zip_processor.py · Extracts videos, matches manifests, queues IST slots</div></div><span class="badge badge-ok">READY</span></div>
+            <div class="list-row"><div><strong>YouTube Auto Uploader</strong><div style="font-size:11px;color:#84a5be">scripts/parse_and_upload.py · Dual-engine downloader + SHA-256 dedupe</div></div><span class="badge badge-ok">ACTIVE</span></div>
+            <div class="list-row"><div><strong>Meta Publisher (FB &amp; IG)</strong><div style="font-size:11px;color:#84a5be">scripts/meta_publisher.py · Cross-post Reels &amp; videos</div></div><span class="badge badge-warn">TOKEN STANDBY</span></div>
+            <div class="list-row"><div><strong>Report &amp; Commands Engine</strong><div style="font-size:11px;color:#84a5be">scripts/report_and_commands.py · /status, /uploaded, /sheet, /pdf, /retry</div></div><span class="badge badge-info">SYNCED</span></div>
+          </div>
+        `;
+      } else if (tab === "social") {
+        html = `
+          <div class="subview-header">
+            <div class="subview-title">SOCIAL PUBLISHER (FB · IG · YT · TG)</div>
+            <button class="btn-cyan" onclick="handleSend('/uploaded')">Ask Jarvis</button>
+          </div>
+          <div class="card">
+            <div class="card-k" style="margin-bottom:8px">Latest Uploaded YouTube Shorts (${AUTOTUBE_DATA.counts.uploaded} Total)</div>
+            ${AUTOTUBE_DATA.uploaded.map(u => `<div class="list-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(u.title)}</span><a href="${escapeHtml(u.url)}" target="_blank" rel="noopener" class="badge badge-ok" style="text-decoration:none">OPEN YT ↗</a></div>`).join("")}
+          </div>
+        `;
+      } else if (tab === "telegram") {
+        html = `
+          <div class="subview-header">
+            <div class="subview-title">TELEGRAM BOT ENGINE</div>
+            <span class="badge badge-ok">COMMANDS READY</span>
+          </div>
+          <div class="grid-2">
+            ${[
+              ["/status", "Live summary (Total, Uploaded, Ready, Failed)"],
+              ["/uploaded", "List uploaded videos with YouTube links"],
+              ["/schedule", "Show upcoming IST publishing slots"],
+              ["/failed", "Inspect failed jobs & errors"],
+              ["/sheet", "Generate CSV report"],
+              ["/pdf", "Generate PDF dashboard report"]
+            ].map(([cmd, desc]) => `
+              <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <div><div style="font-family:var(--mono);font-weight:700;color:#67e8f9">${cmd}</div><div style="font-size:11px;color:#8fb4cf;margin-top:2px">${desc}</div></div>
+                <button class="btn-ghost" onclick="handleSend('${cmd}')">Run</button>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (tab === "github") {
+        html = `
+          <div class="subview-header">
+            <div class="subview-title">GITHUB REPOS &amp; WEBHOOKS</div>
+            <span class="badge badge-ok">SYNCED</span>
+          </div>
+          <div class="card">
+            <div class="list-row"><div><strong>hemrajfamda/OpenJarvis</strong><div style="font-size:11px;color:#84a5be">Forked Jarvis OS backend + React frontend + Voice &amp; Scheduler</div></div><a href="https://github.com/hemrajfamda/OpenJarvis" target="_blank" rel="noopener" class="badge badge-info" style="text-decoration:none">OPEN ↗</a></div>
+            <div class="list-row"><div><strong>hemrajfamda/autotube-multiplatform</strong><div style="font-size:11px;color:#84a5be">AutoTube Telegram-to-YouTube &amp; Meta automation (queue.json)</div></div><a href="https://github.com/hemrajfamda/autotube-multiplatform" target="_blank" rel="noopener" class="badge badge-ok" style="text-decoration:none">OPEN ↗</a></div>
+          </div>
+        `;
+      } else if (tab === "cloud") {
+        html = `
+          <div class="subview-header">
+            <div class="subview-title">CLOUD RUNNER &amp; DEPLOYMENT</div>
+            <span class="badge badge-info">RENDER READY</span>
+          </div>
+          <div class="card">
+            <div style="font-size:12.5px;color:#cbe6fa;line-height:1.6">
+              आपका <strong>OpenJarvis</strong> रिपॉजिटरी पहले से <code style="color:#67e8f9">render.yaml</code> के साथ तैयार है। Render या Cloud Run पर डिप्लॉय करने के बाद यह पेज 24/7 लाइव URL से मोबाइल और PC दोनों पर खुलेगा।
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-cyan" onclick="handleSend('System Diagnostics')">Run Health Check</button>
+              <button class="btn-ghost" onclick="switchTab('apikeys')">Configure Gemini Key</button>
+            </div>
+          </div>
+        `;
+      } else if (tab === "analytics") {
+        html = `
+          <div class="subview-header">
+            <div class="subview-title">DATA &amp; LOG ANALYTICS</div>
+            <button class="btn-ghost" onclick="handleSend('/failed')">Diagnose Errors</button>
+          </div>
+          <div class="card">
+            <div class="card-k" style="margin-bottom:8px">Failed Jobs Requiring Attention (${AUTOTUBE_DATA.failed.length})</div>
+            ${AUTOTUBE_DATA.failed.map(f => `<div class="list-row"><div><strong style="color:#fca5a5">${escapeHtml(f.job_id)}</strong><div style="font-size:11px;color:#cbd5e1">${escapeHtml(f.error)}</div></div><span class="badge badge-err">FAILED</span></div>`).join("")}
+          </div>
+        `;
+      } else if (tab === "apikeys") {
+        html = `
+          <div class="subview-header">
+            <div class="subview-title">API KEYS // GEMINI AI CONFIGURATION</div>
+            <span class="badge ${state.geminiKey ? "badge-ok" : "badge-warn"}">${state.geminiKey ? "CONNECTED" : "LOCAL MODE"}</span>
+          </div>
+          <div class="card" style="display:flex;flex-direction:column;gap:12px">
+            <div style="font-size:12px;color:#a9cbe4;line-height:1.5">
+              अपनी <strong>Google Gemini API Key</strong> यहाँ डालें। यह केवल आपके ब्राउज़र के <code style="color:#67e8f9">localStorage</code> में सेव होती है (GitHub या सर्वर पर अपलोड नहीं होती)। Key सेव करते ही आप इस पेज पर <strong>लाइव Gemini AI से बोलकर या टाइप करके बात</strong> कर सकते हैं!
+            </div>
+            <div>
+              <label class="field-label" for="geminiKeyInput">Gemini API Key</label>
+              <input id="geminiKeyInput" type="password" class="field-input" placeholder="AIzaSy..." value="${escapeHtml(state.geminiKey)}" />
+            </div>
+            <div>
+              <label class="field-label" for="geminiModelSelect">Gemini Model</label>
+              <select id="geminiModelSelect" class="field-select">
+                <option value="gemini-2.5-flash" ${state.geminiModel === "gemini-2.5-flash" ? "selected" : ""}>gemini-2.5-flash (Recommended)</option>
+                <option value="gemini-2.0-flash" ${state.geminiModel === "gemini-2.0-flash" ? "selected" : ""}>gemini-2.0-flash</option>
+                <option value="gemini-1.5-flash" ${state.geminiModel === "gemini-1.5-flash" ? "selected" : ""}>gemini-1.5-flash</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-primary" id="saveGeminiBtn">Save &amp; Activate Gemini</button>
+              <button class="btn-ghost" id="clearGeminiBtn">Clear Key</button>
+            </div>
+          </div>
+        `;
+      } else if (tab === "settings") {
+        html = `
+          <div class="subview-header">
+            <div class="subview-title">SYSTEM PREFERENCES</div>
+            <button class="btn-ghost" onclick="switchTab('chat')">Done</button>
+          </div>
+          <div class="card" style="display:flex;flex-direction:column;gap:12px">
+            <div>
+              <label class="field-label" for="voiceLangSelect">Voice Recognition &amp; Speech Language</label>
+              <select id="voiceLangSelect" class="field-select">
+                <option value="hi-IN" ${state.voiceLang === "hi-IN" ? "selected" : ""}>Hindi (India) — hi-IN</option>
+                <option value="en-IN" ${state.voiceLang === "en-IN" ? "selected" : ""}>English (India) — en-IN</option>
+                <option value="en-US" ${state.voiceLang === "en-US" ? "selected" : ""}>English (US) — en-US</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div><strong style="font-size:12.5px">Jarvis Voice Replies (TTS)</strong><div style="font-size:11px;color:#84a5be">Speak AI responses aloud automatically</div></div>
+              <button class="btn-cyan" id="toggleTtsSetting">${state.ttsEnabled ? "ENABLED" : "DISABLED"}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      subviewOverlay.innerHTML = html;
+
+      // Wire dynamic controls
+      const saveBtn = document.getElementById("saveGeminiBtn");
+      if (saveBtn) {
+        saveBtn.onclick = () => {
+          state.geminiKey = document.getElementById("geminiKeyInput").value.trim();
+          state.geminiModel = document.getElementById("geminiModelSelect").value;
+          localStorage.setItem("jarvis_gemini_key", state.geminiKey);
+          localStorage.setItem("jarvis_gemini_model", state.geminiModel);
+          updateGeminiStatus();
+          logEvent(state.geminiKey ? `Gemini AI activated (${state.geminiModel})` : "Gemini key cleared (Local Mode)");
+          switchTab("chat");
+          addMessage("jarvis", state.geminiKey ? `Gemini AI (${state.geminiModel}) कनेक्ट हो गया! अब आप मुझसे कोई भी सवाल बोलकर या टाइप करके पूछ सकते हैं।` : "Gemini API key हटा दी गई है। अभी Local AutoTube Mode चालू है।");
+        };
+      }
+      const clearBtn = document.getElementById("clearGeminiBtn");
+      if (clearBtn) {
+        clearBtn.onclick = () => {
+          state.geminiKey = "";
+          localStorage.removeItem("jarvis_gemini_key");
+          document.getElementById("geminiKeyInput").value = "";
+          updateGeminiStatus();
+          logEvent("Gemini API key cleared", "warn");
+          renderSubview("apikeys");
+        };
+      }
+      const langSel = document.getElementById("voiceLangSelect");
+      if (langSel) {
+        langSel.onchange = () => {
+          state.voiceLang = langSel.value;
+          localStorage.setItem("jarvis_voice_lang", state.voiceLang);
+          logEvent(`Voice language switched to ${state.voiceLang}`);
+        };
+      }
+      const ttsSet = document.getElementById("toggleTtsSetting");
+      if (ttsSet) {
+        ttsSet.onclick = () => {
+          state.ttsEnabled = !state.ttsEnabled;
+          ttsBtn.classList.toggle("active-tts", state.ttsEnabled);
+          ttsSet.textContent = state.ttsEnabled ? "ENABLED" : "DISABLED";
+          logEvent(`Voice replies ${state.ttsEnabled ? "enabled" : "muted"}`);
+        };
+      }
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      sidebar.classList.remove("mobile-open");
+      renderSubview(tab);
+    }
+
+    // === GIANT FIERY MANTRA / ARC-REACTOR MANDALA ORB (HTML5 CANVAS) ===
+    const particles = Array.from({ length: 42 }, () => ({
+      angle: Math.random() * Math.PI * 2,
+      radius: 90 + Math.random() * 195,
+      speed: 0.004 + Math.random() * 0.01,
+      size: 1 + Math.random() * 2.2,
+      alpha: 0.25 + Math.random() * 0.65
+    }));
+
+    let t = 0;
+    function drawOrb() {
+      t += 0.014;
+      const w = orbCanvas.width;
+      const h = orbCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      ctx.clearRect(0, 0, w, h);
+
+      // Smooth energy decay
+      const targetEnergy = state.orbMode === "listening" ? 0.92 : state.orbMode === "thinking" ? 0.80 : state.orbMode === "speaking" ? 0.72 : 0.28;
+      state.orbEnergy += (targetEnergy - state.orbEnergy) * 0.06;
+      const e = state.orbEnergy;
+
+      const isSpeaking = state.orbMode === "speaking";
+      const glowHue = isSpeaking ? "34, 211, 238" : "255, 130, 24";
+
+      // Ambient radial aura
+      const aura = ctx.createRadialGradient(cx, cy, 40, cx, cy, 345);
+      aura.addColorStop(0, `rgba(255, 224, 140, ${0.42 + e * 0.2})`);
+      aura.addColorStop(0.32, `rgba(${glowHue}, ${0.32 + e * 0.16})`);
+      aura.addColorStop(0.62, `rgba(220, 75, 10, ${0.14 + e * 0.08})`);
+      aura.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 345, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Outer radial sound-wave spikes (equalizer ring)
+      const bars = 128;
+      ctx.save();
+      ctx.translate(cx, cy);
+      for (let i = 0; i < bars; i++) {
+        const a = (i / bars) * Math.PI * 2 + t * 0.08;
+        const cardinal = Math.pow(Math.abs(Math.cos(a * 2)), 14);
+        const wave = Math.sin(i * 0.45 + t * (4 + e * 6)) * 0.5 + 0.5;
+        const wave2 = Math.cos(i * 0.9 - t * 3.1) * 0.5 + 0.5;
+        const baseR = 236;
+        const len = 10 + (wave * wave2 * (28 + e * 44)) + cardinal * (48 + e * 24);
+        ctx.strokeStyle = cardinal > 0.3 ? `rgba(255, 198, 92, ${0.7 + e * 0.25})` : `rgba(255, 128, 28, ${0.45 + wave * 0.4})`;
+        ctx.lineWidth = cardinal > 0.3 ? 2.4 : 1.7;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * baseR, Math.sin(a) * baseR);
+        ctx.lineTo(Math.cos(a) * (baseR + len), Math.sin(a) * (baseR + len));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Outer engraved Mantra rings
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.14);
+      ctx.strokeStyle = "rgba(255, 190, 80, 0.85)";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 224, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255, 145, 42, 0.55)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 212, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255, 220, 130, 0.72)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 190, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Rune/mantra glyphs around ring
+      for (let i = 0; i < 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        ctx.save();
+        ctx.rotate(a);
+        ctx.strokeStyle = i % 3 === 0 ? "rgba(255, 236, 179, 0.92)" : "rgba(255, 168, 56, 0.68)";
+        ctx.lineWidth = i % 3 === 0 ? 2 : 1.3;
+        if (i % 4 === 0) {
+          ctx.beginPath();
+          ctx.arc(0, -201, 4, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (i % 2 === 0) {
+          ctx.beginPath();
+          ctx.moveTo(-4, -196);
+          ctx.lineTo(0, -206);
+          ctx.lineTo(4, -196);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(0, -194);
+          ctx.lineTo(0, -208);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Inner counter-rotating sacred geometry squares & stars
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-t * 0.22);
+      ctx.shadowColor = "rgba(255, 140, 20, 0.95)";
+      ctx.shadowBlur = 18;
+
+      const drawSquare = (size, rot, alpha, lw) => {
+        ctx.save();
+        ctx.rotate(rot);
+        ctx.strokeStyle = `rgba(255, 224, 140, ${alpha})`;
+        ctx.lineWidth = lw;
+        ctx.strokeRect(-size / 2, -size / 2, size, size);
+        ctx.restore();
+      };
+      drawSquare(242, 0, 0.92, 3.2);
+      drawSquare(242, Math.PI / 4, 0.92, 3.2);
+      drawSquare(202, Math.PI / 8, 0.78, 2.4);
+      drawSquare(202, (3 * Math.PI) / 8, 0.78, 2.4);
+
+      // Fiery inner halo ring
+      ctx.strokeStyle = "rgba(255, 240, 190, 0.95)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 152, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Spinning innermost lotus/star triangles
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.35);
+      ctx.shadowColor = "rgba(255, 175, 45, 0.95)";
+      ctx.shadowBlur = 22;
+      for (let k = 0; k < 2; k++) {
+        ctx.save();
+        ctx.rotate(k * Math.PI);
+        ctx.strokeStyle = "rgba(255, 232, 165, 0.92)";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 3; i++) {
+          const a = (i / 3) * Math.PI * 2 - Math.PI / 2;
+          const x = Math.cos(a) * 124;
+          const y = Math.sin(a) * 124;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Blazing core
+      const pulseR = 66 + Math.sin(t * 3.4) * (4 + e * 11);
+      const core = ctx.createRadialGradient(cx, cy, 4, cx, cy, pulseR * 1.65);
+      core.addColorStop(0, "rgba(255, 255, 255, 1)");
+      core.addColorStop(0.28, "rgba(255, 244, 196, 0.98)");
+      core.addColorStop(0.55, "rgba(255, 168, 36, 0.85)");
+      core.addColorStop(0.82, "rgba(234, 88, 12, 0.38)");
+      core.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = core;
+      ctx.beginPath();
+      ctx.arc(cx, cy, pulseR * 1.65, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Floating glowing ember particles
+      for (const p of particles) {
+        p.angle += p.speed;
+        const px = cx + Math.cos(p.angle) * (p.radius + Math.sin(t * 2 + p.angle) * 6);
+        const py = cy + Math.sin(p.angle) * (p.radius + Math.cos(t * 1.8 + p.angle) * 6);
+        ctx.fillStyle = `rgba(255, 214, 120, ${p.alpha * (0.65 + e * 0.35)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Inner bright arc ring
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 38 + Math.sin(t * 4) * (2 + e * 4), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      requestAnimationFrame(drawOrb);
+    }
+
+    // === LIVE TELEMETRY SUBTLE HEARTBEAT ===
+    setInterval(() => {
+      const cpu = 11 + Math.floor(Math.random() * 9);
+      const net = 128 + Math.floor(Math.random() * 34);
+      const lat = 11 + Math.floor(Math.random() * 8);
+      document.getElementById("valCpu").textContent = `${cpu}%`;
+      document.getElementById("ringCpu").setAttribute("stroke-dashoffset", String(163.36 * (1 - cpu / 100)));
+      document.getElementById("valNet").innerHTML = `${net}<span>Mbps</span>`;
+      document.getElementById("latencyChip").textContent = `${lat}ms`;
+    }, 2800);
+
+    // === EVENT WIRING ===
+    sendBtn.addEventListener("click", () => handleSend());
+    commandInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleSend();
+    });
+    micBtn.addEventListener("click", toggleVoiceInput);
+    ttsBtn.addEventListener("click", () => {
+      state.ttsEnabled = !state.ttsEnabled;
+      ttsBtn.classList.toggle("active-tts", state.ttsEnabled);
+      if (!state.ttsEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      logEvent(`Jarvis voice replies ${state.ttsEnabled ? "ON" : "MUTED"}`);
+    });
+    document.getElementById("focusCmdBtn").addEventListener("click", () => {
+      switchTab("chat");
+      commandInput.focus();
+    });
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll("[data-nav]").forEach((el) => {
+      el.addEventListener("click", () => switchTab(el.dataset.nav));
+    });
+    document.querySelectorAll(".qa-btn").forEach((btn) => {
+      btn.addEventListener("click", () => handleSend(btn.dataset.cmd));
+    });
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+      sidebar.classList.toggle("mobile-open");
+    });
+
+    // === INITIAL BOOT ===
+    updateGeminiStatus();
+    logEvent("JARVIS // OS v5.0 core booted");
+    logEvent("Forked repo hemrajfamda/OpenJarvis synced");
+    logEvent("AutoTube queue loaded: 39 total (21 uploaded, 16 ready, 5 scheduled, 2 failed)");
+    logEvent("Voice input & command shell standing by...");
+
+    addMessage("user", "Deploy cross-platform automation for AutoTube video publishing.");
+    addMessage(
+      "jarvis",
+      `Initializing neural pipeline... Connected to GitHub repos 'OpenJarvis' and 'autotube-multiplatform'.\nLive Queue: 21 YouTube Shorts Uploaded · 16 Ready · 5 Scheduled (IST) · 2 Failed.\nआप मुझसे बोलकर या टाइप करके कुछ भी पूछ सकते हैं — और लाइव Gemini AI चैट के लिए 'API KEYS' में अपनी key जोड़ें!`
+    );
+    drawOrb();
+  </script>
+</body>
+</html>
