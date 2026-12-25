@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JARVIS // OS v9.0 — Smooth Mandala Command Center</title>
+  <title>JARVIS // OS v9.1 — Smooth Mandala Command Center</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2304101c' stroke='%23ffb020' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2322d3ee' stroke-width='2' stroke-dasharray='6 4'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23ffb020'/%3E%3Ctext x='32' y='37' text-anchor='middle' font-size='14' font-weight='900' fill='%232b0d00'%3Eॐ%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
@@ -763,7 +763,7 @@
 <body>
   <div class="app-shell">
     <div class="crest-strip">
-      <div class="crest-pill">JARVIS // OS v9.0 &nbsp;·&nbsp; LIQUID GLASS MAHAMANTRA COMMAND CENTER</div>
+      <div class="crest-pill">JARVIS // OS v9.1 &nbsp;·&nbsp; LIQUID GLASS MAHAMANTRA COMMAND CENTER</div>
     </div>
 
     <header class="topbar">
@@ -772,7 +772,7 @@
           <img src="./mandala-orb-sm.png" alt="Mahamantra Mandala Core" style="width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;animation:spinSlow 28s linear infinite" />
         </div>
         <div>
-          <div class="brand-title">JARVIS // OS v9.0</div>
+          <div class="brand-title">JARVIS // OS v9.1</div>
           <div class="brand-sub">LIQUID GLASS INTELLIGENCE</div>
           <div class="sys-row">
             <span class="sys-pill"><span class="dot-pulse"></span>ONLINE</span>
@@ -904,7 +904,7 @@
     </div>
 
     <footer class="footer-ticker" id="footerTicker">
-      ॐ महामंत्र कोर // SMOOTH MANDALA LOOP // JARVIS // OS v9.0 // CH1 · CH2 · CH3 · FLOW CONNECTED
+      ॐ महामंत्र कोर // SMOOTH MANDALA LOOP // JARVIS // OS v9.1 // CH1 · CH2 · CH3 · FLOW CONNECTED
     </footer>
   </div>
 
@@ -1478,7 +1478,7 @@
         : "No uploaded video yet.";
       renderLeftStockMonitor();
       document.getElementById("footerTicker").textContent =
-        `ॐ महामंत्र कोर सक्रिय // YT ANALYTICS v9.0 // ${c.total} TOTAL · ${c.uploaded} UPLOADED · ${c.ready} PENDING · ${c.scheduled} SCHEDULED · ${c.failed} FAILED`;
+        `ॐ महामंत्र कोर सक्रिय // VOICE+CMD v9.1 // ${c.total} TOTAL · ${c.uploaded} UPLOADED · ${c.ready} PENDING · ${c.scheduled} SCHEDULED · ${c.failed} FAILED`;
     }
 
     // === DOWNLOADS ===
@@ -1626,23 +1626,96 @@
       return fullReply || "No response received.";
     }
 
-    function speakText(text) {
-      if (!state.ttsEnabled || !("speechSynthesis" in window)) return;
+    // Preload browser speechSynthesis voices (fixes empty async voice list in Chrome/Android)
+    let _ttsVoices = [];
+    let _ttsTimer = null;
+    function refreshTtsVoices() {
       try {
-        window.speechSynthesis.cancel();
-        const clean = text.replace(/https?:\/\/\S+/g, "").replace(/[*_`#•🏆⚠️⏰]/g, " ").slice(0, 320);
-        const u = new SpeechSynthesisUtterance(clean);
-        u.lang = /[\u0900-\u097F]/.test(clean) ? "hi-IN" : state.voiceLang;
-        u.rate = 1.04;
-        u.onstart = () => setOrbMode("speaking");
-        u.onend = () => { if (!state.isListening) setOrbMode("idle"); };
-        u.onerror = () => { if (!state.isListening) setOrbMode("idle"); };
-        window.speechSynthesis.speak(u);
+        if ("speechSynthesis" in window) {
+          _ttsVoices = window.speechSynthesis.getVoices() || [];
+        }
+      } catch (_) {}
+    }
+    if ("speechSynthesis" in window) {
+      refreshTtsVoices();
+      window.speechSynthesis.onvoiceschanged = refreshTtsVoices;
+    }
+    function pickBestVoice(isHindi) {
+      if (!_ttsVoices.length) refreshTtsVoices();
+      if (!_ttsVoices.length) return null;
+      const by = (fn) => _ttsVoices.find(fn);
+      if (isHindi) {
+        return by((v) => /hi[-_]IN/i.test(v.lang))
+          || by((v) => /^hi\b/i.test(v.lang))
+          || by((v) => /en[-_]IN/i.test(v.lang))
+          || by((v) => /google/i.test(v.name) && /hindi|india/i.test(v.name))
+          || null;
+      }
+      return by((v) => v.lang.toLowerCase() === String(state.voiceLang || "en-IN").toLowerCase())
+        || by((v) => /en[-_]IN/i.test(v.lang))
+        || by((v) => /^en\b/i.test(v.lang))
+        || null;
+    }
+    function stopSpeaking() {
+      try {
+        if (_ttsTimer) { clearTimeout(_ttsTimer); _ttsTimer = null; }
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      } catch (_) {}
+      if (!state.isListening) setOrbMode("idle");
+    }
+    function speakText(text, force = false) {
+      if (!("speechSynthesis" in window)) {
+        if (force) showToast("इस ब्राउज़र में Voice Speech उपलब्ध नहीं है।", "warn");
+        return;
+      }
+      if (!state.ttsEnabled && !force) return;
+      try {
+        const clean = String(text || "")
+          .replace(/https?:\/\/\S+/g, "")
+          .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, " ")
+          .replace(/[*_`#•|→↗▶⬇↻✦ॐ]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 340);
+        if (!clean) return;
+        stopSpeaking();
+        // Tiny delay after cancel() fixes silent dropped utterances in Chrome / Android WebView
+        _ttsTimer = setTimeout(() => {
+          try {
+            const isHindi = /[\u0900-\u097F]/.test(clean);
+            const u = new SpeechSynthesisUtterance(clean);
+            const voice = pickBestVoice(isHindi);
+            if (voice) {
+              u.voice = voice;
+              u.lang = voice.lang;
+            } else {
+              u.lang = isHindi ? "hi-IN" : (state.voiceLang || "en-IN");
+            }
+            u.rate = 1.0;
+            u.pitch = 1.0;
+            u.volume = 1.0;
+            u.onstart = () => setOrbMode("speaking");
+            u.onend = () => { if (!state.isListening) setOrbMode("idle"); };
+            u.onerror = (ev) => {
+              if (!state.isListening) setOrbMode("idle");
+              if (ev && ev.error && ev.error !== "interrupted" && ev.error !== "canceled") {
+                logEvent(`TTS: ${ev.error} (lang=${u.lang})`, "warn");
+                if (ev.error === "not-allowed") {
+                  showToast("🔊 ब्राउज़र ने ऑटो-आवाज़ रोकी है — नीचे स्पीकर बटन या Send दबाएँ!", "warn");
+                }
+              }
+            };
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(u);
+          } catch (e) {
+            logEvent(`TTS error: ${e.message}`, "warn");
+          }
+        }, 70);
       } catch (_) {}
     }
 
     function buildSystemContext() {
-      return `You are JARVIS // OS v9.0, a sleek Liquid Glass personal AI operating system. Reply concisely in the user's language (Hindi/Hinglish or English).\n${generateBriefingText()}`;
+      return `You are JARVIS // OS v9.1, a sleek Liquid Glass personal AI operating system. Reply concisely in the user's language (Hindi/Hinglish or English).\n${generateBriefingText()}`;
     }
 
 
@@ -1768,20 +1841,126 @@
     }
 
     function localJarvisReply(prompt) {
-      const p = prompt.toLowerCase();
+      const p = prompt.trim().toLowerCase();
+
+      // Voice control commands
+      if (/^(\/mute|mute|chup|stop speaking|आवाज़ बंद|चुप)/.test(p)) {
+        state.ttsEnabled = false;
+        document.getElementById("ttsBtn").classList.remove("active-tts");
+        stopSpeaking();
+        return "🔇 आवाज़ बंद कर दी गई है। दोबारा चालू करने के लिए 'unmute' लिखें या स्पीकर बटन दबाएँ।";
+      }
+      if (/^(\/unmute|unmute|\/testvoice|test voice|bol kar|आवाज़ चालू|बोलो|speak)/.test(p)) {
+        state.ttsEnabled = true;
+        document.getElementById("ttsBtn").classList.add("active-tts");
+        return "जी हेमराज जी! मैं जार्विस बोल रहा हूँ और आपकी सभी कमांड सुनने व पूरा करने के लिए तैयार हूँ!";
+      }
+
+      // Natural greetings & small talk (feels alive even without Gemini API!)
+      if (/^(hi|hello|hey|hlo|namaste|नमस्ते|प्रणाम|राम राम|good morning|good afternoon|good evening|jarvis|जार्विस)[!.\s]*$/.test(p)) {
+        const uName = localStorage.getItem("jarvis_user_name") || "हेमराज जी";
+        const chs = getChannelStats().filter((x) => isManagedChannel(x.key));
+        const subs = chs.reduce((a, b) => a + (b.subs || 0), 0);
+        const views = chs.reduce((a, b) => a + (b.views || 0), 0);
+        return `नमस्ते ${uName}! मैं जार्विस तैयार हूँ। अभी आपके 4 YouTube चैनलों पर ${fmtNum(subs)} सब्सक्राइबर्स और ${fmtNum(views)} व्यूज लाइव हैं। बताइए, क्या खोलूँ या कौन-सी कमांड चलाऊँ?`;
+      }
+      if (/kaise ho|kya haal|how are you|कैसे हो|क्या हाल/.test(p)) {
+        return "मैं बिल्कुल बढ़िया और ऑनलाइन हूँ! आपके सभी 4 चैनल, महामंत्र कोर और टूल्स पूरी तरह सक्रिय हैं। आप बताइए, आज क्या करना है?";
+      }
+      if (/who are you|tum kaun|तुम कौन|your name|तुम्हारा नाम/.test(p)) {
+        return "मैं JARVIS // OS हूँ — आपका पर्सनल कमांड सेंटर! मैं आपके सभी 4 YouTube चैनलों के एनालिटिक्स, वीडियो प्रीव्यू, स्टॉक अलर्ट, Telegram ब्रॉडकास्ट, टास्क, टाइमर और ओपन टूल्स संभालता हूँ।";
+      }
+      if (/thank|shukriya|dhanyawad|शुक्रिया|धन्यवाद|nice|awesome|mast|badhiya|बढ़िया/.test(p)) {
+        return "बहुत-बहुत शुक्रिया! कोई और काम हो तो बेझिझक बोलिए या लिखिए।";
+      }
+      if (/time|samay|date|tarikh|समय|तारीख/.test(p)) {
+        const nowIst = new Date().toLocaleString("hi-IN", { timeZone: "Asia/Kolkata", dateStyle: "full", timeStyle: "short" });
+        return `अभी भारत (IST) में समय है: ${nowIst}।`;
+      }
+
+      // Help / all commands
+      if (/^(\/help|\/commands|help|commands|मदद|कमांड)/.test(p)) {
+        return `उपलब्ध कमांड (सब तुरंत काम करती हैं):\n• /overview या /analytics — पूरा YouTube एनालिटिक्स व व्यूज ब्रीफिंग\n• /channels या moon man / yqorin / grow with book / flow — चैनल रिपोर्ट\n• /stock या /pending — न्यूनतम 3-वीडियो स्टॉक अलर्ट\n• /slots या /schedule — 3-दिन IST स्लॉट प्लानर\n• /preview — YouTube वीडियो पॉपअप प्लेयर\n• /telegram — ग्रुप ब्रॉडकास्ट पैनल\n• /tools — करेंसी, मौसम, विकिपीडिया, न्यूज़ व कैलकुलेटर\n• /tasks या task: <काम> — टास्क जोड़ें\n• timer 5 min — बोलने वाला टाइमर\n• /focus या show ui — सिर्फ़ गोला दिखाएँ / वापस लाएँ\n• /testvoice, mute, unmute, /refresh, /csv, /errors`;
+      }
+
+      // Direct tab/navigation & action commands
+      if (p.includes("/refresh") || p.includes("/sync") || p.includes("refresh")) {
+        refreshAllLive();
+        return "सभी चैनलों, वीडियो व्यूज और सब्सक्राइबर का लाइव सिंक शुरू कर दिया गया है!";
+      }
+      if (p.includes("/overview") || p.includes("/briefing") || p.includes("briefing") || p.includes("/performance") || p.includes("performance") || p.includes("परफॉर्मेंस") || /subscriber|subs|व्यू|view|analytics|एनालिटिक|top video|viral/.test(p)) {
+        switchTab("overview");
+        return generateBriefingText();
+      }
       if (p.includes("/stock") || p.includes("/alert") || p.includes("stock") || p.includes("bachi") || p.includes("बची")) {
         openStockAlertModal(false);
         return buildStockAlertMessage();
       }
-      if (p.includes("/briefing") || p.includes("briefing") || p.includes("/performance") || p.includes("performance") || p.includes("परफॉर्मेंस")) return generateBriefingText();
-      if (p.includes("/preview") || p.includes("watch") || p.includes("video चला")) { openVideoPreview(""); return "YouTube वीडियो प्रीव्यू साइड पॉपअप में खोल दिया गया है! ◀ Prev / Next ▶ से बाकी वीडियो देखें।"; }
+      if (p.includes("/slots") || p.includes("slot planner")) {
+        switchTab("slots");
+        return "3-दिन का IST अपलोड स्लॉट प्लानर खोल दिया गया है!";
+      }
+      if (p.includes("/tools") || p.includes("open tools")) {
+        switchTab("opentools");
+        return "Zero-API Open Tools Hub खोल दिया गया है!";
+      }
+      if (p.includes("/reports") || p.includes("/downloads")) {
+        switchTab("downloads");
+        return "Reports & Download Center खोल दिया गया है!";
+      }
+      if (p.includes("/tasks") || p.includes("/notes")) {
+        switchTab("tasks");
+        return "Tasks, Notes & Timer पैनल खोल दिया गया है!";
+      }
+      if (p.includes("/github") || p.includes("/repos")) {
+        switchTab("github");
+        return "GitHub Ecosystem पैनल खोल दिया गया है!";
+      }
+      if (p.includes("/keys") || p.includes("/settings")) {
+        switchTab(p.includes("/settings") ? "settings" : "apikeys");
+        return p.includes("/settings") ? "System Preferences खोल दी गई है!" : "AI Keys & Connect पैनल खोल दिया गया है!";
+      }
+      if (p.includes("show ui") || p.includes("exit focus")) {
+        toggleFocusMode(false);
+        return "सभी पैनल वापस दिखा दिए गए हैं!";
+      }
+      if (p.includes("/focus") || p.includes("hide ui")) {
+        toggleFocusMode(true);
+        return "Focus Orb Mode चालू! वापस लाने के लिए F या Esc दबाएँ।";
+      }
+      if (p.includes("/preview") || p.includes("watch") || p.includes("video चला") || p.includes("वीडियो चला")) {
+        openVideoPreview("");
+        return "YouTube वीडियो प्रीव्यू साइड पॉपअप में खोल दिया गया है! Prev / Next से बाकी वीडियो देखें।";
+      }
+      if (p.includes("/telegram")) {
+        switchTab("telegram");
+        return "Telegram Broadcast पैनल खोल दिया गया है — यहाँ से सीधे अपने ग्रुप में मैसेज या रिपोर्ट भेजें!";
+      }
+
+      // Specific named channel queries
+      const namedMap = [
+        ["channel1", /channel\s*1|ch\s*1|moon\s*man/],
+        ["channel2", /channel\s*2|ch\s*2|yqorin/],
+        ["channel3", /channel\s*3|ch\s*3|grow\s*with\s*book/],
+        ["autotube-flow", /autotube-flow|channel\s*4|ch\s*4|motion\s*with\s*vision|\bflow\b/]
+      ];
+      for (const [k, rx] of namedMap) {
+        if (rx.test(p) && !p.includes("workflow")) {
+          const ch = getChannelStats().find((x) => x.key === k);
+          if (ch) {
+            const top = ch.topVideos?.[0];
+            return `${ch.label} (${ch.handle || k}):\n• Subscribers: ${fmtNum(ch.subs)} | Views: ${fmtNum(ch.views)} | Avg: ${fmtNum(ch.avgViews)}/vid\n• Uploaded: ${ch.uploaded} | Pending: ${ch.ready} | Scheduled: ${ch.scheduled} | Score: ${ch.score}%\n• Top Video: ${top ? top.title + " (" + fmtNum(top.views) + " views)" : "—"}`;
+          }
+        }
+      }
+
       if (p.startsWith("timer ") || p.includes("टाइमर")) {
         const m = p.match(/(\d+)\s*(min|minute|मिनट|sec|second|सेकंड|m|s)?/);
         if (m) {
           const val = parseInt(m[1], 10);
           const isMin = !m[2] || m[2].startsWith("m") || m[2].includes("मिनट");
           startTimer(isMin ? val * 60 : val, prompt);
-          return `⏱ टाइमर सेट: ${val} ${isMin ? "मिनट" : "सेकंड"}। पूरा होते ही अलर्ट साउंड और वॉइस मिलेगी!`;
+          return `⏱ टाइमर सेट: ${val} ${isMin ? "मिनट" : "सेकंड"}। पूरा होते ही अलर्ट साउंड और आवाज़ मिलेगी!`;
         }
       }
       if (p.startsWith("task:") || p.startsWith("note:") || p.startsWith("टास्क:")) {
@@ -1793,31 +1972,28 @@
         const isYt = p.startsWith("yt ");
         if (q) { window.open(isYt ? `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}` : `https://www.google.com/search?q=${encodeURIComponent(q)}`, "_blank", "noopener"); return `🔎 ${isYt ? "YouTube" : "Google"} पर "${q}" खोला गया।`; }
       }
-      if (p.includes("/telegram")) { switchTab("telegram"); return "Telegram Broadcast पैनल खोल दिया गया है — यहाँ से सीधे अपने ग्रुप में मैसेज या रिपोर्ट भेजें!"; }
-      if (p.includes("/focus") || p.includes("hide ui")) { toggleFocusMode(true); return "Focus Orb Mode चालू!"; }
-      if (p.includes("autotube-flow") || p.includes("channel 4") || p.includes("channel4") || (/\bflow\b/.test(p) && !p.includes("workflow"))) {
-        const fc = getChannelStats().find((x) => x.key === "autotube-flow");
-        const slots = (fc?.meta?.upload_slots || ["09:00", "15:00", "19:00"]).join(" · ");
-        return `📺 AutoTube Flow (hemrajfamda/autotube-flow):\n• Total: ${fc?.total || 0} | Uploaded: ${fc?.uploaded || 0} | Pending/Queued: ${fc?.ready || 0} | Failed: ${fc?.failed || 0}\n• Daily Limit: ${fc?.meta?.daily_limit || 3} | Slots (IST): ${slots}\n• Min 3-Video Status: ${(fc?.ready || 0) < 3 ? "⚠️ " + (3 - (fc?.ready || 0)) + " video aur add karein!" : "✅ OK"}`;
-      }
-      if (/subscriber|subs|व्यू|view|analytics|एनालिटिक|top video|viral/.test(p)) {
-        return generateBriefingText();
-      }
       if (p.includes("/channel") || p.includes("channel") || p.includes("चैनल")) {
-        return getChannelStats().filter((x) => isManagedChannel(x.key)).map((ch) => `• ${ch.label}: UP ${ch.uploaded} | PEND ${ch.ready} | बिना टाइटल ${ch.needsMeta} | SCH ${ch.scheduled} | स्कोर ${ch.score}%`).join("\n");
+        switchTab("channels");
+        return getChannelStats().filter((x) => isManagedChannel(x.key)).map((ch) => `• ${ch.label}: ${fmtNum(ch.subs)} Subs | ${fmtNum(ch.views)} Views | UP ${ch.uploaded} | PEND ${ch.ready} | स्कोर ${ch.score}%`).join("\n");
       }
       if (p.includes("/pending") || p.includes("pending") || p.includes("पेंडिंग")) {
         return getChannelStats().filter((x) => isManagedChannel(x.key)).map((ch) => `• ${ch.label}: ${ch.ready} पेंडिंग (${ch.needsMeta} बिना टाइटल) · आज चाहिए: ${ch.neededToday}`).join("\n");
       }
       if (p.includes("/schedule") || p.includes("schedule") || p.includes("शेड्यूल")) {
-        return "आगामी IST शेड्यूल:\n" + (AUTOTUBE_DATA.videos || []).filter((v) => v.scheduled_at && v.status !== "uploaded").map((v, i) => `${i + 1}. [${v.scheduled_at}] (${v.channel}) ${v.title}`).join("\n");
+        switchTab("slots");
+        return "आगामी IST शेड्यूल:\n" + ((AUTOTUBE_DATA.videos || []).filter((v) => v.scheduled_at && v.status !== "uploaded").slice(0, 10).map((v, i) => `${i + 1}. [${v.scheduled_at}] (${CHANNEL_DEFAULTS[v.channel]?.title || v.channel}) ${v.title}`).join("\n") || "कोई शेड्यूल नहीं।");
       }
       if (p.includes("/download") || p.includes("csv")) { downloadChannelsCsv(); return "चैनल समरी CSV डाउनलोड हो गई!"; }
-      if (p.includes("/failed") || p.includes("error")) {
+      if (p.includes("/failed") || p.includes("/errors") || p.includes("error")) {
+        switchTab("errors");
         const fs = (AUTOTUBE_DATA.videos || []).filter((v) => v.status === "failed" || v.instagram_status === "failed" || v.facebook_status === "failed");
         return fs.slice(0, 6).map((f) => `• [${f.channel}] ${f.job_id}: ${f.error || f.instagram_status + "/" + f.facebook_status}`).join("\n") || "कोई एरर नहीं!";
       }
-      return `कमांड: "${prompt}"\nतुरंत उपलब्ध कमांड: /briefing, /channels, /pending, /preview, /schedule, /telegram, /download, timer 5 min, task: <काम>, search <विषय>, yt <वीडियो>, /focus`;
+      if (state.hostMode === "static" && !hasAnyAI() && /gemini|api|key|render|क्यों नहीं|error|काम नहीं/.test(p)) {
+        switchTab("apikeys");
+        return `यह साइट अभी Render Static Site पर है, इसलिए Render वाला GEMINI_API_KEY सर्वर तक नहीं पहुँच रहा। AI KEYS & CONNECT खोल दिया है — वहाँ 1-क्लिक में Python Web Service डिप्लॉय करें या ब्राउज़र में अपनी Gemini key सेव करें। बाकी सभी लोकल कमांड अभी भी चालू हैं!`;
+      }
+      return `मैंने "${prompt}" सुना! अभी यह साइट बिना लाइव Gemini बैकएंड के चल रही है (AI KEYS & CONNECT देखें)। तुरंत ये कमांड काम करती हैं: /overview, /channels, /stock, /slots, /preview, /tools, /telegram, /testvoice, /help, timer 5 min, task: <काम>, weather <शहर>, 100 usd to inr, या wiki <विषय>!`;
     }
 
     async function callAI(prompt) {
@@ -1876,7 +2052,7 @@
       logEvent(`Cmd > ${text}`);
       setOrbMode("thinking");
       triggerOrbBurst(2800, 1.0);
-      const isLocalCmd = text.startsWith("/") || /^(timer |task:|note:|टास्क:|search |yt )/i.test(text);
+      const isLocalCmd = text.startsWith("/") || /^(timer |task:|note:|टास्क:|search |yt |mute|unmute|chup|stop speaking|test voice|show ui|hide ui|exit focus)/i.test(text);
       let reply = "";
 
       if (state.streamingEnabled && !state.browserKey && !isLocalCmd) {
@@ -1906,12 +2082,12 @@
     // === VOICE ===
     function toggleVoiceInput() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { logEvent("Voice recognition unavailable in this browser", "warn"); return; }
+      if (!SR) { logEvent("Voice recognition unavailable in this browser", "warn"); showToast("🎤 इस ब्राउज़र में माइक उपलब्ध नहीं है — Chrome उपयोग करें।", "warn"); return; }
       if (state.isListening && state.recognition) { state.recognition.stop(); return; }
       const rec = new SR(); rec.lang = state.voiceLang; rec.interimResults = true; state.recognition = rec;
       rec.onstart = () => { state.isListening = true; document.getElementById("micBtn").classList.add("active-mic"); setOrbMode("listening"); triggerOrbBurst(2800, 0.9); };
       rec.onresult = (e) => { let tr = ""; for (let i = 0; i < e.results.length; i++) tr += e.results[i][0].transcript; commandInput.value = tr; if (e.results[e.results.length - 1].isFinal) handleSend(tr); };
-      rec.onerror = (e) => logEvent(`Voice: ${e.error}`, "warn");
+      rec.onerror = (e) => { logEvent(`Voice: ${e.error}`, "warn"); if (e.error === "not-allowed") showToast("🎤 माइक की परमिशन Allow करें (ब्राउज़र एड्रेस बार में)।", "crit"); else if (e.error !== "no-speech" && e.error !== "aborted") showToast(`🎤 Voice: ${e.error}`, "warn"); };
       rec.onend = () => { state.isListening = false; document.getElementById("micBtn").classList.remove("active-mic"); if (state.orbMode === "listening") setOrbMode("idle"); };
       rec.start();
     }
@@ -2222,7 +2398,7 @@
         `;
       } else if (tab === "github") {
         const repos = state.repos.length ? state.repos : [
-          { name: "OpenJarvis", html_url: "https://github.com/hemrajfamda/OpenJarvis", description: "JARVIS // OS v9.0 Liquid Glass", pushed_at: "2026-12-24" },
+          { name: "OpenJarvis", html_url: "https://github.com/hemrajfamda/OpenJarvis", description: "JARVIS // OS v9.1 Liquid Glass", pushed_at: "2026-12-24" },
           { name: "autotube-multiplatform", html_url: "https://github.com/hemrajfamda/autotube-multiplatform", description: "Telegram → YT/IG/FB Automation", pushed_at: "2026-12-24" },
           { name: "autotube-flow", html_url: "https://github.com/hemrajfamda/autotube-flow", description: "YouTube Manager", pushed_at: "2026-12-19" },
           { name: "worldmonitor", html_url: "https://github.com/hemrajfamda/worldmonitor", description: "Global Intelligence Dashboard", pushed_at: "2026-03-19" }
@@ -2232,7 +2408,8 @@
         html = `
           <div class="subview-header"><div class="subview-title">AI KEYS &amp; CONNECT</div><span class="badge ${hasAnyAI() ? "badge-ok" : "badge-warn"}">${state.serverGemini ? "SERVER LIVE" : state.browserKey ? state.provider.toUpperCase() + " LIVE" : "OPTIONAL"}</span></div>
           <div class="card" style="display:flex;flex-direction:column;gap:10px">
-            <div style="font-size:11.5px;color:#b8d7ef;line-height:1.5">${state.serverGemini ? "✅ Server-side Gemini LIVE है!" : "✅ <b>Zero-API Open-Source Mode चालू है!</b> बिना किसी API key के Wikipedia, Weather, Currency (USD→INR), Tech News, Dictionary, Calculator, AutoTube Analytics, Voice (Mic/TTS), Tasks, Timer, और Downloads सब काम कर रहे हैं। (Gemini / Groq / OpenRouter नीचे सिर्फ़ बाद के लिए optional हैं!)"}</div>
+            ${state.hostMode === "static" && !state.browserKey ? `<div style="padding:10px 12px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.55);font-size:11.2px;line-height:1.52;color:#fef3c7">⚠️ <b>Render Static Site पकड़ी गई!</b> आपने Render में जो <code>GEMINI_API_KEY</code> जोड़ी है वह अभी उपयोग नहीं हो पा रही, क्योंकि <b>Static Site</b> Python बैकएंड (<code>server.py</code>) नहीं चलाती।<div style="margin-top:7px;display:flex;gap:7px;flex-wrap:wrap"><a class="btn-primary" style="text-decoration:none" href="https://dashboard.render.com/blueprint/new?repo=https://github.com/hemrajfamda/OpenJarvis" target="_blank" rel="noopener">🚀 1-Click Python Web Service बनाएँ</a><span style="font-size:10px;color:#fde68a;align-self:center">या तुरंत नीचे ब्राउज़र में key सेव करें 👇</span></div></div>` : ""}
+            <div style="font-size:11.5px;color:#b8d7ef;line-height:1.5">${state.serverGemini ? "✅ Server-side Gemini LIVE है!" : state.browserKey ? `✅ ब्राउज़र ${state.provider.toUpperCase()} API Key सेव है — चैट व कमांड सीधे AI से चल रही हैं!` : "✅ <b>Voice (TTS) व सभी लोकल/ओपन-सोर्स कमांड चालू हैं!</b> (/overview, /channels, /stock, /slots, /preview, /tools, /testvoice, weather, wiki, calc)"}</div>
             <div class="grid-2">
               <div><label class="field-label">Provider</label><select id="aiProviderSel" class="field-select"><option value="gemini" ${state.provider === "gemini" ? "selected" : ""}>Google Gemini</option><option value="groq" ${state.provider === "groq" ? "selected" : ""}>Groq (Llama 3.3 70B)</option><option value="openrouter" ${state.provider === "openrouter" ? "selected" : ""}>OpenRouter</option></select></div>
               <div><label class="field-label">Gemini Model</label><select id="geminiModelSel" class="field-select"><option value="gemini-2.5-flash" ${state.geminiModel === "gemini-2.5-flash" ? "selected" : ""}>gemini-2.5-flash</option><option value="gemini-2.0-flash" ${state.geminiModel === "gemini-2.0-flash" ? "selected" : ""}>gemini-2.0-flash</option><option value="gemini-1.5-flash" ${state.geminiModel === "gemini-1.5-flash" ? "selected" : ""}>gemini-1.5-flash</option></select></div>
@@ -2254,7 +2431,7 @@
             </div>
             <div><label class="field-label">Orb Rotation Speed</label><select id="orbSpeedSel" class="field-select"><option value="calm" ${state.orbSpeedMode === "calm" ? "selected" : ""}>Calm</option><option value="dynamic" ${state.orbSpeedMode === "dynamic" ? "selected" : ""}>Dynamic (कभी धीमे, कभी तेज़)</option><option value="turbo" ${state.orbSpeedMode === "turbo" ? "selected" : ""}>Turbo Overdrive</option></select></div>
             <div><label class="field-label">Voice Language</label><select id="voiceLangSel" class="field-select"><option value="hi-IN" ${state.voiceLang === "hi-IN" ? "selected" : ""}>Hindi (hi-IN)</option><option value="en-IN" ${state.voiceLang === "en-IN" ? "selected" : ""}>English India (en-IN)</option><option value="en-US" ${state.voiceLang === "en-US" ? "selected" : ""}>English US (en-US)</option></select></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-primary" onclick="toggleFocusMode(true)">◉ Enter Focus Orb Mode</button><button class="btn-cyan" onclick="triggerOrbBurst(3800,1.3);switchTab('chat')">⚡ Test Overdrive Surge</button></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-primary" onclick="toggleFocusMode(true)">◉ Enter Focus Orb Mode</button><button class="btn-cyan" onclick="speakText('नमस्ते हेमराज जी! मैं जार्विस बोल रहा हूँ, मेरी आवाज़ बिल्कुल सही काम कर रही है!', true)">🔊 Test Voice (Hindi)</button></div>
           </div>
         `;
       }
@@ -2682,7 +2859,7 @@
     document.getElementById("micBtn").addEventListener("click", toggleVoiceInput);
     orbCanvas.addEventListener("click", () => { triggerOrbBurst(2200, 0.75); });
     orbCanvas.addEventListener("dblclick", () => toggleVoiceInput());
-    document.getElementById("ttsBtn").addEventListener("click", () => { state.ttsEnabled = !state.ttsEnabled; document.getElementById("ttsBtn").classList.toggle("active-tts", state.ttsEnabled); if (!state.ttsEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel(); });
+    document.getElementById("ttsBtn").addEventListener("click", () => { state.ttsEnabled = !state.ttsEnabled; document.getElementById("ttsBtn").classList.toggle("active-tts", state.ttsEnabled); if (state.ttsEnabled) { showToast("🔊 Voice Reply ON — टेस्ट बोल रहा हूँ!", "ok"); speakText("जी, अब मेरी आवाज़ चालू है!", true); } else { stopSpeaking(); showToast("🔇 Voice Reply OFF", "warn"); } });
     document.getElementById("focusModeBtn").addEventListener("click", () => toggleFocusMode());
     document.getElementById("exitFocusBtn").addEventListener("click", () => toggleFocusMode(false));
     document.getElementById("focusMicBtn").addEventListener("click", toggleVoiceInput);
@@ -2713,9 +2890,9 @@
     // === BOOT ===
     updateGeminiStatus();
     updateRailAndMetrics();
-    logEvent("ॐ JARVIS // OS v9.0 Liquid Glass booted");
+    logEvent("ॐ JARVIS // OS v9.1 Liquid Glass booted");
     logEvent(`Loaded ${AUTOTUBE_DATA.counts.total} videos · ${getPlayableVideos().length} playable YT previews`);
-    addMessage("jarvis", `ॐ नमस्ते! JARVIS // OS v9.0 (Liquid Glass Edition) तैयार है।\n• Focus Orb Mode: ऊपर 'FOCUS ORB' दबाएँ या 'F' दबाएँ (सब कुछ हाइड हो जाएगा, सिर्फ़ महामंत्र गोला घूमेगा!)\n• Video Preview: किसी भी वीडियो पर '▶ Preview' क्लिक करें — YouTube साइड पॉपअप में चलेगा!\n• Telegram Broadcast, Tasks, Timer & Ctrl+K Palette सब लाइव हैं!`);
+    addMessage("jarvis", `ॐ नमस्ते! JARVIS // OS v9.1 (Liquid Glass Edition) तैयार है।\n• Focus Orb Mode: ऊपर 'FOCUS ORB' दबाएँ या 'F' दबाएँ (सब कुछ हाइड हो जाएगा, सिर्फ़ महामंत्र गोला घूमेगा!)\n• Video Preview: किसी भी वीडियो पर '▶ Preview' क्लिक करें — YouTube साइड पॉपअप में चलेगा!\n• Telegram Broadcast, Tasks, Timer & Ctrl+K Palette सब लाइव हैं!`);
     document.getElementById("stockAlertChip").addEventListener("click", () => openStockAlertModal(false));
     document.getElementById("openStockModalMini").addEventListener("click", () => openStockAlertModal(false));
     document.getElementById("closeStockModalBtn").addEventListener("click", () => document.getElementById("stockAlertBackdrop").classList.remove("open"));

@@ -523,7 +523,7 @@ class JarvisHandler(BaseHTTPRequestHandler):
             payload = self._read_json()
             if payload is None:
                 return
-            prompt = str(payload.get("prompt", "")).strip()
+            prompt = str(payload.get("prompt") or payload.get("message") or "").strip()
             if not prompt:
                 self._send_json(400, {"error": "Prompt is required."})
                 return
@@ -583,7 +583,7 @@ class JarvisHandler(BaseHTTPRequestHandler):
             payload = self._read_json()
             if payload is None:
                 return
-            prompt = str(payload.get("prompt", "")).strip()
+            prompt = str(payload.get("prompt") or payload.get("message") or "").strip()
             if not prompt:
                 self._send_json(400, {"error": "Prompt is required."})
                 return
