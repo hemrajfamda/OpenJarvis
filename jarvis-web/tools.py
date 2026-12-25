@@ -331,7 +331,7 @@ def get_gemini_tool_declarations() -> list[dict[str, Any]]:
                 {
                     "name": "get_autotube_status",
                     "description": (
-                        "Fetch live multi-channel AutoTube video queue analytics (channel1, channel2, channel3), "
+                        "Fetch live multi-channel AutoTube video queue analytics (channel1, channel2, channel3, autotube-flow), "
                         "including uploaded, pending, untitled metadata, scheduled IST slots, and low-stock alerts."
                     ),
                     "parameters": {
@@ -339,7 +339,7 @@ def get_gemini_tool_declarations() -> list[dict[str, Any]]:
                         "properties": {
                             "scope": {
                                 "type": "STRING",
-                                "description": "One of: all, channel1, channel2, channel3, low_stock, schedule, failed",
+                                "description": "One of: all, channel1, channel2, channel3, autotube-flow, low_stock, schedule, failed",
                             },
                         },
                         "required": ["scope"],
@@ -523,11 +523,18 @@ def execute_tool(
                 return {"ok": False, "error": "AutoTube loader not available."}
             summary = autotube_loader()
             scope = str(args.get("scope", "all")).strip().lower()
-            if scope in ("channel1", "channel2", "channel3"):
-                return {"ok": True, "scope": scope, "channel": summary.get("channels", {}).get(scope, {})}
+            if scope == "channel4":
+                scope = "autotube-flow"
+            if scope in ("channel1", "channel2", "channel3", "autotube-flow"):
+                return {
+                    "ok": True,
+                    "scope": scope,
+                    "channel": summary.get("channels", {}).get(scope, {}),
+                    "meta": (summary.get("channel_meta") or {}).get(scope, {}),
+                }
             if scope == "low_stock":
                 alerts = {}
-                for ch in ("channel1", "channel2", "channel3"):
+                for ch in ("channel1", "channel2", "channel3", "autotube-flow"):
                     c = summary.get("channels", {}).get(ch, {})
                     ready = int(c.get("ready", 0))
                     titled_ready = max(0, ready - int(c.get("needs_metadata", 0)))
@@ -545,6 +552,8 @@ def execute_tool(
             return {
                 "ok": True,
                 "scope": "all",
+                "repos": summary.get("repos", []),
+                "channel_meta": summary.get("channel_meta", {}),
                 "counts": summary.get("counts", {}),
                 "channels": summary.get("channels", {}),
                 "daily_uploads": summary.get("daily_uploads", {}),

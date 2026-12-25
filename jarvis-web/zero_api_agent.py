@@ -203,13 +203,31 @@ def run_zero_api_agent(
         reply = f"📄 {res['path']}:\n{res['content'][:1600]}" if res.get("ok") else f"फाइल एरर: {res.get('error')}"
 
     # 11) Live AutoTube Status / Low-Stock Guardrail
-    elif any(k in low for k in ("channel", "stock", "pending", "autotube", "queue", "schedule", "uploaded", "failed", "चैनल", "पेंडिंग", "शेड्यूल")):
-        scope = "low_stock" if ("stock" in low or "pending" in low or "पेंडिंग" in low) else ("schedule" if "schedule" in low else ("failed" if "fail" in low else "all"))
+    elif any(k in low for k in ("channel", "stock", "pending", "autotube", "flow", "queue", "schedule", "uploaded", "failed", "चैनल", "पेंडिंग", "शेड्यूल")):
+        if "autotube-flow" in low or "channel 4" in low or "channel4" in low or ("flow" in low and "workflow" not in low):
+            scope = "autotube-flow"
+        elif "stock" in low or "pending" in low or "पेंडिंग" in low:
+            scope = "low_stock"
+        elif "schedule" in low:
+            scope = "schedule"
+        elif "fail" in low:
+            scope = "failed"
+        else:
+            scope = "all"
         _emit("status", {"stage": "tool", "tool": "get_autotube_status", "message": f"Step 1/2: Reading AutoTube ({scope})..."})
         res = execute_tool("get_autotube_status", {"scope": scope}, memory=memory, autotube_loader=autotube_loader)
         tool_trace.append({"step": 1, "tool": "get_autotube_status", "ok": bool(res.get("ok"))})
         if res.get("ok"):
-            if scope == "low_stock":
+            if scope == "autotube-flow":
+                ch = res.get("channel") or {}
+                meta = res.get("meta") or {}
+                slots = ", ".join(meta.get("upload_slots") or ["09:00", "15:00", "19:00"])
+                reply = (
+                    f"📺 AutoTube Flow (`hemrajfamda/autotube-flow`):\n"
+                    f"• Total={ch.get('total',0)} | Uploaded={ch.get('uploaded',0)} | Pending/Queued={ch.get('ready',0)} | Failed={ch.get('failed',0)}\n"
+                    f"• Daily Limit: {meta.get('daily_limit',3)} | Slots (IST): {slots}"
+                )
+            elif scope == "low_stock":
                 lines = [f"• {k}: Left={v['ready']} | Titled={v['titled_ready']} | Status={v['status']}" for k, v in (res.get("channels") or {}).items()]
                 reply = "🚨 Min 3-Video Stock Check:\n" + "\n".join(lines)
                 _popup("MIN 3-VIDEO STOCK CHECK", reply)
@@ -218,7 +236,7 @@ def run_zero_api_agent(
                 reply = "📅 Upcoming IST Schedule:\n" + ("\n".join(lines) or "No scheduled videos.")
             else:
                 cnt = res.get("counts") or {}
-                reply = f"📊 AutoTube Live: Total={cnt.get('total',0)} | Uploaded={cnt.get('uploaded',0)} | Pending={cnt.get('ready',0)} | Scheduled={cnt.get('scheduled',0)} | Failed={cnt.get('failed',0)}"
+                reply = f"📊 AutoTube Live (Multi-Repo): Total={cnt.get('total',0)} | Uploaded={cnt.get('uploaded',0)} | Pending={cnt.get('ready',0)} | Scheduled={cnt.get('scheduled',0)} | Failed={cnt.get('failed',0)}"
         else:
             reply = f"AutoTube डेटा लोड नहीं हुआ: {res.get('error')}"
 

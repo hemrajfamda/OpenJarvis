@@ -40,6 +40,9 @@ MAX_BODY_BYTES = 64 * 1024  # 64 KB
 DEFAULT_AUTOTUBE_URL = (
     "https://raw.githubusercontent.com/hemrajfamda/autotube-multiplatform/main/queue.json"
 )
+DEFAULT_AUTOTUBE_FLOW_URL = (
+    "https://raw.githubusercontent.com/hemrajfamda/autotube-flow/main/data/video-queue.json"
+)
 
 # Single shared thread-safe SQLite memory store across requests.
 MEMORY = MemoryStore()
@@ -77,45 +80,82 @@ def _normalize_channel_key(video: dict[str, Any]) -> str:
 
 def _is_untitled(title: str) -> bool:
     t = (title or "").strip().lower()
-    return not t or t in ("untitled", "untitled video", "\u200btitle:", "title:")
+    return not t or t in ("untitled", "untitled video", "video", "\u200btitle:", "title:")
+
+
+def _fetch_json_url(url: str) -> Any:
+    req = urllib.request.Request(url, headers={"User-Agent": "JarvisOS/8.2"}, method="GET")
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        return json.loads(resp.read().decode("utf-8"))
 
 
 def _load_live_autotube() -> dict[str, Any]:
     url = os.environ.get("AUTOTUBE_QUEUE_URL", DEFAULT_AUTOTUBE_URL).strip()
-    req = urllib.request.Request(url, headers={"User-Agent": "JarvisOS/7.0"}, method="GET")
-    with urllib.request.urlopen(req, timeout=8) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    flow_url = os.environ.get("AUTOTUBE_FLOW_QUEUE_URL", DEFAULT_AUTOTUBE_FLOW_URL).strip()
 
-    videos = data.get("videos", []) if isinstance(data, dict) else data
+    data: Any = {"videos": []}
+    flow_data: Any = {"videos": [], "daily_limit": 3, "upload_slots": ["09:00", "15:00", "19:00"], "timezone": "Asia/Kolkata"}
+    errors: list[str] = []
+
+    try:
+        data = _fetch_json_url(url)
+    except Exception as exc:
+        errors.append(f"multiplatform: {exc}")
+
+    try:
+        fetched_flow = _fetch_json_url(flow_url)
+        if isinstance(fetched_flow, dict):
+            flow_data = fetched_flow
+        elif isinstance(fetched_flow, list):
+            flow_data["videos"] = fetched_flow
+    except Exception as exc:
+        errors.append(f"autotube-flow: {exc}")
+
+    videos = data.get("videos", []) if isinstance(data, dict) else (data if isinstance(data, list) else [])
+    flow_videos = flow_data.get("videos", []) if isinstance(flow_data, dict) else []
+
     by_ch: dict[str, list[dict[str, Any]]] = defaultdict(list)
     daily_uploads: Counter[str] = Counter()
-
     all_videos_compact: list[dict[str, Any]] = []
-    for v in videos:
-        if not isinstance(v, dict):
-            continue
-        ch = _normalize_channel_key(v)
-        by_ch[ch].append(v)
-        status = str(v.get("status") or "unknown")
+
+    def _ingest_video(v: dict[str, Any], ch: str, source_repo: str) -> None:
+        raw_status = str(v.get("status") or "unknown").lower()
+        status = "ready" if raw_status in ("queued", "pending", "ready") else raw_status
+        title_raw = str(v.get("title") or v.get("file_name") or "Untitled Video").strip()
+        row = dict(v)
+        row["status"] = status
+        row["title"] = title_raw
+        by_ch[ch].append(row)
         if status == "uploaded":
-            date_key = str(v.get("uploaded_at") or v.get("updated_at") or v.get("created_at") or "")[:10]
+            date_key = str(v.get("uploaded_at") or v.get("updated_at") or v.get("received_at") or v.get("created_at") or "")[:10]
             if len(date_key) == 10:
                 daily_uploads[date_key] += 1
         all_videos_compact.append(
             {
                 "job_id": v.get("job_id") or f"ID-{v.get('id')}",
                 "channel": ch,
-                "title": (v.get("title") or "Untitled Video").strip(),
+                "source_repo": source_repo,
+                "title": title_raw,
                 "status": status,
-                "needs_metadata": bool(status == "ready" and _is_untitled(str(v.get("title") or ""))),
+                "needs_metadata": bool(status == "ready" and _is_untitled(title_raw)),
                 "scheduled_at": v.get("scheduled_at") or "",
-                "uploaded_at": str(v.get("uploaded_at") or v.get("updated_at") or "")[:19],
+                "uploaded_at": str(v.get("uploaded_at") or v.get("updated_at") or v.get("received_at") or "")[:19],
                 "youtube_url": v.get("youtube_url") or "",
                 "instagram_status": v.get("instagram_status") or "none",
                 "facebook_status": v.get("facebook_status") or "none",
                 "error": (v.get("error") or v.get("instagram_error") or v.get("facebook_error") or "")[:160],
             }
         )
+
+    for v in videos:
+        if isinstance(v, dict):
+            _ingest_video(v, _normalize_channel_key(v), "hemrajfamda/autotube-multiplatform")
+
+    # Always register autotube-flow even when queue is currently empty
+    by_ch.setdefault("autotube-flow", [])
+    for v in flow_videos:
+        if isinstance(v, dict):
+            _ingest_video(v, "autotube-flow", "hemrajfamda/autotube-flow")
 
     channels: dict[str, dict[str, Any]] = {}
     for ch, items in sorted(by_ch.items()):
@@ -147,7 +187,17 @@ def _load_live_autotube() -> dict[str, Any]:
 
     return {
         "ok": True,
-        "repo": "hemrajfamda/autotube-multiplatform",
+        "repo": "hemrajfamda/autotube-multiplatform + hemrajfamda/autotube-flow",
+        "repos": ["hemrajfamda/autotube-multiplatform", "hemrajfamda/autotube-flow"],
+        "channel_meta": {
+            "autotube-flow": {
+                "repo": "hemrajfamda/autotube-flow",
+                "daily_limit": int(flow_data.get("daily_limit") or 3),
+                "upload_slots": flow_data.get("upload_slots") or ["09:00", "15:00", "19:00"],
+                "timezone": flow_data.get("timezone") or "Asia/Kolkata",
+            }
+        },
+        "sync_errors": errors,
         "counts": {
             "total": len(all_videos_compact),
             "uploaded": len(uploaded_list),
