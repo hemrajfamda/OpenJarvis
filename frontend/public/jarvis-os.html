@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JARVIS // OS v8.0 — Liquid Glass Command Center</title>
+  <title>JARVIS // OS v8.1 — Smooth Mandala Command Center</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2304101c' stroke='%23ffb020' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2322d3ee' stroke-width='2' stroke-dasharray='6 4'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23ffb020'/%3E%3Ctext x='32' y='37' text-anchor='middle' font-size='14' font-weight='900' fill='%232b0d00'%3Eॐ%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
@@ -295,11 +295,29 @@
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
       padding-bottom: 194px; transition: all 0.45s cubic-bezier(.22,1,.36,1);
     }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     #orbCanvas {
-      width: min(510px, 90%); height: min(510px, 90%); max-height: calc(100% - 4px);
+      width: min(520px, 92%); height: min(520px, 92%); max-height: calc(100% - 4px);
       cursor: pointer;
-      filter: drop-shadow(0 0 28px rgba(255, 122, 24, 0.38));
+      mix-blend-mode: screen;
       transition: width 0.45s, height 0.45s;
+    }
+    .orb-ambient-glow {
+      position: absolute;
+      width: min(460px, 80%);
+      height: min(460px, 80%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 145, 32, 0.24) 0%, rgba(217, 70, 12, 0.12) 44%, rgba(0, 0, 0, 0) 74%);
+      pointer-events: none;
+      animation: ambientBreathe 6.5s ease-in-out infinite;
+    }
+    body.focus-mode .orb-ambient-glow {
+      width: min(74vmin, 620px);
+      height: min(74vmin, 620px);
+    }
+    @keyframes ambientBreathe {
+      0%, 100% { transform: scale(0.96); opacity: 0.85; }
+      50% { transform: scale(1.04); opacity: 1; }
     }
     .orb-hint {
       position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
@@ -667,70 +685,24 @@
     }
 
 
-    /* === v8.0 PROCEDURAL REACTOR MODE STRIP === */
-    .reactor-modes {
-      position: absolute;
-      top: 30px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 4;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 7px;
-      border-radius: 999px;
-      background: rgba(6, 16, 28, 0.56);
-      border: 1px solid rgba(186, 230, 253, 0.22);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-    }
-    .rm-btn {
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #cbd5e1;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      cursor: pointer;
-      transition: all 0.16s;
-      white-space: nowrap;
-    }
-    .rm-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
-    .rm-btn.active[data-rm="solar"] { background: rgba(255,140,24,0.28); border-color: rgba(251,191,36,0.75); color: #fef08a; box-shadow: 0 0 12px rgba(255,140,24,0.45); }
-    .rm-btn.active[data-rm="cyan"] { background: rgba(14,165,233,0.28); border-color: rgba(56,189,248,0.8); color: #bae6fd; box-shadow: 0 0 12px rgba(34,211,238,0.45); }
-    .rm-btn.active[data-rm="emerald"] { background: rgba(16,185,129,0.28); border-color: rgba(52,211,153,0.8); color: #a7f3d0; box-shadow: 0 0 12px rgba(52,211,153,0.45); }
-    .rm-btn.active[data-rm="fire"] { background: rgba(225,29,72,0.32); border-color: rgba(251,113,133,0.82); color: #fecdd3; box-shadow: 0 0 12px rgba(244,63,94,0.5); }
-
-    body.focus-mode .reactor-modes { top: 46px; }
-    .orb-layer { padding-bottom: 186px; }
-    #orbCanvas { filter: none !important; }
+        .orb-layer { padding-bottom: 186px; }
     .glass, .card { transition: border-color 0.22s ease, box-shadow 0.22s ease; }
     .card:hover { border-color: rgba(186, 230, 253, 0.34); }
-
   </style>
 </head>
 <body>
   <div class="app-shell">
     <div class="crest-strip">
-      <div class="crest-pill">JARVIS // OS v8.0 &nbsp;·&nbsp; LIQUID GLASS MAHAMANTRA COMMAND CENTER</div>
+      <div class="crest-pill">JARVIS // OS v8.1 &nbsp;·&nbsp; LIQUID GLASS MAHAMANTRA COMMAND CENTER</div>
     </div>
 
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mini-orb" style="border-color:rgba(56,189,248,0.75);box-shadow:0 0 18px rgba(255,140,24,0.5)">
-          <svg viewBox="0 0 64 64" width="48" height="48" fill="none">
-            <circle cx="32" cy="32" r="28" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 3"/>
-            <circle cx="32" cy="32" r="21" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="10 4 2 4"/>
-            <polygon points="32,12 49,42 15,42" stroke="#fde047" stroke-width="1.4" fill="none"/>
-            <polygon points="32,52 15,22 49,22" stroke="#fb923c" stroke-width="1.2" fill="none" opacity="0.85"/>
-            <circle cx="32" cy="32" r="8" fill="#fef08a"/>
-            <text x="32" y="36" text-anchor="middle" fill="#431407" font-size="11" font-weight="900">ॐ</text>
-          </svg>
+        <div class="brand-mini-orb" style="border-color:rgba(251,191,36,0.6);box-shadow:0 0 16px rgba(255,140,24,0.45);overflow:hidden">
+          <img src="./mandala-orb-sm.png" alt="Mahamantra Mandala Core" style="width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;animation:spinSlow 28s linear infinite" />
         </div>
         <div>
-          <div class="brand-title">JARVIS // OS v8.0</div>
+          <div class="brand-title">JARVIS // OS v8.1</div>
           <div class="brand-sub">LIQUID GLASS INTELLIGENCE</div>
           <div class="sys-row">
             <span class="sys-pill"><span class="dot-pulse"></span>ONLINE</span>
@@ -799,15 +771,9 @@
 
       <main class="center-stage">
         <div class="orb-layer">
-          <div class="orb-hint">ॐ महामंत्र रिएक्टर — क्लिक करें पावर सर्ज के लिए · डबल-क्लिक करें बोलने के लिए · F Focus Mode</div>
-          <div class="reactor-modes" id="reactorModes">
-            <button class="rm-btn active" data-rm="solar">SOLAR</button>
-            <button class="rm-btn" data-rm="cyan">CYAN</button>
-            <button class="rm-btn" data-rm="emerald">EMERALD</button>
-            <button class="rm-btn" data-rm="fire">FIRE</button>
-            <button class="rm-btn" id="orbSurgeBtn" style="color:#fde047">⚡ SURGE</button>
-          </div>
-          <canvas id="orbCanvas" width="900" height="900" aria-label="Jarvis Mahamantra Reactor Orb"></canvas>
+          <div class="orb-hint">ॐ महामंत्र कोर — डबल-क्लिक करें बोलने के लिए · F Focus Mode</div>
+          <div class="orb-ambient-glow" aria-hidden="true"></div>
+          <canvas id="orbCanvas" width="900" height="900" aria-label="Jarvis Mahamantra Mandala Orb"></canvas>
         </div>
 
         <section class="subview-overlay" id="subviewOverlay" aria-live="polite"></section>
@@ -868,7 +834,7 @@
     </div>
 
     <footer class="footer-ticker" id="footerTicker">
-      ॐ महामंत्र कोर सक्रिय // LIQUID GLASS JARVIS // OS v8.0 // CH1 · CH2 · CH3 CONNECTED
+      ॐ महामंत्र कोर // SMOOTH MANDALA LOOP // JARVIS // OS v8.1 // CH1 · CH2 · CH3 CONNECTED
     </footer>
   </div>
 
@@ -876,7 +842,7 @@
   <div class="focus-dock" id="focusDock">
     <button class="pill-btn amber" id="exitFocusBtn">◉ Show HUD</button>
     <button class="pill-btn" id="focusMicBtn">🎤 Speak</button>
-    <button class="pill-btn" id="focusPulseBtn">⚡ Pulse</button>
+    <button class="pill-btn" id="focusPulseBtn">✦ Smooth Pulse</button>
     <button class="pill-btn" id="focusPreviewBtn">▶ Watch Latest</button>
     <span class="focus-clock" id="focusClock">--:-- IST</span>
   </div>
@@ -943,7 +909,7 @@
     </div>
   </div>
 
-  <!-- Hidden preloaded centerpiece image -->
+  <!-- Mandala Orb v8.1 -->
 <script>
     const AUTOTUBE_DATA = {"repo": "hemrajfamda/autotube-multiplatform", "counts": {"total": 39, "uploaded": 24, "ready": 13, "needs_metadata": 8, "failed": 2, "scheduled": 5}, "channels": {"channel1": {"total": 13, "uploaded": 8, "ready": 5, "needs_metadata": 5, "scheduled": 0, "failed": 0, "ig_published": 0, "ig_failed": 0, "fb_published": 0, "fb_failed": 0}, "channel2": {"total": 9, "uploaded": 7, "ready": 2, "needs_metadata": 2, "scheduled": 0, "failed": 0, "ig_published": 0, "ig_failed": 0, "fb_published": 0, "fb_failed": 0}, "channel3": {"total": 10, "uploaded": 4, "ready": 6, "needs_metadata": 1, "scheduled": 5, "failed": 0, "ig_published": 0, "ig_failed": 2, "fb_published": 0, "fb_failed": 2}, "default": {"total": 3, "uploaded": 1, "ready": 0, "needs_metadata": 0, "scheduled": 0, "failed": 2, "ig_published": 0, "ig_failed": 0, "fb_published": 0, "fb_failed": 0}, "legacy--1005846537911": {"total": 4, "uploaded": 4, "ready": 0, "needs_metadata": 0, "scheduled": 0, "failed": 0, "ig_published": 0, "ig_failed": 0, "fb_published": 0, "fb_failed": 0}}, "daily_uploads": {"2026-12-20": 2, "2026-12-21": 3, "2026-12-22": 5, "2026-12-23": 5, "2026-12-24": 9}, "videos": [{"job_id": "ID-1", "channel": "default", "title": "Untitled Video", "status": "failed", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-20 12:35:11", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": "('invalid_request: Missing required parameter: refresh_token', {'error': 'invalid_request', 'error_description': 'Missin"}, {"job_id": "ID-2", "channel": "default", "title": "Untitled Video", "status": "failed", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-20 13:52:15", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": "<HttpError 403 when requesting None returned \"YouTube Data API v3 has not been used in project 230382767516 before or it"}, {"job_id": "ID-3", "channel": "default", "title": "Untitled Video", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-20 15:43:13", "youtube_url": "https://youtu.be/QrW373tmpoA", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-55B1F88B0233", "channel": "legacy--1005846537911", "title": "Deep Ocean Mission: भारत का 6000 मीटर गहरा मिशन! #shorts #india #science", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-20 22:11:38", "youtube_url": "https://youtu.be/s6LqBeuvxMg", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-B33B90F97331", "channel": "legacy--1005846537911", "title": "Antonov An-225 Mriya: दुनिया का सबसे बड़ा कार्गो विमान! #shorts #aviation #history", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-21 16:32:12", "youtube_url": "https://youtu.be/EbXp68Pj6vY", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-9A2E049186BE", "channel": "legacy--1005846537911", "title": "Deep Ocean Mission: भारत का 6000 मीटर गहरा मिशन! #shorts #india #science", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-21 16:32:14", "youtube_url": "https://youtu.be/jdrKQhlM4Zc", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-5C225FD74704", "channel": "legacy--1005846537911", "title": "Artificial Waterfall: चीन की इमारत से गिरता 108m झरना! #shorts #china #engineering", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-21 16:32:16", "youtube_url": "https://youtu.be/RDfCkC9AmjI", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-4B8CC076BFFF", "channel": "channel2", "title": "India's First Underwater Tunnel | ब्रह्मपुत्र नदी के नीचे दौड़ेगी ट्रेन! #shorts #india #engineering", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-22 02:44:50", "youtube_url": "https://youtu.be/p9uDy0fwORk", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-664408789BB7", "channel": "channel2", "title": "First Train To Sikkim | हिमालय को चीरकर पहुँचेगी पहली ट्रेन! #shorts #indianrailways #sikkim", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-22 02:44:52", "youtube_url": "https://youtu.be/yzsIdmy-oyU", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-4D2749E4956C", "channel": "channel1", "title": "A Sea of Solar Panels in the Rajasthan Desert! ☀️⚡ Bhadla Solar Park, India", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-22 02:44:54", "youtube_url": "https://youtu.be/uw8FWEGrx_0", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-1F1BFC8797C5", "channel": "channel1", "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-22 23:46:09", "youtube_url": "https://youtu.be/Z-rncXlhoBY", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-30351CB1117E", "channel": "channel1", "title": "Mars Without A Spacesuit | बिना स्पेस सूट के मंगल पर खड़े हों तो? #shorts #mars #space", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-23 09:00:38", "youtube_url": "https://youtu.be/G1cb_Xgxgu4", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-2839A7987525", "channel": "channel2", "title": "Title ram", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-22 23:46:34", "youtube_url": "https://youtu.be/HudFanZqGdo", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-13454ACD10DF", "channel": "channel1", "title": "Road Trip To The Sun | कार से सूरज तक जाने में कितने साल लगेंगे? #shorts #space #science", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-23 15:00:35", "youtube_url": "https://youtu.be/YyNydZDo9Fg", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-EABEADF033F9", "channel": "channel1", "title": "Mars Without A Spacesuit | बिना स्पेस सूट के मंगल पर खड़े हों तो? #shorts #mars #space", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-23 18:00:47", "youtube_url": "https://youtu.be/nSHOR0yl3n4", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-5F0F05F6AD2C", "channel": "channel1", "title": "Deepest Hole On Earth | दुनिया का सबसे गहरा बोरवेल क्यों बंद हुआ? #shorts #facts #science", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 09:01:24", "youtube_url": "https://youtu.be/pahMBIryEE8", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-D6B28F070363", "channel": "channel1", "title": "What If Earth Stops For 1 Second | धरती 1 सेकंड रुक जाए तो? #shorts #earth #whatif", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 15:01:15", "youtube_url": "https://youtu.be/UZV0vrQgVmI", "instagram_status": "skipped", "facebook_status": "skipped", "error": ""}, {"job_id": "AT-9CE2DCF72BE6", "channel": "channel1", "title": "What If The Moon Disappeared | चाँद गायब हो जाए तो क्या होगा? #shorts #moon #space", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 18:01:08", "youtube_url": "https://youtu.be/pis_swbo8uo", "instagram_status": "skipped", "facebook_status": "skipped", "error": ""}, {"job_id": "AT-D7686114DFEC", "channel": "channel2", "title": "Video 1: Brahmaputra Underwater Tunnel", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-23 15:01:10", "youtube_url": "https://youtu.be/8IMPu58S3kg", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-B3BF1DA69DD6", "channel": "channel1", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 12:21:24", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-EA60DCA15937", "channel": "channel1", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 12:21:24", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-97D5D5DC1EF5", "channel": "channel1", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 12:21:24", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-669780FF973B", "channel": "channel1", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 12:21:24", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-6A1D06AE1A2F", "channel": "channel1", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 12:21:24", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-2D4488DFA692", "channel": "channel2", "title": "World's Longest Immersed Tunnel | समुद्र के नीचे रखी जा रही 18 km सुरंग! #shorts #engineering #tunne", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 10:20:37", "youtube_url": "https://youtu.be/9OKsuQa7Czk", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-3A5D95962436", "channel": "channel2", "title": "World's Fastest 400 km/h Train | 453 km/h की रफ़्तार वाली नई बुलेट ट्रेन! #shorts #train #bullettrai", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 15:01:20", "youtube_url": "https://youtu.be/2wI2oPjB-yM", "instagram_status": "skipped", "facebook_status": "skipped", "error": ""}, {"job_id": "AT-D5FC190D10D1", "channel": "channel2", "title": "India's First Vertical-Lift Sea Bridge | हवा में उठने वाला रेलवे ब्रिज! #shorts #indianrailways #pam", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 18:01:27", "youtube_url": "https://youtu.be/rtS2TiSY_PM", "instagram_status": "skipped", "facebook_status": "skipped", "error": ""}, {"job_id": "AT-6B5E3E96C3EB", "channel": "channel2", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 12:37:30", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-F9647CAFB479", "channel": "channel2", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 12:37:30", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-BD179B250E98", "channel": "channel3", "title": "​Title:", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-23 18:02:08", "youtube_url": "https://youtu.be/QcOUFC4nN8w", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-A57C167636F7", "channel": "channel3", "title": "Digital Arrest Scam Explained | वीडियो कॉल से गिरफ्तारी का पूरा सच! #shorts #scamalert #cybercrime", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 09:02:38", "youtube_url": "https://youtu.be/27yX7cJf-JI", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-B9AA8A0D607C", "channel": "channel3", "title": "How Internet Actually Works | आपका इंटरनेट सैटेलाइट से नहीं, समुद्र से चलता है! #shorts #internet #t", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 15:02:02", "youtube_url": "https://youtu.be/YjBK63u8JRw", "instagram_status": "failed", "facebook_status": "failed", "error": "IG container creation failed: Meta API Error (100/33): Unsupported post request. Object with ID '828742553651608' does n"}, {"job_id": "AT-CD9E1B59C9A9", "channel": "channel3", "title": "Energy Drink Effects In 24 Hours | एनर्जी ड्रिंक पीने के 24 घंटे बाद शरीर में क्या होता है? #shorts", "status": "uploaded", "needs_metadata": false, "scheduled_at": "", "uploaded_at": "2026-12-24 18:01:34", "youtube_url": "https://youtu.be/MrhvCEXhU-M", "instagram_status": "failed", "facebook_status": "failed", "error": "IG container creation failed: Meta API Error (190/463): Error validating access token: Session has expired on Thursday, "}, {"job_id": "AT-6D323F0604D8", "channel": "channel3", "title": "Untitled Video", "status": "ready", "needs_metadata": true, "scheduled_at": "", "uploaded_at": "2026-12-23 17:37:37", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-85AE562885CB", "channel": "channel3", "title": "Awake Brain Surgery | दिमाग के ऑपरेशन में दर्द क्यों नहीं होता? #shorts #science #medical", "status": "ready", "needs_metadata": false, "scheduled_at": "2026-12-25 15:00:00", "uploaded_at": "2026-12-23 23:33:16", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-E8808A4CAB34", "channel": "channel3", "title": "How ATM Counts Notes & Catches Fake Cash | एटीएम का असली मैकेनिज्म! #shorts #tech #science", "status": "ready", "needs_metadata": false, "scheduled_at": "2026-12-25 18:00:00", "uploaded_at": "2026-12-23 23:33:20", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-66C976C09C09", "channel": "channel3", "title": "Airplane Black Box Secrets | क्रैश में भी क्यों नहीं टूटता ब्लैक बॉक्स? #shorts #aviation #science", "status": "ready", "needs_metadata": false, "scheduled_at": "2026-12-26 09:00:00", "uploaded_at": "2026-12-23 23:33:24", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-0F1C2EA2F1EB", "channel": "channel3", "title": "Air India ₹2.5 Crore Parts Scam | एयरपोर्ट से विमान के पुर्जे कैसे गायब हुए? #shorts #india #news", "status": "ready", "needs_metadata": false, "scheduled_at": "2026-12-26 15:00:00", "uploaded_at": "2026-12-23 23:33:32", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}, {"job_id": "AT-6920697F42E2", "channel": "channel3", "title": "₹150 Crore Helicopter Defense Scam | दिल्ली पुलिस ने कैसे खोला पोल? #shorts #scam #india", "status": "ready", "needs_metadata": false, "scheduled_at": "2026-12-26 18:00:00", "uploaded_at": "2026-12-23 23:33:36", "youtube_url": "", "instagram_status": "none", "facebook_status": "none", "error": ""}]};
     const DEFAULT_TARGETS = { channel1: 3, channel2: 3, channel3: 3 };
@@ -1146,7 +1112,7 @@
       state.orbMode = mode;
       mantraBadge.classList.remove("burst", "speaking");
       if (mode === "listening") { mantraBadge.textContent = "ॐ सुन रहा हूँ... VOICE ACTIVE"; mantraBadge.classList.add("burst"); }
-      else if (mode === "thinking") { mantraBadge.textContent = "ॐ महामंत्र प्रोसेसिंग... OVERDRIVE"; mantraBadge.classList.add("burst"); triggerOrbBurst(2200, 1.0); }
+      else if (mode === "thinking") { mantraBadge.textContent = "ॐ महामंत्र प्रोसेसिंग... ACTIVE"; mantraBadge.classList.add("burst"); triggerOrbBurst(2000, 0.65); }
       else if (mode === "speaking") { mantraBadge.textContent = "ॐ उत्तर प्रसारण... SPEAKING"; mantraBadge.classList.add("speaking"); }
       else { mantraBadge.textContent = "ॐ महामंत्र कोर: सक्रिय // READY"; }
     }
@@ -1397,7 +1363,7 @@
         : "No uploaded video yet.";
       renderLeftStockMonitor();
       document.getElementById("footerTicker").textContent =
-        `ॐ महामंत्र कोर सक्रिय // PROCEDURAL REACTOR v8.0 // ${c.total} TOTAL · ${c.uploaded} UPLOADED · ${c.ready} PENDING · ${c.scheduled} SCHEDULED · ${c.failed} FAILED`;
+        `ॐ महामंत्र कोर सक्रिय // SMOOTH MANDALA v8.1 // ${c.total} TOTAL · ${c.uploaded} UPLOADED · ${c.ready} PENDING · ${c.scheduled} SCHEDULED · ${c.failed} FAILED`;
     }
 
     // === DOWNLOADS ===
@@ -1431,7 +1397,7 @@
       const row = document.createElement("div"); row.className = "msg-row";
       const av = document.createElement("div"); av.className = `msg-avatar ${role}`;
       if (role === "user") av.textContent = "U";
-      else { av.style.background = "radial-gradient(circle,#fff7cc 0%,#ffb020 42%,#ff5500 82%,#1a0600 100%)"; av.style.color = "#3b1300"; av.textContent = "ॐ"; }
+      else { av.style.background = "#000"; av.style.overflow = "hidden"; av.style.border = "1px solid rgba(251,191,36,0.45)"; av.innerHTML = `<img src="./mandala-orb-sm.png" alt="Jarvis" style="width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;animation:spinSlow 26s linear infinite"/>`; }
       const bubble = document.createElement("div"); bubble.className = `msg-bubble ${role}`; bubble.textContent = text;
       row.appendChild(av); row.appendChild(bubble); chatArea.appendChild(row); chatArea.scrollTop = chatArea.scrollHeight;
       return bubble;
@@ -1561,7 +1527,7 @@
     }
 
     function buildSystemContext() {
-      return `You are JARVIS // OS v8.0, a sleek Liquid Glass personal AI operating system. Reply concisely in the user's language (Hindi/Hinglish or English).\n${generateBriefingText()}`;
+      return `You are JARVIS // OS v8.1, a sleek Liquid Glass personal AI operating system. Reply concisely in the user's language (Hindi/Hinglish or English).\n${generateBriefingText()}`;
     }
 
 
@@ -2033,7 +1999,7 @@
         `;
       } else if (tab === "github") {
         const repos = state.repos.length ? state.repos : [
-          { name: "OpenJarvis", html_url: "https://github.com/hemrajfamda/OpenJarvis", description: "JARVIS // OS v8.0 Liquid Glass", pushed_at: "2026-12-24" },
+          { name: "OpenJarvis", html_url: "https://github.com/hemrajfamda/OpenJarvis", description: "JARVIS // OS v8.1 Liquid Glass", pushed_at: "2026-12-24" },
           { name: "autotube-multiplatform", html_url: "https://github.com/hemrajfamda/autotube-multiplatform", description: "Telegram → YT/IG/FB Automation", pushed_at: "2026-12-24" },
           { name: "autotube-flow", html_url: "https://github.com/hemrajfamda/autotube-flow", description: "YouTube Manager", pushed_at: "2026-12-19" },
           { name: "worldmonitor", html_url: "https://github.com/hemrajfamda/worldmonitor", description: "Global Intelligence Dashboard", pushed_at: "2026-03-19" }
@@ -2123,7 +2089,7 @@
         try {
           const d = await (await fetch(`https://api.frankfurter.app/latest?amount=${encodeURIComponent(amt)}&from=${f}&to=${t}`)).json();
           out.textContent = d?.rates?.[t] ? `${amt} ${f} = ${d.rates[t]} ${t} (${d.date})` : "Rate unavailable";
-          fireOrbExplosion(null, null, 0.7);
+          triggerOrbBurst(1800, 0.65);
         } catch (e) { out.textContent = `Error: ${e.message}`; }
       };
       const otWxBtn = document.getElementById("otWxBtn");
@@ -2192,9 +2158,7 @@
       { label: "🚨 Check Low Video Stock Alert (Min 3 Rule)", fn: () => openStockAlertModal(false) },
       { label: "📅 Open 3-Day Upload Slot Planner (IST)", fn: () => switchTab("slots") },
       { label: "🌐 Open Zero-API Open Tools Hub", fn: () => switchTab("opentools") },
-      { label: "⚡ Reactor Surge Explosion", fn: () => fireOrbExplosion(null, null, 1.55) },
-      { label: "🎨 Theme: ARC CYAN", fn: () => setReactorTheme("cyan") },
-      { label: "🎨 Theme: SOLAR GOLD", fn: () => setReactorTheme("solar") },
+      { label: "✦ Smooth Mandala Pulse", fn: () => triggerOrbBurst(2200, 0.75) },
       { label: "◉ Focus Orb Mode (Hide All UI)", fn: () => toggleFocusMode() },
       { label: "▶ Watch Latest YouTube Video in Popup", fn: () => openVideoPreview("") },
       { label: "📊 Open Executive Briefing & Analytics", fn: () => switchTab("overview") },
@@ -2221,350 +2185,152 @@
       });
     }
 
-    // === ULTRA HIGH-LEVEL MAHAMANTRA + USER MANDALA CORE ORB ===
+    // === v8.1 ULTRA-SMOOTH MANDALA ORB + ROTATING MAHAMANTRA RING (NO LIGHTNING) ===
     const OUTER_MANTRA = "ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम् • उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात् • ";
-    const MID_MANTRA = "ॐ नमः शिवाय • ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि धियो यो नः प्रचोदयात् • ";
-    const sparks = Array.from({ length: 76 }, () => ({
-      a: Math.random() * Math.PI * 2,
-      r: 170 + Math.random() * 210,
-      sp: (Math.random() < 0.5 ? 1 : -1) * (0.004 + Math.random() * 0.015),
-      sz: 1 + Math.random() * 2.5,
-      al: 0.35 + Math.random() * 0.65,
-      cyan: Math.random() > 0.65
-    }));
+    const INNER_MANTRA = "ॐ नमः शिवाय • ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि धियो यो नः प्रचोदयात् • ";
 
-    function drawCircularText(text, radius, angleOffset, fontSize, color, glowColor, glowBlur) {
-      ctx.save();
-      ctx.font = `800 ${fontSize}px "Noto Sans Devanagari", "Segoe UI", sans-serif`;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillStyle = color; ctx.shadowColor = glowColor; ctx.shadowBlur = glowBlur;
-      const chars = (typeof Intl !== "undefined" && Intl.Segmenter)
-        ? Array.from(new Intl.Segmenter("hi", { granularity: "grapheme" }).segment(text), (s) => s.segment)
+    const mandalaImg = new Image();
+    mandalaImg.decoding = "async";
+    mandalaImg.src = "./mandala-orb.png";
+    let mandalaReady = false;
+    mandalaImg.onload = () => { mandalaReady = true; };
+
+    // Pre-segment Devanagari graphemes once (prevents per-frame allocation for silky 60/120fps!)
+    function segmentMantra(text) {
+      return (typeof Intl !== "undefined" && Intl.Segmenter)
+        ? Array.from(new Intl.Segmenter("hi", { granularity: "grapheme" }).segment(text), (sg) => sg.segment)
         : Array.from(text);
+    }
+    const OUTER_CHARS = segmentMantra(OUTER_MANTRA);
+    const INNER_CHARS = segmentMantra(INNER_MANTRA);
+
+    // Pre-render each mantra ring onto an offscreen canvas ONCE -> GPU-smooth butter rotation at 120fps!
+    function createMantraRingCanvas(chars, size, radius, fontSize, color, glowColor, glowBlur) {
+      const c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      const g = c.getContext("2d");
+      g.translate(size / 2, size / 2);
+      g.font = `700 ${fontSize}px "Noto Sans Devanagari", "Segoe UI", sans-serif`;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillStyle = color;
+      g.shadowColor = glowColor;
+      g.shadowBlur = glowBlur;
       const step = (Math.PI * 2) / chars.length;
       for (let i = 0; i < chars.length; i++) {
-        ctx.save();
-        ctx.rotate(angleOffset + i * step);
-        ctx.translate(0, -radius);
-        ctx.fillText(chars[i], 0, 0);
-        ctx.restore();
+        g.save();
+        g.rotate(i * step);
+        g.translate(0, -radius);
+        g.fillText(chars[i], 0, 0);
+        g.restore();
       }
-      ctx.restore();
+      return c;
     }
 
-    // === v8.0 100% PROCEDURAL 3D HOLOGRAPHIC MAHAMANTRA ARC-REACTOR (NO IMAGE!) ===
-    const REACTOR_THEMES = {
-      solar:   { primary: [255, 168, 36],  secondary: [34, 211, 238],  core: [255, 248, 210], deep: [217, 70, 12],  hex: "#ffb020" },
-      cyan:    { primary: [56, 189, 248],  secondary: [253, 224, 71],  core: [232, 252, 255], deep: [2, 132, 199],  hex: "#38bdf8" },
-      emerald: { primary: [52, 211, 153],  secondary: [251, 191, 36],  core: [224, 255, 242], deep: [5, 150, 105],  hex: "#34d399" },
-      fire:    { primary: [251, 113, 133], secondary: [253, 224, 71],  core: [255, 240, 225], deep: [225, 29, 72],  hex: "#fb7185" }
-    };
-    state.reactorTheme = localStorage.getItem("jarvis_reactor_theme") || "solar";
-    const INNER_MANTRA = "ॐ गं गणपतये नमः • ॐ नमो भगवते वासुदेवाय • ॐ श्री मात्रे नमः • ";
-
-    // Interactive click shockwaves, burst sparks, lightning bolts, and cursor parallax
-    const shockwaves = [];
-    const burstSparks = [];
-    let lightningTimer = 0;
-    let mouseTargetX = 0, mouseTargetY = 0, mouseX = 0, mouseY = 0;
-
-    function playSurgeAudio(freq = 180) {
-      if (!state.soundAlerts) return;
-      try {
-        const ac = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, ac.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(freq * 2.8, ac.currentTime + 0.16);
-        osc.frequency.exponentialRampToValueAtTime(freq * 0.7, ac.currentTime + 0.45);
-        gain.gain.setValueAtTime(0.001, ac.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.09, ac.currentTime + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.46);
-        osc.connect(gain); gain.connect(ac.destination);
-        osc.start(); osc.stop(ac.currentTime + 0.48);
-      } catch (_) {}
+    let outerRingCanvas = null;
+    let innerRingCanvas = null;
+    function rebuildMantraCaches() {
+      outerRingCanvas = createMantraRingCanvas(OUTER_CHARS, 900, 398, 22, "rgba(255, 240, 196, 0.98)", "rgba(255, 140, 24, 0.95)", 14);
+      innerRingCanvas = createMantraRingCanvas(INNER_CHARS, 900, 344, 17, "rgba(253, 212, 122, 0.94)", "rgba(234, 88, 12, 0.88)", 11);
+    }
+    rebuildMantraCaches();
+    // Rebuild cleanly once web fonts finish loading so Devanagari conjuncts are razor-sharp
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => rebuildMantraCaches());
     }
 
-    function fireOrbExplosion(localX, localY, strength = 1.0) {
-      const cx = localX ?? orbCanvas.width / 2;
-      const cy = localY ?? orbCanvas.height / 2;
-      triggerOrbBurst(2200, Math.max(0.9, strength));
-      lightningTimer = Math.max(lightningTimer, 38);
-      const th = REACTOR_THEMES[state.reactorTheme] || REACTOR_THEMES.solar;
-      // Triple layered shockwave rings
-      [0, 1, 2].forEach((k) => {
-        shockwaves.push({ x: cx, y: cy, r: 30 + k * 28, vr: 9 + k * 2.2, alpha: 0.95 - k * 0.2, col: k === 1 ? th.secondary : th.primary, lw: 4 - k });
-      });
-      // Radial explosion sparks
-      const count = Math.round(42 * strength);
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 2.6 + Math.random() * 8.5 * strength;
-        burstSparks.push({
-          x: cx, y: cy,
-          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-          life: 1.0, decay: 0.016 + Math.random() * 0.022,
-          sz: 1.6 + Math.random() * 3.0,
-          col: i % 3 === 0 ? th.secondary : (i % 5 === 0 ? th.core : th.primary)
-        });
-      }
-      playSurgeAudio(state.reactorTheme === "fire" ? 130 : state.reactorTheme === "cyan" ? 240 : 185);
-    }
+    let mandalaAngle = 0;
+    let outerMantraAngle = 0;
+    let innerMantraAngle = 0;
+    let smoothSpeed = 1.0;
+    let smoothTime = 0;
+    let lastFrameTs = performance.now();
 
-    function drawLightningArc(x1, y1, x2, y2, color, lw, jitter) {
-      const segs = 6;
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = lw;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      for (let i = 1; i < segs; i++) {
-        const t = i / segs;
-        ctx.lineTo(x1 + (x2 - x1) * t + (Math.random() - 0.5) * jitter, y1 + (y2 - y1) * t + (Math.random() - 0.5) * jitter);
-      }
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-      ctx.restore();
-    }
+    function drawOrb(ts = performance.now()) {
+      const dt = Math.min(0.05, Math.max(0.001, (ts - lastFrameTs) / 1000));
+      lastFrameTs = ts;
+      smoothTime += dt;
 
-    function rgba(arr, a) { return `rgba(${arr[0]},${arr[1]},${arr[2]},${Math.max(0, Math.min(1, a))})`; }
+      const bursting = Date.now() < state.burstUntil;
+      const baseM = state.orbSpeedMode === "calm" ? 0.65 : state.orbSpeedMode === "turbo" ? 1.55 : 1.0;
+      const modeM = state.orbMode === "thinking" ? 1.55 : state.orbMode === "listening" ? 1.35 : state.orbMode === "speaking" ? 1.25 : 1.0;
+      const pulseM = bursting ? 1.35 : 1.0;
+      const targetSpeed = baseM * modeM * pulseM;
+      // Exponential smoothing -> zero sudden jumps, buttery seamless loop!
+      smoothSpeed += (targetSpeed - smoothSpeed) * (1 - Math.exp(-dt * 2.8));
 
-    let phase = 0, outerA = 0, midA = 0, innerA = 0, gyroA = 0, lastAutoBurst = 0;
+      // Smooth constant-angular-velocity counter-rotation (seamless infinite loop)
+      mandalaAngle += dt * 0.22 * smoothSpeed;         // Clockwise ~28.5s per full turn
+      outerMantraAngle -= dt * 0.125 * smoothSpeed;    // Counter-clockwise ~50s per turn
+      innerMantraAngle += dt * 0.085 * smoothSpeed;    // Clockwise ~74s per turn
 
-    function drawOrb() {
-      const now = Date.now();
-      const bursting = now < state.burstUntil;
-      if (bursting && state.burstUntil !== lastAutoBurst) {
-        lastAutoBurst = state.burstUntil;
-        lightningTimer = Math.max(lightningTimer, 30);
-        shockwaves.push({ x: orbCanvas.width / 2, y: orbCanvas.height / 2, r: 58, vr: 9.5, alpha: 0.9, col: (REACTOR_THEMES[state.reactorTheme] || REACTOR_THEMES.solar).secondary, lw: 3.5 });
-      }
-      if (lightningTimer > 0) lightningTimer--;
+      // Gentle serene breathing glow (no harsh blinking, no lightning!)
+      const breathe = 0.94 + 0.06 * Math.sin(smoothTime * 1.15);
 
-      const th = REACTOR_THEMES[state.reactorTheme] || REACTOR_THEMES.solar;
-      const baseM = state.orbSpeedMode === "calm" ? 0.55 : state.orbSpeedMode === "turbo" ? 1.8 : 1.0;
-      const surge = state.orbSpeedMode === "dynamic" ? (0.8 + 0.5 * Math.sin(phase * 0.6) + 0.35 * Math.sin(phase * 2.1)) : 1.0;
-      const modeB = state.orbMode === "thinking" ? 3.5 : state.orbMode === "listening" ? 2.4 : state.orbMode === "speaking" ? 2.0 : 1.0;
-      const burstB = bursting ? (2.2 + state.burstStrength * 3.0 * Math.abs(Math.sin(phase * 4.5))) : 0;
-      const speed = baseM * surge * modeB + burstB;
-
-      phase += 0.022;
-      outerA += 0.0028 * speed;
-      midA -= 0.0044 * speed;
-      innerA += 0.0072 * speed;
-      gyroA += 0.011 * speed;
-
-      // Smooth magnetic cursor parallax
-      mouseX += (mouseTargetX - mouseX) * 0.08;
-      mouseY += (mouseTargetY - mouseY) * 0.08;
-
-      const blink = bursting ? (0.68 + 0.32 * Math.sin(phase * 14)) : state.orbMode === "listening" ? (0.75 + 0.25 * Math.sin(phase * 9)) : (0.92 + 0.08 * Math.sin(phase * 2.2));
       const w = orbCanvas.width, h = orbCanvas.height, cx = w / 2, cy = h / 2;
       ctx.clearRect(0, 0, w, h);
 
-      // LAYER 1: Deep volumetric nebula aura + subtle god-rays
-      const aura = ctx.createRadialGradient(cx + mouseX * 0.4, cy + mouseY * 0.4, 30, cx, cy, 440);
-      aura.addColorStop(0, rgba(th.core, 0.42 * blink));
-      aura.addColorStop(0.28, rgba(th.primary, 0.34 * blink));
-      aura.addColorStop(0.58, rgba(th.deep, 0.16 * blink));
-      aura.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(cx, cy, 440, 0, Math.PI * 2); ctx.fill();
-
-      // Rotating volumetric light beams
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(outerA * 0.35);
-      for (let i = 0; i < 8; i++) {
-        ctx.save(); ctx.rotate((i / 8) * Math.PI * 2);
-        const rg = ctx.createLinearGradient(0, 0, 0, -400);
-        rg.addColorStop(0, rgba(th.primary, 0.10 * blink));
-        rg.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = rg;
-        ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(12, 0); ctx.lineTo(54, -400); ctx.lineTo(-54, -400); ctx.closePath(); ctx.fill();
-        ctx.restore();
-      }
-      ctx.restore();
-
-      // LAYER 2: 3D Perspective Tilted Gyroscopic Orbital Rings
-      ctx.save(); ctx.translate(cx + mouseX * 0.25, cy + mouseY * 0.25);
-      [
-        { rx: 386, tilt: 0.24, rot: 0.42 + Math.sin(phase * 0.3) * 0.12, ang: gyroA, col: th.secondary, lw: 1.8 },
-        { rx: 368, tilt: 0.22, rot: -0.68 + Math.cos(phase * 0.25) * 0.10, ang: -gyroA * 1.15, col: th.primary, lw: 1.6 }
-      ].forEach((g) => {
-        ctx.save(); ctx.rotate(g.rot); ctx.scale(1, g.tilt);
-        ctx.strokeStyle = rgba(g.col, 0.45 * blink); ctx.lineWidth = g.lw * 1.5;
-        ctx.beginPath(); ctx.arc(0, 0, g.rx, 0, Math.PI * 2); ctx.stroke();
-        // Glowing comet head on tilted orbit
-        const hx = Math.cos(g.ang) * g.rx, hy = Math.sin(g.ang) * g.rx;
-        ctx.fillStyle = rgba(th.core, 0.98); ctx.shadowColor = rgba(g.col, 1); ctx.shadowBlur = 20;
-        ctx.beginPath(); ctx.arc(hx, hy, 7.5, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      });
-      ctx.restore();
-
-      // MAIN CENTER (with subtle cursor parallax)
-      ctx.save(); ctx.translate(cx + mouseX * 0.35, cy + mouseY * 0.35);
-
-      // LAYER 3: 160-bar Radial Plasma Spectrum Equalizer
-      const bars = 160;
-      for (let i = 0; i < bars; i++) {
-        const a = (i / bars) * Math.PI * 2 + outerA * 0.5;
-        const card = Math.pow(Math.abs(Math.cos(a * 2)), 16);
-        const w1 = Math.sin(i * 0.42 + phase * (3.6 + speed * 0.65)) * 0.5 + 0.5;
-        const w2 = Math.cos(i * 0.9 - phase * 2.4) * 0.5 + 0.5;
-        const baseR = 342;
-        const len = 8 + w1 * w2 * (26 + (bursting ? 48 : 14)) + card * (34 + (bursting ? 24 : 8));
-        ctx.strokeStyle = (i % 6 === 0) ? rgba(th.secondary, (0.55 + w1 * 0.4) * blink) : rgba(th.primary, (0.4 + w1 * 0.5) * blink);
-        ctx.lineWidth = card > 0.35 ? 2.8 : 1.65;
-        ctx.beginPath(); ctx.moveTo(Math.cos(a) * baseR, Math.sin(a) * baseR); ctx.lineTo(Math.cos(a) * (baseR + len), Math.sin(a) * (baseR + len)); ctx.stroke();
-      }
-
-      // LAYER 4: Mechanical Caliper & Degree Dial Rings
-      ctx.save(); ctx.rotate(-outerA * 0.8);
-      for (let i = 0; i < 72; i++) {
-        const a = (i / 72) * Math.PI * 2;
-        const maj = i % 6 === 0;
-        ctx.strokeStyle = maj ? rgba(th.core, 0.88 * blink) : rgba(th.primary, 0.45 * blink);
-        ctx.lineWidth = maj ? 2.2 : 1.1;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * (maj ? 326 : 330), Math.sin(a) * (maj ? 326 : 330));
-        ctx.lineTo(Math.cos(a) * 338, Math.sin(a) * 338);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      [[338, 2.2, th.primary, 0.82, []], [292, 1.4, th.secondary, 0.65, [12, 6]], [268, 2.0, th.primary, 0.80, []], [220, 1.5, th.core, 0.72, [20, 7, 4, 7]], [192, 2.0, th.secondary, 0.74, [40, 12]]].forEach(([r, lw, col, al, dash], idx) => {
-        ctx.save(); ctx.rotate(idx % 2 === 0 ? outerA : midA); ctx.setLineDash(dash);
-        ctx.strokeStyle = rgba(col, al * blink); ctx.lineWidth = lw;
-        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-      });
-      ctx.setLineDash([]);
-
-      // LAYER 5: Crisp Counter-Rotating Devanagari Mahamantra Rings
-      drawCircularText(OUTER_MANTRA, 310, outerA, 20.5, rgba(th.core, 0.98 * blink), rgba(th.primary, 1), bursting ? 22 : 14);
-      drawCircularText(MID_MANTRA, 244, midA, 17.5, rgba(th.secondary, 0.96 * blink), rgba(th.secondary, 1), bursting ? 18 : 11);
-      drawCircularText(INNER_MANTRA, 175, innerA, 13.5, rgba(th.core, 0.94 * blink), rgba(th.primary, 1), 12);
-
-      // LAYER 6: 12-Petal Procedural Sacred Lotus + Sri-Yantra Hexagrams & Star Squares
-      ctx.save(); ctx.translate(mouseX * 0.25, mouseY * 0.25);
-      ctx.save(); ctx.rotate(-midAngleOr(midA) * 1.25);
-      ctx.shadowColor = rgba(th.primary, 0.95); ctx.shadowBlur = bursting ? 22 : 12;
-      for (let i = 0; i < 12; i++) {
-        ctx.save(); ctx.rotate((i / 12) * Math.PI * 2);
-        ctx.strokeStyle = i % 2 === 0 ? rgba(th.core, 0.9 * blink) : rgba(th.secondary, 0.75 * blink);
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, -104); ctx.quadraticCurveTo(23, -135, 0, -154); ctx.quadraticCurveTo(-23, -135, 0, -104);
-        ctx.stroke(); ctx.restore();
-      }
-      ctx.restore();
-
-      // Intersecting Star Squares
-      ctx.save(); ctx.rotate(innerA * 1.05);
-      ctx.shadowColor = rgba(th.primary, 0.95); ctx.shadowBlur = 18;
-      [0, Math.PI / 4].forEach((rot) => {
-        ctx.save(); ctx.rotate(rot);
-        ctx.strokeStyle = rgba(th.core, 0.90 * blink); ctx.lineWidth = 2.4;
-        ctx.strokeRect(-88, -88, 176, 176); ctx.restore();
-      });
-      ctx.restore();
-
-      // Counter-rotating Star Triangles
-      ctx.save(); ctx.rotate(-innerA * 1.45);
-      [0, Math.PI].forEach((rot) => {
-        ctx.save(); ctx.rotate(rot);
-        ctx.strokeStyle = rgba(th.secondary, 0.88 * blink); ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        for (let i = 0; i <= 3; i++) {
-          const a = (i / 3) * Math.PI * 2 - Math.PI / 2;
-          const x = Math.cos(a) * 102, y = Math.sin(a) * 102;
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.stroke(); ctx.restore();
-      });
-      ctx.restore();
-
-      // LAYER 7: 10-Coil Iron-Man Arc Reactor Turbine Ring
-      ctx.save(); ctx.rotate(innerA * 1.8);
-      for (let i = 0; i < 10; i++) {
-        const a1 = (i / 10) * Math.PI * 2 + 0.08;
-        const a2 = ((i + 1) / 10) * Math.PI * 2 - 0.08;
-        ctx.strokeStyle = i % 2 === 0 ? rgba(th.core, 0.95 * blink) : rgba(th.primary, 0.92 * blink);
-        ctx.lineWidth = 10;
-        ctx.shadowColor = rgba(th.primary, 1); ctx.shadowBlur = bursting ? 24 : 14;
-        ctx.beginPath(); ctx.arc(0, 0, 68, a1, a2); ctx.stroke();
-      }
-      ctx.restore();
-
-      // Volumetric Blazing Plasma Core + Procedural Crisp Sacred ॐ
-      const coreR = 48 + Math.sin(phase * 4.2) * (bursting ? 10 : 4);
-      const core = ctx.createRadialGradient(0, 0, 4, 0, 0, coreR * 1.9);
-      core.addColorStop(0, "rgba(255,255,255,1)");
-      core.addColorStop(0.28, rgba(th.core, 0.98));
-      core.addColorStop(0.58, rgba(th.primary, 0.88));
-      core.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = core; ctx.beginPath(); ctx.arc(0, 0, coreR * 1.9, 0, Math.PI * 2); ctx.fill();
-
+      // Hairline warm golden orbital frames around the mantra rings
       ctx.save();
-      ctx.font = `900 ${Math.round(52 + Math.sin(phase * 3.8) * (bursting ? 5 : 2.5))}px "Noto Sans Devanagari", "Segoe UI", sans-serif`;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillStyle = "#2b0d00";
-      ctx.shadowColor = "#ffffff"; ctx.shadowBlur = 16;
-      ctx.fillText("ॐ", 0, 3);
-      ctx.restore();
-      ctx.restore();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = `rgba(251, 191, 36, ${0.28 * breathe})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(0, 0, 424, 0, Math.PI * 2); ctx.stroke();
 
-      // LAYER 8: Crackling Lightning Arcs during click / command burst!
-      if (lightningTimer > 0) {
-        const bolts = bursting ? 4 : 2;
-        for (let b = 0; b < bolts; b++) {
-          const ang = Math.random() * Math.PI * 2;
-          drawLightningArc(
-            Math.cos(ang) * 72, Math.sin(ang) * 72,
-            Math.cos(ang + (Math.random() - 0.5) * 0.4) * 320, Math.sin(ang + (Math.random() - 0.5) * 0.4) * 320,
-            b % 2 === 0 ? rgba(th.secondary, 0.9) : rgba(th.core, 0.95), 2.2, 34
-          );
-        }
-      }
+      ctx.strokeStyle = `rgba(255, 174, 66, ${0.24 * breathe})`;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(0, 0, 370, 0, Math.PI * 2); ctx.stroke();
 
-      // Ambient orbiting sparks
-      for (const sp of sparks) {
-        sp.a += sp.sp * (0.85 + speed * 0.55);
-        const px = Math.cos(sp.a) * (sp.r + Math.sin(phase * 2.1 + sp.a) * 6);
-        const py = Math.sin(sp.a) * (sp.r + Math.cos(phase * 1.7 + sp.a) * 6);
-        ctx.fillStyle = sp.cyan ? rgba(th.secondary, sp.al * blink) : rgba(th.core, sp.al * blink);
-        ctx.beginPath(); ctx.arc(px, py, sp.sz * (bursting ? 1.35 : 1), 0, Math.PI * 2); ctx.fill();
-      }
+      ctx.strokeStyle = `rgba(255, 160, 48, ${0.22 * breathe})`;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(0, 0, 316, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
 
-      // Render active triple-shockwaves in canvas coordinates
-      for (let i = shockwaves.length - 1; i >= 0; i--) {
-        const sw = shockwaves[i];
-        sw.r += sw.vr;
-        sw.alpha -= 0.022;
-        if (sw.alpha <= 0) { shockwaves.splice(i, 1); continue; }
-        ctx.save(); ctx.strokeStyle = rgba(sw.col, sw.alpha); ctx.lineWidth = sw.lw;
-        ctx.shadowColor = rgba(sw.col, 1); ctx.shadowBlur = 20;
-        ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      // User's exact glowing golden mandala image — circular-clipped, transparent alpha, silky smooth rotation
+      if (mandalaReady) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        const r = 308 * (0.993 + 0.007 * Math.sin(smoothTime * 1.15));
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.99, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.rotate(mandalaAngle);
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = Math.min(1, 0.96 * breathe + 0.04);
+        ctx.drawImage(mandalaImg, -r, -r, r * 2, r * 2);
+        ctx.restore();
+      } else {
+        // Minimal serene golden placeholder ring only until image decodes (<30ms)
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, 260, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
       }
 
-      // Render click explosion sparks
-      for (let i = burstSparks.length - 1; i >= 0; i--) {
-        const bp = burstSparks[i];
-        bp.x += bp.vx; bp.y += bp.vy;
-        bp.vx *= 0.96; bp.vy *= 0.96;
-        bp.life -= bp.decay;
-        if (bp.life <= 0) { burstSparks.splice(i, 1); continue; }
-        ctx.save(); ctx.fillStyle = rgba(bp.col, bp.life);
-        ctx.shadowColor = rgba(bp.col, 1); ctx.shadowBlur = 10;
-        ctx.beginPath(); ctx.arc(bp.x, bp.y, bp.sz * bp.life, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      // Inner rotating Devanagari Mantra ring (cached offscreen for buttery 60/120fps)
+      if (innerRingCanvas) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(innerMantraAngle);
+        ctx.globalAlpha = 0.88 * breathe;
+        ctx.drawImage(innerRingCanvas, -450, -450, 900, 900);
+        ctx.restore();
+      }
+
+      // Outer counter-rotating Devanagari Mahamantra ring
+      if (outerRingCanvas) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(outerMantraAngle);
+        ctx.globalAlpha = 0.96 * breathe;
+        ctx.drawImage(outerRingCanvas, -450, -450, 900, 900);
+        ctx.restore();
       }
 
       requestAnimationFrame(drawOrb);
     }
-    function midAngleOr(v) { return v; }
-
 
     // === LIVE SYNCERS ===
     async function checkServerConfig() {
@@ -2650,36 +2416,13 @@
     document.getElementById("sendBtn").addEventListener("click", () => handleSend());
     commandInput.addEventListener("keydown", (e) => { if (e.key === "Enter") handleSend(); });
     document.getElementById("micBtn").addEventListener("click", toggleVoiceInput);
-    orbCanvas.addEventListener("click", (e) => {
-      const rect = orbCanvas.getBoundingClientRect();
-      const lx = ((e.clientX - rect.left) / rect.width) * orbCanvas.width;
-      const ly = ((e.clientY - rect.top) / rect.height) * orbCanvas.height;
-      fireOrbExplosion(lx, ly, 1.25);
-    });
+    orbCanvas.addEventListener("click", () => { triggerOrbBurst(2200, 0.75); });
     orbCanvas.addEventListener("dblclick", () => toggleVoiceInput());
-    orbCanvas.addEventListener("mousemove", (e) => {
-      const rect = orbCanvas.getBoundingClientRect();
-      mouseTargetX = ((e.clientX - rect.left) / rect.width - 0.5) * 42;
-      mouseTargetY = ((e.clientY - rect.top) / rect.height - 0.5) * 42;
-    });
-    orbCanvas.addEventListener("mouseleave", () => { mouseTargetX = 0; mouseTargetY = 0; });
-
-    function setReactorTheme(thName) {
-      if (!REACTOR_THEMES[thName]) return;
-      state.reactorTheme = thName;
-      localStorage.setItem("jarvis_reactor_theme", thName);
-      document.querySelectorAll(".rm-btn[data-rm]").forEach((b) => b.classList.toggle("active", b.dataset.rm === thName));
-      fireOrbExplosion(null, null, 1.1);
-      showToast(`⚡ Reactor Mode: ${thName.toUpperCase()}`, "ok");
-    }
-    document.querySelectorAll(".rm-btn[data-rm]").forEach((b) => b.addEventListener("click", () => setReactorTheme(b.dataset.rm)));
-    document.getElementById("orbSurgeBtn")?.addEventListener("click", () => { fireOrbExplosion(null, null, 1.55); setOrbMode("thinking"); setTimeout(() => setOrbMode("idle"), 2400); });
-    document.querySelectorAll(".rm-btn[data-rm]").forEach((b) => b.classList.toggle("active", b.dataset.rm === state.reactorTheme));
     document.getElementById("ttsBtn").addEventListener("click", () => { state.ttsEnabled = !state.ttsEnabled; document.getElementById("ttsBtn").classList.toggle("active-tts", state.ttsEnabled); if (!state.ttsEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel(); });
     document.getElementById("focusModeBtn").addEventListener("click", () => toggleFocusMode());
     document.getElementById("exitFocusBtn").addEventListener("click", () => toggleFocusMode(false));
     document.getElementById("focusMicBtn").addEventListener("click", toggleVoiceInput);
-    document.getElementById("focusPulseBtn").addEventListener("click", () => { fireOrbExplosion(null, null, 1.55); setOrbMode("thinking"); setTimeout(() => setOrbMode("idle"), 2600); });
+    document.getElementById("focusPulseBtn").addEventListener("click", () => { triggerOrbBurst(2400, 0.75); setOrbMode("thinking"); setTimeout(() => setOrbMode("idle"), 2200); });
     document.getElementById("focusPreviewBtn").addEventListener("click", () => openVideoPreview(""));
     document.getElementById("openLatestPreviewBtn").addEventListener("click", () => openVideoPreview(""));
     document.getElementById("closeVideoDrawerBtn").addEventListener("click", closeVideoPreview);
@@ -2700,20 +2443,15 @@
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
       else if (e.key === "Escape") { document.getElementById("paletteBackdrop").classList.remove("open"); if (state.focusMode) toggleFocusMode(false); else closeVideoPreview(); }
       else if (e.key.toLowerCase() === "f" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") { toggleFocusMode(); }
-      else if (document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
-        if (e.key === "1") setReactorTheme("solar");
-        else if (e.key === "2") setReactorTheme("cyan");
-        else if (e.key === "3") setReactorTheme("emerald");
-        else if (e.key === "4") setReactorTheme("fire");
-      }
+
     });
 
     // === BOOT ===
     updateGeminiStatus();
     updateRailAndMetrics();
-    logEvent("ॐ JARVIS // OS v8.0 Liquid Glass booted");
+    logEvent("ॐ JARVIS // OS v8.1 Liquid Glass booted");
     logEvent(`Loaded ${AUTOTUBE_DATA.counts.total} videos · ${getPlayableVideos().length} playable YT previews`);
-    addMessage("jarvis", `ॐ नमस्ते! JARVIS // OS v8.0 (Liquid Glass Edition) तैयार है।\n• Focus Orb Mode: ऊपर 'FOCUS ORB' दबाएँ या 'F' दबाएँ (सब कुछ हाइड हो जाएगा, सिर्फ़ महामंत्र गोला घूमेगा!)\n• Video Preview: किसी भी वीडियो पर '▶ Preview' क्लिक करें — YouTube साइड पॉपअप में चलेगा!\n• Telegram Broadcast, Tasks, Timer & Ctrl+K Palette सब लाइव हैं!`);
+    addMessage("jarvis", `ॐ नमस्ते! JARVIS // OS v8.1 (Liquid Glass Edition) तैयार है।\n• Focus Orb Mode: ऊपर 'FOCUS ORB' दबाएँ या 'F' दबाएँ (सब कुछ हाइड हो जाएगा, सिर्फ़ महामंत्र गोला घूमेगा!)\n• Video Preview: किसी भी वीडियो पर '▶ Preview' क्लिक करें — YouTube साइड पॉपअप में चलेगा!\n• Telegram Broadcast, Tasks, Timer & Ctrl+K Palette सब लाइव हैं!`);
     document.getElementById("stockAlertChip").addEventListener("click", () => openStockAlertModal(false));
     document.getElementById("openStockModalMini").addEventListener("click", () => openStockAlertModal(false));
     document.getElementById("closeStockModalBtn").addEventListener("click", () => document.getElementById("stockAlertBackdrop").classList.remove("open"));
