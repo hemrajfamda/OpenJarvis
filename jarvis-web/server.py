@@ -16,6 +16,7 @@ import hmac
 import json
 import mimetypes
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -43,6 +44,16 @@ DEFAULT_AUTOTUBE_URL = (
 DEFAULT_AUTOTUBE_FLOW_URL = (
     "https://raw.githubusercontent.com/hemrajfamda/autotube-flow/main/data/video-queue.json"
 )
+DEFAULT_ANALYTICS_URL = (
+    "https://raw.githubusercontent.com/hemrajfamda/autotube-multiplatform/main/analytics.json"
+)
+
+_YT_ID_RE = re.compile(r"(?:v=|youtu\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})")
+
+
+def _extract_yt_id(url: str) -> str:
+    m = _YT_ID_RE.search(url or "")
+    return m.group(1) if m else ""
 
 # Single shared thread-safe SQLite memory store across requests.
 MEMORY = MemoryStore()
@@ -84,7 +95,7 @@ def _is_untitled(title: str) -> bool:
 
 
 def _fetch_json_url(url: str) -> Any:
-    req = urllib.request.Request(url, headers={"User-Agent": "JarvisOS/8.2"}, method="GET")
+    req = urllib.request.Request(url, headers={"User-Agent": "JarvisOS/9.0"}, method="GET")
     with urllib.request.urlopen(req, timeout=8) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
@@ -92,9 +103,11 @@ def _fetch_json_url(url: str) -> Any:
 def _load_live_autotube() -> dict[str, Any]:
     url = os.environ.get("AUTOTUBE_QUEUE_URL", DEFAULT_AUTOTUBE_URL).strip()
     flow_url = os.environ.get("AUTOTUBE_FLOW_QUEUE_URL", DEFAULT_AUTOTUBE_FLOW_URL).strip()
+    analytics_url = os.environ.get("AUTOTUBE_ANALYTICS_URL", DEFAULT_ANALYTICS_URL).strip()
 
     data: Any = {"videos": []}
     flow_data: Any = {"videos": [], "daily_limit": 3, "upload_slots": ["09:00", "15:00", "19:00"], "timezone": "Asia/Kolkata"}
+    analytics_data: dict[str, Any] = {"channels": {}, "videos": {}, "totals": {}}
     errors: list[str] = []
 
     try:
@@ -110,6 +123,13 @@ def _load_live_autotube() -> dict[str, Any]:
             flow_data["videos"] = fetched_flow
     except Exception as exc:
         errors.append(f"autotube-flow: {exc}")
+
+    try:
+        fetched_an = _fetch_json_url(analytics_url)
+        if isinstance(fetched_an, dict):
+            analytics_data = fetched_an
+    except Exception as exc:
+        errors.append(f"analytics: {exc}")
 
     videos = data.get("videos", []) if isinstance(data, dict) else (data if isinstance(data, list) else [])
     flow_videos = flow_data.get("videos", []) if isinstance(flow_data, dict) else []
@@ -130,6 +150,9 @@ def _load_live_autotube() -> dict[str, Any]:
             date_key = str(v.get("uploaded_at") or v.get("updated_at") or v.get("received_at") or v.get("created_at") or "")[:10]
             if len(date_key) == 10:
                 daily_uploads[date_key] += 1
+        yt_url = v.get("youtube_url") or ""
+        yt_vid = _extract_yt_id(yt_url)
+        vstat = (analytics_data.get("videos") or {}).get(yt_vid) or {}
         all_videos_compact.append(
             {
                 "job_id": v.get("job_id") or f"ID-{v.get('id')}",
@@ -140,7 +163,12 @@ def _load_live_autotube() -> dict[str, Any]:
                 "needs_metadata": bool(status == "ready" and _is_untitled(title_raw)),
                 "scheduled_at": v.get("scheduled_at") or "",
                 "uploaded_at": str(v.get("uploaded_at") or v.get("updated_at") or v.get("received_at") or "")[:19],
-                "youtube_url": v.get("youtube_url") or "",
+                "youtube_url": yt_url,
+                "video_id": yt_vid,
+                "views": int(vstat.get("views") or 0),
+                "likes": int(vstat.get("likes") or 0),
+                "comments": int(vstat.get("comments") or 0),
+                "thumbnail": vstat.get("thumbnail") or (f"https://i.ytimg.com/vi/{yt_vid}/mqdefault.jpg" if yt_vid else ""),
                 "instagram_status": v.get("instagram_status") or "none",
                 "facebook_status": v.get("facebook_status") or "none",
                 "error": (v.get("error") or v.get("instagram_error") or v.get("facebook_error") or "")[:160],
@@ -173,12 +201,14 @@ def _load_live_autotube() -> dict[str, Any]:
             _ingest_video(v, "autotube-flow", "hemrajfamda/autotube-flow")
 
     channels: dict[str, dict[str, Any]] = {}
+    an_channels = analytics_data.get("channels") or {}
     for ch, items in sorted(by_ch.items()):
         st = Counter(str(i.get("status") or "unknown") for i in items)
         fb = Counter(str(i.get("facebook_status") or "none") for i in items)
         ig = Counter(str(i.get("instagram_status") or "none") for i in items)
         sched = sum(1 for i in items if i.get("scheduled_at") and i.get("status") != "uploaded")
         needs_meta = sum(1 for i in items if i.get("status") == "ready" and _is_untitled(str(i.get("title") or "")))
+        an_ch = an_channels.get(ch) or {}
         channels[ch] = {
             "total": len(items),
             "uploaded": st.get("uploaded", 0),
@@ -191,6 +221,12 @@ def _load_live_autotube() -> dict[str, Any]:
             "ig_skipped": ig.get("skipped", 0),
             "fb_published": fb.get("published", 0) + fb.get("uploaded", 0),
             "fb_failed": fb.get("failed", 0),
+            "yt_title": an_ch.get("title") or "",
+            "yt_handle": an_ch.get("handle") or "",
+            "yt_avatar": an_ch.get("avatar") or "",
+            "subscriber_count": int(an_ch.get("subscriber_count") or 0),
+            "view_count": int(an_ch.get("view_count") or 0),
+            "video_count": int(an_ch.get("video_count") or 0),
         }
 
     uploaded_list = [v for v in all_videos_compact if v["status"] == "uploaded"]
@@ -212,6 +248,7 @@ def _load_live_autotube() -> dict[str, Any]:
                 "timezone": flow_data.get("timezone") or "Asia/Kolkata",
             }
         },
+        "analytics": analytics_data,
         "sync_errors": errors,
         "counts": {
             "total": len(all_videos_compact),
@@ -391,6 +428,14 @@ class JarvisHandler(BaseHTTPRequestHandler):
                 self._send_json(200, _load_live_autotube())
             except Exception as exc:
                 self._send_json(502, {"ok": False, "error": f"AutoTube fetch failed: {exc}"})
+            return
+
+        if path == "/api/analytics":
+            try:
+                merged = _load_live_autotube()
+                self._send_json(200, {"ok": True, **(merged.get("analytics") or {})})
+            except Exception as exc:
+                self._send_json(502, {"ok": False, "error": f"Analytics fetch failed: {exc}"})
             return
 
         if path in ("/", "/index.html", "/jarvis-os.html"):
