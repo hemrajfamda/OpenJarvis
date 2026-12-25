@@ -33,6 +33,7 @@ if str(BASE_DIR) not in sys.path:
 from agent import get_max_steps, run_agent
 from memory import MemoryStore
 from tools import tool_web_search
+from zero_api_agent import run_zero_api_agent
 
 INDEX_FILE = BASE_DIR / "index.html"
 MAX_BODY_BYTES = 64 * 1024  # 64 KB
@@ -258,14 +259,15 @@ class JarvisHandler(BaseHTTPRequestHandler):
                 200,
                 {
                     "ok": True,
-                    "version": "7.0",
+                    "version": "7.5",
+                    "zero_api_mode": not bool(_get_api_key()),
                     "gemini_configured": bool(_get_api_key()),
                     "telegram_configured": bool(os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()),
                     "pin_required": bool(_get_access_pin()),
                     "streaming": True,
                     "memory": "sqlite",
                     "max_steps": get_max_steps(),
-                    "model": _get_default_model(),
+                    "model": _get_default_model() if _get_api_key() else "open-source-zero-api",
                 },
             )
             return
@@ -274,14 +276,27 @@ class JarvisHandler(BaseHTTPRequestHandler):
             self._send_json(
                 200,
                 {
-                    "version": "7.0",
+                    "version": "7.5",
+                    "zeroApiMode": not bool(_get_api_key()),
                     "serverGemini": bool(_get_api_key()),
                     "serverTelegram": bool(os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()),
                     "pinRequired": bool(_get_access_pin()),
                     "streaming": True,
                     "memoryEnabled": True,
                     "maxSteps": get_max_steps(),
-                    "model": _get_default_model(),
+                    "model": _get_default_model() if _get_api_key() else "open-source-zero-api",
+                    "openTools": [
+                        "wikipedia",
+                        "duckduckgo_search",
+                        "open_meteo_weather",
+                        "frankfurter_currency",
+                        "hacker_news",
+                        "free_dictionary",
+                        "calculator",
+                        "sqlite_memory",
+                        "repo_files",
+                        "autotube",
+                    ],
                 },
             )
             return
@@ -395,9 +410,6 @@ class JarvisHandler(BaseHTTPRequestHandler):
         if path == "/api/chat/stream":
             if not self._check_pin():
                 return
-            if not _get_api_key():
-                self._send_json(503, {"error": "Server GEMINI_API_KEY is not configured yet."})
-                return
             payload = self._read_json()
             if payload is None:
                 return
@@ -423,17 +435,28 @@ class JarvisHandler(BaseHTTPRequestHandler):
                 self.wfile.flush()
 
             try:
-                run_agent(
-                    prompt=prompt,
-                    session_id=session_id,
-                    memory=MEMORY,
-                    api_key=_get_api_key(),
-                    model=model,
-                    system_context=system_context,
-                    autotube_loader=_load_live_autotube,
-                    emit=_emit,
-                    use_streaming=True,
-                )
+                api_key = _get_api_key()
+                if api_key:
+                    run_agent(
+                        prompt=prompt,
+                        session_id=session_id,
+                        memory=MEMORY,
+                        api_key=api_key,
+                        model=model,
+                        system_context=system_context,
+                        autotube_loader=_load_live_autotube,
+                        emit=_emit,
+                        use_streaming=True,
+                    )
+                else:
+                    run_zero_api_agent(
+                        prompt=prompt,
+                        session_id=session_id,
+                        memory=MEMORY,
+                        autotube_loader=_load_live_autotube,
+                        emit=_emit,
+                        use_streaming=True,
+                    )
             except (BrokenPipeError, ConnectionResetError):
                 return
             except Exception as exc:
@@ -447,9 +470,6 @@ class JarvisHandler(BaseHTTPRequestHandler):
         if path == "/api/chat":
             if not self._check_pin():
                 return
-            if not _get_api_key():
-                self._send_json(503, {"error": "Server GEMINI_API_KEY is not configured yet."})
-                return
             payload = self._read_json()
             if payload is None:
                 return
@@ -461,16 +481,26 @@ class JarvisHandler(BaseHTTPRequestHandler):
             model = str(payload.get("model", _get_default_model())).strip()
             system_context = str(payload.get("systemContext", "")).strip()[:5000]
             try:
-                res = run_agent(
-                    prompt=prompt,
-                    session_id=session_id,
-                    memory=MEMORY,
-                    api_key=_get_api_key(),
-                    model=model,
-                    system_context=system_context,
-                    autotube_loader=_load_live_autotube,
-                    use_streaming=False,
-                )
+                api_key = _get_api_key()
+                if api_key:
+                    res = run_agent(
+                        prompt=prompt,
+                        session_id=session_id,
+                        memory=MEMORY,
+                        api_key=api_key,
+                        model=model,
+                        system_context=system_context,
+                        autotube_loader=_load_live_autotube,
+                        use_streaming=False,
+                    )
+                else:
+                    res = run_zero_api_agent(
+                        prompt=prompt,
+                        session_id=session_id,
+                        memory=MEMORY,
+                        autotube_loader=_load_live_autotube,
+                        use_streaming=False,
+                    )
                 self._send_json(200, res)
             except Exception as exc:
                 self._send_json(502, {"error": str(exc)})

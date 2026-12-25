@@ -21,6 +21,14 @@ from pathlib import Path
 from typing import Any, Callable
 
 from memory import MemoryStore
+from open_tools import (
+    tool_calculate,
+    tool_currency,
+    tool_dictionary,
+    tool_tech_news,
+    tool_weather,
+    tool_wikipedia,
+)
 
 # Default workspace root for file helper tools (can be overridden via JARVIS_REPO_ROOT).
 DEFAULT_REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -386,6 +394,63 @@ def get_gemini_tool_declarations() -> list[dict[str, Any]]:
                         "required": ["key", "value"],
                     },
                 },
+                {
+                    "name": "wikipedia",
+                    "description": "Look up factual summaries from Wikipedia (Hindi or English, zero API key).",
+                    "parameters": {
+                        "type": "OBJECT",
+                        "properties": {"query": {"type": "STRING", "description": "Topic to summarize."}},
+                        "required": ["query"],
+                    },
+                },
+                {
+                    "name": "weather",
+                    "description": "Fetch live weather for any city via Open-Meteo (zero API key).",
+                    "parameters": {
+                        "type": "OBJECT",
+                        "properties": {"city": {"type": "STRING", "description": "City name (e.g. Jaipur, Delhi)."}},
+                        "required": ["city"],
+                    },
+                },
+                {
+                    "name": "currency",
+                    "description": "Convert currency live via Frankfurter ECB open API (zero API key).",
+                    "parameters": {
+                        "type": "OBJECT",
+                        "properties": {
+                            "amount": {"type": "NUMBER", "description": "Amount to convert."},
+                            "from_curr": {"type": "STRING", "description": "Source code (e.g. USD)."},
+                            "to_curr": {"type": "STRING", "description": "Target code (e.g. INR)."},
+                        },
+                        "required": ["amount", "from_curr", "to_curr"],
+                    },
+                },
+                {
+                    "name": "tech_news",
+                    "description": "Fetch live top tech and AI headlines via Hacker News open API (zero API key).",
+                    "parameters": {
+                        "type": "OBJECT",
+                        "properties": {"limit": {"type": "INTEGER", "description": "Number of headlines (1-10)."}},
+                    },
+                },
+                {
+                    "name": "dictionary",
+                    "description": "Look up English word definitions via Free Dictionary API (zero API key).",
+                    "parameters": {
+                        "type": "OBJECT",
+                        "properties": {"word": {"type": "STRING", "description": "English word."}},
+                        "required": ["word"],
+                    },
+                },
+                {
+                    "name": "calculate",
+                    "description": "Evaluate math expressions safely offline.",
+                    "parameters": {
+                        "type": "OBJECT",
+                        "properties": {"expression": {"type": "STRING", "description": "Math expression."}},
+                        "required": ["expression"],
+                    },
+                },
             ]
         }
     ]
@@ -399,6 +464,12 @@ TOOL_STATUS_LABELS = {
     "read_repo_file": "Reading repository file...",
     "write_repo_file": "Writing repository file...",
     "save_user_preference": "Saving preference to SQLite memory...",
+    "wikipedia": "Querying Wikipedia open API...",
+    "weather": "Fetching live Open-Meteo weather...",
+    "currency": "Checking live ECB exchange rate...",
+    "tech_news": "Fetching live Hacker News headlines...",
+    "dictionary": "Looking up dictionary definition...",
+    "calculate": "Calculating offline...",
 }
 
 
@@ -414,6 +485,28 @@ def execute_tool(
     try:
         if name == "web_search":
             return tool_web_search(str(args.get("query", "")), int(args.get("max_results", 5) or 5))
+
+        if name == "wikipedia":
+            return tool_wikipedia(str(args.get("query", "")))
+
+        if name == "weather":
+            return tool_weather(str(args.get("city", "Jaipur")))
+
+        if name == "currency":
+            return tool_currency(
+                float(args.get("amount", 1) or 1),
+                str(args.get("from_curr", "USD")),
+                str(args.get("to_curr", "INR")),
+            )
+
+        if name == "tech_news":
+            return tool_tech_news(int(args.get("limit", 5) or 5))
+
+        if name == "dictionary":
+            return tool_dictionary(str(args.get("word", "")))
+
+        if name == "calculate":
+            return tool_calculate(str(args.get("expression", "")))
 
         if name == "ui_action":
             action_payload = {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JARVIS // OS v7.0 — Liquid Glass Command Center</title>
+  <title>JARVIS // OS v7.5 — Liquid Glass Command Center</title>
   <style>
     :root {
       --bg-void: #010409;
@@ -669,14 +669,14 @@
 <body>
   <div class="app-shell">
     <div class="crest-strip">
-      <div class="crest-pill">JARVIS // OS v7.0 &nbsp;·&nbsp; LIQUID GLASS MAHAMANTRA COMMAND CENTER</div>
+      <div class="crest-pill">JARVIS // OS v7.5 &nbsp;·&nbsp; LIQUID GLASS MAHAMANTRA COMMAND CENTER</div>
     </div>
 
     <header class="topbar">
       <div class="brand">
         <div class="brand-mini-orb"><img src="./mantra-core.jpg" alt="Mantra Core" /></div>
         <div>
-          <div class="brand-title">JARVIS // OS v7.0</div>
+          <div class="brand-title">JARVIS // OS v7.5</div>
           <div class="brand-sub">LIQUID GLASS INTELLIGENCE</div>
           <div class="sys-row">
             <span class="sys-pill"><span class="dot-pulse"></span>ONLINE</span>
@@ -806,7 +806,7 @@
     </div>
 
     <footer class="footer-ticker" id="footerTicker">
-      ॐ महामंत्र कोर सक्रिय // LIQUID GLASS JARVIS // OS v7.0 // CH1 · CH2 · CH3 CONNECTED
+      ॐ महामंत्र कोर सक्रिय // LIQUID GLASS JARVIS // OS v7.5 // CH1 · CH2 · CH3 CONNECTED
     </footer>
   </div>
 
@@ -1097,8 +1097,8 @@
     function updateGeminiStatus() {
       if (state.serverGemini) { geminiHeaderStatus.textContent = "[SERVER LIVE]"; geminiHeaderStatus.className = "status-chip-val green"; }
       else if (state.browserKey && state.browserKey.trim().length > 8) { geminiHeaderStatus.textContent = `[${state.provider.toUpperCase()}]`; geminiHeaderStatus.className = "status-chip-val green"; }
-      else if (state.hostMode === "static") { geminiHeaderStatus.textContent = "[READY]"; geminiHeaderStatus.className = "status-chip-val amber"; }
-      else { geminiHeaderStatus.textContent = "[SETUP]"; geminiHeaderStatus.className = "status-chip-val warn"; }
+      else if (state.hostMode === "static") { geminiHeaderStatus.textContent = "[FREE MODE]"; geminiHeaderStatus.className = "status-chip-val green"; }
+      else { geminiHeaderStatus.textContent = "[ZERO-API]"; geminiHeaderStatus.className = "status-chip-val green"; }
       document.getElementById("tgHeaderStatus").textContent = (state.serverTelegram || (state.tgToken && state.tgChatId)) ? "[CONNECTED]" : "[READY]";
       document.getElementById("tgHeaderStatus").className = (state.serverTelegram || (state.tgToken && state.tgChatId)) ? "status-chip-val green" : "status-chip-val";
     }
@@ -1338,7 +1338,7 @@
         : "No uploaded video yet.";
       renderLeftStockMonitor();
       document.getElementById("footerTicker").textContent =
-        `ॐ महामंत्र कोर सक्रिय // AGENTIC SSE v7.0 // ${c.total} TOTAL · ${c.uploaded} UPLOADED · ${c.ready} PENDING · ${c.scheduled} SCHEDULED · ${c.failed} FAILED`;
+        `ॐ महामंत्र कोर सक्रिय // ZERO-API OPEN EDITION v7.5 // ${c.total} TOTAL · ${c.uploaded} UPLOADED · ${c.ready} PENDING · ${c.scheduled} SCHEDULED · ${c.failed} FAILED`;
     }
 
     // === DOWNLOADS ===
@@ -1502,7 +1502,129 @@
     }
 
     function buildSystemContext() {
-      return `You are JARVIS // OS v7.0, a sleek Liquid Glass personal AI operating system. Reply concisely in the user's language (Hindi/Hinglish or English).\n${generateBriefingText()}`;
+      return `You are JARVIS // OS v7.5, a sleek Liquid Glass personal AI operating system. Reply concisely in the user's language (Hindi/Hinglish or English).\n${generateBriefingText()}`;
+    }
+
+
+    // === ZERO-API OPEN-SOURCE BROWSER TOOLS (works even on Static Site!) ===
+    async function runClientOpenTools(prompt) {
+      const text = prompt.trim();
+      const low = text.toLowerCase();
+
+      // Remember / recall name locally
+      const rem = text.match(/^(?:remember(?:\s+that)?|yaad\s+rakhna|याद\s+रखना)\s+(.+)/i);
+      if (rem) {
+        const fact = rem[1].trim();
+        if (/name is /i.test(fact)) {
+          const val = fact.split(/is/i)[1].trim();
+          localStorage.setItem("jarvis_user_name", val);
+          return `✅ मैंने याद रख लिया: आपका नाम ${val} है!`;
+        }
+        if (/mera naam /i.test(fact)) {
+          const val = fact.split(/naam/i)[1].replace(/\s*hai$/i, "").trim();
+          localStorage.setItem("jarvis_user_name", val);
+          return `✅ मैंने याद रख लिया: आपका नाम ${val} है!`;
+        }
+        localStorage.setItem("jarvis_saved_note", fact);
+        return `✅ मैंने याद रख लिया: "${fact}"`;
+      }
+      if (/what(?:'s| is) my name|mera naam kya|मेरा नाम क्या/i.test(low)) {
+        const n = localStorage.getItem("jarvis_user_name");
+        return n ? `आपका नाम ${n} है!` : `अभी आपका नाम सेव नहीं है। लिखें: remember my name is Hemraj`;
+      }
+
+      // Direct Popup command
+      if (low.startsWith("popup:")) {
+        const parts = text.slice(6).split("|");
+        const title = (parts[0] || "JARVIS POPUP").trim();
+        const body = (parts.slice(1).join("|") || title).trim();
+        showAgentPopup(title, body);
+        return `UI popup खोल दिया गया: ${title}`;
+      }
+
+      // Calculator (safe math regex only)
+      if (low.startsWith("calc ") || low.startsWith("calculate ") || /^[\d\s+\-*/().^×÷]+$/.test(text)) {
+        const expr = text.replace(/^(calc|calculate)\s+/i, "").replace(/×/g, "*").replace(/÷/g, "/").replace(/\^/g, "**");
+        if (/^[\d\s+\-*/().]+$/.test(expr)) {
+          try {
+            const val = Function(`"use strict"; return (${expr})`)();
+            if (Number.isFinite(val)) return `🧮 ${expr} = ${Math.round(val * 1e6) / 1e6}`;
+          } catch (_) {}
+        }
+      }
+
+      // Currency Converter (Frankfurter ECB open API, no key)
+      const fx = low.match(/\b(\d+(?:\.\d+)?)\s*(usd|inr|eur|gbp|jpy|aed)\s*(?:to|in|=)\s*(usd|inr|eur|gbp|jpy|aed)\b/);
+      if (fx || low.includes("dollar rate") || low.includes("usd to inr")) {
+        const amt = fx ? fx[1] : "1", src = fx ? fx[2].toUpperCase() : "USD", dst = fx ? fx[3].toUpperCase() : "INR";
+        try {
+          const r = await fetch(`https://api.frankfurter.app/latest?amount=${encodeURIComponent(amt)}&from=${src}&to=${dst}`);
+          const d = await r.json();
+          const val = d?.rates?.[dst];
+          if (val !== undefined) return `💱 लाइव रेट (ECB — बिना API key):\n${amt} ${src} = ${val} ${dst} (${d.date || ""})`;
+        } catch (_) {}
+      }
+
+      // Weather for ANY city (Open-Meteo open-source API, no key)
+      if (/^(weather|mausam|मौसम)\b/i.test(low)) {
+        const city = text.replace(/^(weather|mausam|मौसम)\s*(in|of|at|ka|की)?\s*/i, "").trim() || "Jaipur";
+        try {
+          const g = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&format=json`)).json();
+          const pl = g?.results?.[0];
+          if (pl) {
+            const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pl.latitude}&longitude=${pl.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`)).json();
+            const cur = w?.current || {};
+            return `🌤 ${pl.name}, ${pl.country || ""} (Open-Meteo लाइव):\n• तापमान: ${cur.temperature_2m}°C\n• नमी: ${cur.relative_humidity_2m}% | हवा: ${cur.wind_speed_10m} km/h`;
+          }
+        } catch (_) {}
+      }
+
+      // Live Tech News (Hacker News Algolia open API, no key)
+      if (/tech news|ai news|hacker news|taza khabar|ताजा खबर|\bnews\b/i.test(low)) {
+        try {
+          const d = await (await fetch("https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=5")).json();
+          const items = (d?.hits || []).slice(0, 5);
+          if (items.length) {
+            const body = "📰 लाइव टेक न्यूज़ (Hacker News Open API):\n" + items.map((h, i) => `${i + 1}. ${h.title} (${h.points || 0} pts)\n   ${h.url || ""}`).join("\n");
+            showAgentPopup("LIVE TECH NEWS (OPEN API)", body);
+            return body;
+          }
+        } catch (_) {}
+      }
+
+      // Dictionary (Free Dictionary API, no key)
+      if (/^(define|meaning of|meaning)\s+/i.test(low)) {
+        const word = text.replace(/^(define|meaning of|meaning)\s+/i, "").replace(/[^a-zA-Z\-]/g, "");
+        if (word) {
+          try {
+            const d = await (await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`)).json();
+            const e = d?.[0];
+            if (e?.meanings?.length) {
+              const defs = e.meanings.slice(0, 2).map((m) => `• (${m.partOfSpeech}) ${m.definitions?.[0]?.definition || ""}`).join("\n");
+              return `📖 ${e.word} ${e.phonetic || ""}\n${defs}`;
+            }
+          } catch (_) {}
+        }
+      }
+
+      // Wikipedia summary (Hindi & English, CORS-open, no key)
+      if (/^(wiki|wikipedia|who is|what is|explain)\s+/i.test(low) || text.includes("क्या है") || text.includes("कौन है")) {
+        const q = text.replace(/^(wiki|wikipedia|who is|what is|explain)\s+/i, "").replace(/क्या है|कौन है|\?/g, "").trim();
+        const lang = /[\u0900-\u097F]/.test(q) ? "hi" : "en";
+        try {
+          const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q.replace(/\s+/g, "_"))}`);
+          if (r.ok) {
+            const d = await r.json();
+            if (d?.extract) {
+              const out = `📚 ${d.title} (Wikipedia ${lang}):\n${d.extract.slice(0, 700)}\n${d.content_urls?.desktop?.page || ""}`;
+              showAgentPopup(`Wikipedia: ${d.title}`, out);
+              return out;
+            }
+          }
+        } catch (_) {}
+      }
+
+      return null;
     }
 
     function localJarvisReply(prompt) {
@@ -1609,7 +1731,7 @@
       const isLocalCmd = text.startsWith("/") || /^(timer |task:|note:|टास्क:|search |yt )/i.test(text);
       let reply = "";
 
-      if (state.serverGemini && state.streamingEnabled && !state.browserKey && !isLocalCmd) {
+      if (state.streamingEnabled && !state.browserKey && !isLocalCmd) {
         const bubbleEl = addMessage("jarvis", "");
         try {
           reply = await streamServerAgent(text, bubbleEl);
@@ -1623,8 +1745,8 @@
         catch (err) { logEvent(`AI error: ${err.message}`, "err"); reply = `AI एरर: ${err.message}\n\n` + localJarvisReply(text); }
         addMessage("jarvis", reply);
       } else {
-        await new Promise((r) => setTimeout(r, 260));
-        reply = localJarvisReply(text);
+        const openReply = await runClientOpenTools(text);
+        reply = openReply || localJarvisReply(text);
         addMessage("jarvis", reply);
       }
 
@@ -1805,7 +1927,7 @@
         `;
       } else if (tab === "github") {
         const repos = state.repos.length ? state.repos : [
-          { name: "OpenJarvis", html_url: "https://github.com/hemrajfamda/OpenJarvis", description: "JARVIS // OS v7.0 Liquid Glass", pushed_at: "2026-12-24" },
+          { name: "OpenJarvis", html_url: "https://github.com/hemrajfamda/OpenJarvis", description: "JARVIS // OS v7.5 Liquid Glass", pushed_at: "2026-12-24" },
           { name: "autotube-multiplatform", html_url: "https://github.com/hemrajfamda/autotube-multiplatform", description: "Telegram → YT/IG/FB Automation", pushed_at: "2026-12-24" },
           { name: "autotube-flow", html_url: "https://github.com/hemrajfamda/autotube-flow", description: "YouTube Manager", pushed_at: "2026-12-19" },
           { name: "worldmonitor", html_url: "https://github.com/hemrajfamda/worldmonitor", description: "Global Intelligence Dashboard", pushed_at: "2026-03-19" }
@@ -1815,7 +1937,7 @@
         html = `
           <div class="subview-header"><div class="subview-title">AI KEYS &amp; CONNECT</div><span class="badge ${hasAnyAI() ? "badge-ok" : "badge-warn"}">${state.serverGemini ? "SERVER LIVE" : state.browserKey ? state.provider.toUpperCase() + " LIVE" : "OPTIONAL"}</span></div>
           <div class="card" style="display:flex;flex-direction:column;gap:10px">
-            <div style="font-size:11.5px;color:#b8d7ef;line-height:1.5">${state.serverGemini ? "✅ Server-side Gemini LIVE है!" : "Gemini / Groq / OpenRouter में से कोई भी एक API key डालकर तुरंत Test Connection करें (या Render Python Web Service पर GEMINI_API_KEY लगाएँ)।"}</div>
+            <div style="font-size:11.5px;color:#b8d7ef;line-height:1.5">${state.serverGemini ? "✅ Server-side Gemini LIVE है!" : "✅ <b>Zero-API Open-Source Mode चालू है!</b> बिना किसी API key के Wikipedia, Weather, Currency (USD→INR), Tech News, Dictionary, Calculator, AutoTube Analytics, Voice (Mic/TTS), Tasks, Timer, और Downloads सब काम कर रहे हैं। (Gemini / Groq / OpenRouter नीचे सिर्फ़ बाद के लिए optional हैं!)"}</div>
             <div class="grid-2">
               <div><label class="field-label">Provider</label><select id="aiProviderSel" class="field-select"><option value="gemini" ${state.provider === "gemini" ? "selected" : ""}>Google Gemini</option><option value="groq" ${state.provider === "groq" ? "selected" : ""}>Groq (Llama 3.3 70B)</option><option value="openrouter" ${state.provider === "openrouter" ? "selected" : ""}>OpenRouter</option></select></div>
               <div><label class="field-label">Gemini Model</label><select id="geminiModelSel" class="field-select"><option value="gemini-2.5-flash" ${state.geminiModel === "gemini-2.5-flash" ? "selected" : ""}>gemini-2.5-flash</option><option value="gemini-2.0-flash" ${state.geminiModel === "gemini-2.0-flash" ? "selected" : ""}>gemini-2.0-flash</option><option value="gemini-1.5-flash" ${state.geminiModel === "gemini-1.5-flash" ? "selected" : ""}>gemini-1.5-flash</option></select></div>
@@ -2167,9 +2289,9 @@
     // === BOOT ===
     updateGeminiStatus();
     updateRailAndMetrics();
-    logEvent("ॐ JARVIS // OS v7.0 Liquid Glass booted");
+    logEvent("ॐ JARVIS // OS v7.5 Liquid Glass booted");
     logEvent(`Loaded ${AUTOTUBE_DATA.counts.total} videos · ${getPlayableVideos().length} playable YT previews`);
-    addMessage("jarvis", `ॐ नमस्ते! JARVIS // OS v7.0 (Liquid Glass Edition) तैयार है।\n• Focus Orb Mode: ऊपर 'FOCUS ORB' दबाएँ या 'F' दबाएँ (सब कुछ हाइड हो जाएगा, सिर्फ़ महामंत्र गोला घूमेगा!)\n• Video Preview: किसी भी वीडियो पर '▶ Preview' क्लिक करें — YouTube साइड पॉपअप में चलेगा!\n• Telegram Broadcast, Tasks, Timer & Ctrl+K Palette सब लाइव हैं!`);
+    addMessage("jarvis", `ॐ नमस्ते! JARVIS // OS v7.5 (Liquid Glass Edition) तैयार है।\n• Focus Orb Mode: ऊपर 'FOCUS ORB' दबाएँ या 'F' दबाएँ (सब कुछ हाइड हो जाएगा, सिर्फ़ महामंत्र गोला घूमेगा!)\n• Video Preview: किसी भी वीडियो पर '▶ Preview' क्लिक करें — YouTube साइड पॉपअप में चलेगा!\n• Telegram Broadcast, Tasks, Timer & Ctrl+K Palette सब लाइव हैं!`);
     document.getElementById("stockAlertChip").addEventListener("click", () => openStockAlertModal(false));
     document.getElementById("openStockModalMini").addEventListener("click", () => openStockAlertModal(false));
     document.getElementById("closeStockModalBtn").addEventListener("click", () => document.getElementById("stockAlertBackdrop").classList.remove("open"));
