@@ -151,10 +151,25 @@ def _load_live_autotube() -> dict[str, Any]:
         if isinstance(v, dict):
             _ingest_video(v, _normalize_channel_key(v), "hemrajfamda/autotube-multiplatform")
 
-    # Always register autotube-flow even when queue is currently empty
+    # Always register autotube-flow and merge cached history with live data/video-queue.json
     by_ch.setdefault("autotube-flow", [])
-    for v in flow_videos:
+    seen_flow: set[str] = set()
+    hist_path = BASE_DIR / "autotube_flow_history.json"
+    hist_videos: list[dict[str, Any]] = []
+    if hist_path.exists():
+        try:
+            loaded_h = json.loads(hist_path.read_text(encoding="utf-8"))
+            if isinstance(loaded_h, list):
+                hist_videos = loaded_h
+        except Exception:
+            pass
+    for v in list(flow_videos) + hist_videos:
         if isinstance(v, dict):
+            dk = str(v.get("youtube_url") or v.get("job_id") or "").strip()
+            if dk and dk in seen_flow:
+                continue
+            if dk:
+                seen_flow.add(dk)
             _ingest_video(v, "autotube-flow", "hemrajfamda/autotube-flow")
 
     channels: dict[str, dict[str, Any]] = {}
