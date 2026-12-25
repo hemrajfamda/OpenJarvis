@@ -1,37 +1,42 @@
-# Deploy JARVIS // OS v5.0 Live on Render (Works From Any Device!)
+# Deploy JARVIS // OS v7.0 on Render
 
-This setup runs a tiny zero-dependency Python 3 server (`jarvis-web/server.py`) that:
-- Serves your interactive **JARVIS // OS v5.0** UI at `/` over HTTPS (so Voice Mic works on phone & desktop)
-- Keeps **`GEMINI_API_KEY`** safely on the **server side** (never exposed in public HTML/JS or browser source)
-- Lets **every device** open the link and talk to Gemini immediately — zero API key typing in every browser!
-- Fetches live AutoTube queue data from `hemrajfamda/autotube-multiplatform/queue.json` via `/api/autotube`
+## Core Architecture (`jarvis-web/`)
 
-> **Security Note:** Never embed a GitHub Secret directly inside a public HTML/JS file — anyone using *View Source* or DevTools could steal it. Keeping it in **GitHub Secrets → Render Env Var** keeps it 100% private.
+- **`memory.py`** — Thread-safe SQLite persistent context memory (`sessions`, `messages`, `preferences` tables, WAL mode).
+- **`tools.py`** — Gemini function declarations & safe tools:
+  - `web_search` — silent background search (`Google CSE` → `SerpAPI` → `DuckDuckGo` fallback; opens zero browser tabs)
+  - `ui_action` — emits structured JSON UI events (e.g. `{"action": "show_popup", "title": "...", "data": "..."}`) over SSE
+  - `list_repo_files` / `read_repo_file` / `write_repo_file` — sandboxed inside `JARVIS_REPO_ROOT` with path-traversal and `.env`/`.db` protection
+  - `get_autotube_status` — live multi-channel YouTube queue metrics & Min 3-Video alerts
+  - `save_user_preference` — stores persistent user preferences in SQLite
+- **`agent.py`** — Bounded multi-step agent loop (`JARVIS_MAX_STEPS`, default `6`) with live status events, sequential tool execution, error isolation, and real-time SSE streaming.
+- **`server.py`** — Serves the Liquid Glass UI + `POST /api/chat/stream` (SSE), `POST /api/chat`, `GET/DELETE /api/memory`, `GET /api/sessions`, `GET/POST/DELETE /api/preferences`, `POST /api/search`, `POST /api/telegram/send`, `GET /api/autotube`, `GET /api/health`, `GET /api/config`.
+- **`requirements.txt`** — Minimal requirements (`certifi>=2024.7.4`; core runs on Python 3.11+ stdlib).
 
-## Option A: Direct Deploy on Render (Fastest — ~2 Minutes)
+## Environment Variables (Render Dashboard)
 
-1. Merge PR #1 (`feat/jarvis-os-v5-ui` → `main`):
-   https://github.com/hemrajfamda/OpenJarvis/pull/1
-2. Open Render Blueprint link:
-   https://dashboard.render.com/blueprint/new?repo=https://github.com/hemrajfamda/OpenJarvis
-3. When Render asks for environment variables:
-   - **`GEMINI_API_KEY`** → paste your Google Gemini API key (required for live AI chat on all devices)
-   - **`JARVIS_ACCESS_PIN`** → *(optional)* set a secret PIN if you share the link publicly, so only you can spend your Gemini quota
-4. Click **`Apply`** / **`Deploy Blueprint`**.
-   In ~20 seconds, your live URL (`https://jarvis-os-web.onrender.com`) opens and works from any phone or PC!
+| Variable | Required | Purpose |
+|---|---|---|
+| `GEMINI_API_KEY` | Yes (for server AI) | Google Gemini API key |
+| `GEMINI_MODEL` | No (`gemini-2.5-flash`) | Default Gemini model |
+| `JARVIS_MAX_STEPS` | No (`6`) | Max tool-calling iterations per turn |
+| `JARVIS_DB_PATH` | No (`jarvis-web/data/jarvis_memory.db`) | SQLite database file path |
+| `SERPAPI_KEY` | No | Optional SerpAPI key for web search |
+| `GOOGLE_CSE_KEY` / `GOOGLE_CSE_CX` | No | Optional Google Custom Search API keys |
+| `JARVIS_ACCESS_PIN` | No | Optional PIN protecting `/api/chat*`, `/api/memory`, `/api/telegram/send` |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | No | Optional server-side Telegram broadcaster |
+| `JARVIS_ALLOW_FILE_WRITE` | No (`1`) | Set `0` to make repo file tools read-only |
 
-## Option B: Manage `GEMINI_API_KEY` in GitHub Secrets (Auto-Sync to Render)
+## Render Deployment Notes
 
-1. In your repo (`hemrajfamda/OpenJarvis`), go to **Settings → Secrets and variables → Actions** and add:
-   - `GEMINI_API_KEY` — your Google Gemini API key
-   - `RENDER_API_KEY` — from Render Dashboard → Account Settings → API Keys
-   - `RENDER_SERVICE_ID` — your Render service ID (from service URL `srv-...`)
-   - `JARVIS_ACCESS_PIN` — *(optional)* PIN to protect `/api/chat`
-2. Go to **Actions → Sync GitHub Secrets to Render (JARVIS OS) → Run workflow**.
-   It securely updates Render's environment variables (without printing any secret) and triggers a redeploy.
-
-## Local / Offline Preview
-
-Opening `jarvis-web/index.html` directly (without `server.py`) automatically falls back to browser `localStorage` key mode in the **API KEYS** tab + local AutoTube commands (`/status`, `/schedule`, `/uploaded`, `/failed`).
-
-> The original upstream OpenJarvis Docker API blueprint is preserved at `deploy/docker/render.server.yaml`.
+1. **Important:** To run SQLite memory, function calling, and SSE streaming, deploy as a **Render Python Web Service** (NOT a Static Site!).
+   - Build Command: `pip install -r jarvis-web/requirements.txt`
+   - Start Command: `python3 jarvis-web/server.py`
+   - Health Check Path: `/api/health`
+2. **SQLite Persistence Across Redeploys:**
+   - Render's free Web Service filesystem is ephemeral (memory persists across process restarts while the container is up, and resets on fresh deploys).
+   - For permanent cross-deploy SQLite storage, attach a **Render Disk** mounted at `/var/data` (available on Starter plan+) and set `JARVIS_DB_PATH=/var/data/jarvis_memory.db`.
+3. **SSE Streaming Compatibility:**
+   - `/api/chat/stream` sets `Content-Type: text/event-stream`, `Cache-Control: no-cache, no-transform`, and `X-Accel-Buffering: no` so tokens stream smoothly without proxy buffering.
+4. **Voice Input/Output:**
+   - Kept optional via browser Web Speech API (Mic & TTS speaker toggles in the command bar).

@@ -1,8 +1,10 @@
-# Render Blueprint for JARVIS // OS v5.0 (Web UI + Secure Gemini API Proxy)
-# Runs a lightweight zero-dependency Python 3 server (`jarvis-web/server.py`)
-# that serves the interactive dashboard at `/` and proxies Gemini requests using
-# the server-side `GEMINI_API_KEY` env var — so ANY device opening the link
-# can talk to Jarvis directly without exposing the key in the browser!
+# Render Blueprint for JARVIS // OS v7.0
+# Features:
+# - Persistent SQLite Context Memory (`memory.py`)
+# - Gemini Function Calling & Backend Tools (`tools.py`: silent web search,
+#   sandboxed repo file tools, AutoTube status, structured UI popup actions)
+# - Real-Time SSE Streaming (`POST /api/chat/stream`)
+# - Bounded Multi-Step Agentic Workflow (`agent.py` with `JARVIS_MAX_STEPS`)
 #
 # One-click deploy:
 # https://dashboard.render.com/blueprint/new?repo=https://github.com/hemrajfamda/OpenJarvis
@@ -16,7 +18,7 @@ services:
     runtime: python
     plan: free
     region: oregon
-    buildCommand: echo "No external dependencies required"
+    buildCommand: pip install -r jarvis-web/requirements.txt
     startCommand: python3 jarvis-web/server.py
     healthCheckPath: /api/health
     autoDeploy: true
@@ -25,9 +27,27 @@ services:
         sync: false
       - key: GEMINI_MODEL
         value: gemini-2.5-flash
-      # Optional: set a PIN in Render if you share the URL publicly so only
-      # authorized devices can spend your Gemini API quota.
+      # Max tool-calling iterations per user request (safety limit).
+      - key: JARVIS_MAX_STEPS
+        value: "6"
+      # SQLite file location. Attach a Render Disk at /var/data (paid plans)
+      # and set JARVIS_DB_PATH=/var/data/jarvis_memory.db for cross-deploy persistence.
+      - key: JARVIS_DB_PATH
+        value: jarvis-web/data/jarvis_memory.db
+      # Optional: silent web search upgrade keys (DuckDuckGo fallback works with no keys).
+      - key: SERPAPI_KEY
+        sync: false
+      - key: GOOGLE_CSE_KEY
+        sync: false
+      - key: GOOGLE_CSE_CX
+        sync: false
+      # Optional: protect /api/chat* and /api/memory with an access PIN.
       - key: JARVIS_ACCESS_PIN
+        sync: false
+      # Optional: server-side Telegram group broadcasting.
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
         sync: false
       - key: AUTOTUBE_QUEUE_URL
         value: https://raw.githubusercontent.com/hemrajfamda/autotube-multiplatform/main/queue.json

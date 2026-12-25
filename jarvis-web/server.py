@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Lightweight zero-dependency web server for JARVIS // OS v5.0.
+"""JARVIS // OS v7.0 backend server.
 
-Serves jarvis-web/index.html over HTTP, securely proxies Gemini/Groq/OpenRouter
-requests when server env vars are set, and exposes rich live multi-channel
-AutoTube analytics via /api/autotube.
+Provides:
+- Static serving for `jarvis-web/index.html` and assets
+- Persistent SQLite context memory (`memory.py`)
+- Gemini function calling & backend tools (`tools.py`)
+- Real-time SSE streaming (`POST /api/chat/stream`)
+- Bounded multi-step agentic workflow loop (`agent.py`)
+- Optional Telegram bot proxy (`POST /api/telegram/send`) and live AutoTube analytics
 """
 
 from __future__ import annotations
@@ -21,17 +25,23 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+# Ensure sibling modules (`memory.py`, `tools.py`, `agent.py`) are importable regardless of CWD.
 BASE_DIR = Path(__file__).resolve().parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+from agent import get_max_steps, run_agent
+from memory import MemoryStore
+from tools import tool_web_search
+
 INDEX_FILE = BASE_DIR / "index.html"
 MAX_BODY_BYTES = 64 * 1024  # 64 KB
-ALLOWED_GEMINI_MODELS = {
-    "gemini-2.5-flash",
-    "gemini-2.0-flash",
-    "gemini-1.5-flash",
-}
 DEFAULT_AUTOTUBE_URL = (
     "https://raw.githubusercontent.com/hemrajfamda/autotube-multiplatform/main/queue.json"
 )
+
+# Single shared thread-safe SQLite memory store across requests.
+MEMORY = MemoryStore()
 
 
 def _get_api_key() -> str:
@@ -66,16 +76,12 @@ def _normalize_channel_key(video: dict[str, Any]) -> str:
 
 def _is_untitled(title: str) -> bool:
     t = (title or "").strip().lower()
-    return not t or t in ("untitled", "untitled video", "​title:", "title:")
+    return not t or t in ("untitled", "untitled video", "\u200btitle:", "title:")
 
 
 def _load_live_autotube() -> dict[str, Any]:
     url = os.environ.get("AUTOTUBE_QUEUE_URL", DEFAULT_AUTOTUBE_URL).strip()
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "JarvisOS-v5/2.0"},
-        method="GET",
-    )
+    req = urllib.request.Request(url, headers={"User-Agent": "JarvisOS/7.0"}, method="GET")
     with urllib.request.urlopen(req, timeout=8) as resp:
         data = json.loads(resp.read().decode("utf-8"))
 
@@ -133,7 +139,10 @@ def _load_live_autotube() -> dict[str, Any]:
 
     uploaded_list = [v for v in all_videos_compact if v["status"] == "uploaded"]
     scheduled_list = [v for v in all_videos_compact if v["scheduled_at"] and v["status"] != "uploaded"]
-    failed_list = [v for v in all_videos_compact if v["status"] == "failed" or v["instagram_status"] == "failed" or v["facebook_status"] == "failed"]
+    failed_list = [
+        v for v in all_videos_compact
+        if v["status"] == "failed" or v["instagram_status"] == "failed" or v["facebook_status"] == "failed"
+    ]
 
     return {
         "ok": True,
@@ -155,48 +164,6 @@ def _load_live_autotube() -> dict[str, Any]:
     }
 
 
-def _call_gemini(prompt: str, model: str, system_context: str) -> str:
-    api_key = _get_api_key()
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY is not configured on the server.")
-
-    default_model = _get_default_model()
-    selected_model = model if (model in ALLOWED_GEMINI_MODELS or model == default_model) else default_model
-    safe_model = urllib.parse.quote(selected_model, safe="-.")
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/{safe_model}:generateContent"
-        f"?key={urllib.parse.quote(api_key, safe='')}"
-    )
-
-    full_text = f"{system_context}\n\nUser Command: {prompt}" if system_context else prompt
-    payload = {
-        "contents": [{"role": "user", "parts": [{"text": full_text}]}],
-        "generationConfig": {"temperature": 0.7, "maxOutputTokens": 700},
-    }
-    body = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        url,
-        data=body,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        err_body = exc.read().decode("utf-8", errors="replace").replace(api_key, "[REDACTED]")
-        raise RuntimeError(f"Gemini API HTTP {exc.code}: {err_body[:180]}") from None
-    except urllib.error.URLError as exc:
-        raise RuntimeError(f"Gemini network error: {exc.reason}") from None
-
-    candidates = data.get("candidates") or []
-    if not candidates:
-        return "No response received from Gemini."
-    parts = (candidates[0].get("content") or {}).get("parts") or []
-    text = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict)).strip()
-    return text or "No text response received from Gemini."
-
-
 def _send_telegram(bot_token: str, chat_id: str, text: str) -> dict[str, Any]:
     url = f"https://api.telegram.org/bot{urllib.parse.quote(bot_token, safe=':')}/sendMessage"
     payload = json.dumps({"chat_id": chat_id, "text": text}).encode("utf-8")
@@ -214,8 +181,13 @@ def _send_telegram(bot_token: str, chat_id: str, text: str) -> dict[str, Any]:
         raise RuntimeError(f"Telegram HTTP {exc.code}: {err_body[:160]}") from None
 
 
+def _format_sse(event: str, data: dict[str, Any]) -> bytes:
+    payload = json.dumps(data, ensure_ascii=False)
+    return f"event: {event}\ndata: {payload}\n\n".encode("utf-8")
+
+
 class JarvisHandler(BaseHTTPRequestHandler):
-    server_version = "JarvisOS/6.0"
+    server_version = "JarvisOS/7.0"
 
     def log_message(self, format: str, *args: Any) -> None:
         sys.stderr.write(f"[jarvis-web] {self.address_string()} - {format % args}\n")
@@ -270,59 +242,136 @@ class JarvisHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(content)
 
-    def do_GET(self) -> None:
-        parsed_path = urllib.parse.urlparse(self.path).path
+    def _check_pin(self) -> bool:
+        if not _is_pin_valid(self.headers.get("X-Jarvis-Pin", "")):
+            self._send_json(401, {"error": "Invalid or missing Access PIN."})
+            return False
+        return True
 
-        if parsed_path == "/api/health":
+    def do_GET(self) -> None:
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+        qs = urllib.parse.parse_qs(parsed.query)
+
+        if path == "/api/health":
             self._send_json(
                 200,
                 {
                     "ok": True,
-                    "version": "6.0",
+                    "version": "7.0",
                     "gemini_configured": bool(_get_api_key()),
                     "telegram_configured": bool(os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()),
                     "pin_required": bool(_get_access_pin()),
+                    "streaming": True,
+                    "memory": "sqlite",
+                    "max_steps": get_max_steps(),
                     "model": _get_default_model(),
                 },
             )
             return
 
-        if parsed_path == "/api/config":
+        if path == "/api/config":
             self._send_json(
                 200,
                 {
+                    "version": "7.0",
                     "serverGemini": bool(_get_api_key()),
                     "serverTelegram": bool(os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()),
                     "pinRequired": bool(_get_access_pin()),
+                    "streaming": True,
+                    "memoryEnabled": True,
+                    "maxSteps": get_max_steps(),
                     "model": _get_default_model(),
                 },
             )
             return
 
-        if parsed_path == "/api/autotube":
+        if path == "/api/sessions":
+            if not self._check_pin():
+                return
+            self._send_json(200, {"ok": True, "sessions": MEMORY.list_sessions()})
+            return
+
+        if path == "/api/memory":
+            if not self._check_pin():
+                return
+            sid = (qs.get("session_id", ["default"])[0] or "default").strip()
+            limit = int((qs.get("limit", ["30"])[0] or "30"))
+            self._send_json(200, {"ok": True, "session_id": sid, "messages": MEMORY.get_messages(sid, limit=limit)})
+            return
+
+        if path == "/api/preferences":
+            if not self._check_pin():
+                return
+            self._send_json(200, {"ok": True, "preferences": MEMORY.get_preferences()})
+            return
+
+        if path == "/api/autotube":
             try:
-                summary = _load_live_autotube()
-                self._send_json(200, summary)
+                self._send_json(200, _load_live_autotube())
             except Exception as exc:
                 self._send_json(502, {"ok": False, "error": f"AutoTube fetch failed: {exc}"})
             return
 
-        if parsed_path in ("/", "/index.html", "/jarvis-os.html"):
+        if path in ("/", "/index.html", "/jarvis-os.html"):
             self._serve_file(INDEX_FILE)
             return
 
-        candidate = (BASE_DIR / parsed_path.lstrip("/")).resolve()
-        if candidate.is_file() and candidate.is_relative_to(BASE_DIR) and candidate.suffix != ".py":
+        candidate = (BASE_DIR / path.lstrip("/")).resolve()
+        if candidate.is_file() and candidate.is_relative_to(BASE_DIR) and candidate.suffix not in (".py", ".db", ".sqlite"):
             self._serve_file(candidate)
             return
 
         self._serve_file(INDEX_FILE)
 
+    def do_DELETE(self) -> None:
+        parsed = urllib.parse.urlparse(self.path)
+        qs = urllib.parse.parse_qs(parsed.query)
+        if not self._check_pin():
+            return
+        if parsed.path == "/api/memory":
+            sid = (qs.get("session_id", ["default"])[0] or "default").strip()
+            deleted = MEMORY.clear_session(sid)
+            self._send_json(200, {"ok": True, "session_id": sid, "deleted_messages": deleted})
+            return
+        if parsed.path == "/api/preferences":
+            key = (qs.get("key", [""])[0] or "").strip()
+            removed = MEMORY.delete_preference(key)
+            self._send_json(200, {"ok": True, "key": key, "removed": removed})
+            return
+        self._send_json(404, {"error": "Unknown API endpoint"})
+
     def do_POST(self) -> None:
-        parsed_path = urllib.parse.urlparse(self.path).path
-        if parsed_path == "/api/telegram/send":
-            if not _is_pin_valid(self.headers.get("X-Jarvis-Pin", "")):
-                self._send_json(401, {"error": "Invalid or missing Access PIN."})
+        path = urllib.parse.urlparse(self.path).path
+
+        if path == "/api/preferences":
+            if not self._check_pin():
+                return
+            payload = self._read_json()
+            if payload is None:
+                return
+            key = str(payload.get("key", "")).strip()
+            value = str(payload.get("value", ""))
+            if not key:
+                self._send_json(400, {"error": "key is required."})
+                return
+            MEMORY.set_preference(key, value)
+            self._send_json(200, {"ok": True, "preferences": MEMORY.get_preferences()})
+            return
+
+        if path == "/api/search":
+            if not self._check_pin():
+                return
+            payload = self._read_json()
+            if payload is None:
+                return
+            query = str(payload.get("query", "")).strip()
+            res = tool_web_search(query, int(payload.get("max_results", 5) or 5))
+            self._send_json(200 if res.get("ok") else 502, res)
+            return
+
+        if path == "/api/telegram/send":
+            if not self._check_pin():
                 return
             payload = self._read_json()
             if payload is None:
@@ -343,38 +392,91 @@ class JarvisHandler(BaseHTTPRequestHandler):
                 self._send_json(502, {"error": str(exc)})
             return
 
-        if parsed_path != "/api/chat":
-            self._send_json(404, {"error": "Unknown API endpoint"})
+        if path == "/api/chat/stream":
+            if not self._check_pin():
+                return
+            if not _get_api_key():
+                self._send_json(503, {"error": "Server GEMINI_API_KEY is not configured yet."})
+                return
+            payload = self._read_json()
+            if payload is None:
+                return
+            prompt = str(payload.get("prompt", "")).strip()
+            if not prompt:
+                self._send_json(400, {"error": "Prompt is required."})
+                return
+            session_id = str(payload.get("session_id") or "default").strip()[:100]
+            model = str(payload.get("model", _get_default_model())).strip()
+            system_context = str(payload.get("systemContext", "")).strip()[:5000]
+
+            # Start real-time Server-Sent Events stream.
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache, no-transform")
+            self.send_header("Connection", "close")
+            self.send_header("X-Accel-Buffering", "no")
+            self._send_security_headers()
+            self.end_headers()
+
+            def _emit(event: str, data: dict[str, Any]) -> None:
+                self.wfile.write(_format_sse(event, data))
+                self.wfile.flush()
+
+            try:
+                run_agent(
+                    prompt=prompt,
+                    session_id=session_id,
+                    memory=MEMORY,
+                    api_key=_get_api_key(),
+                    model=model,
+                    system_context=system_context,
+                    autotube_loader=_load_live_autotube,
+                    emit=_emit,
+                    use_streaming=True,
+                )
+            except (BrokenPipeError, ConnectionResetError):
+                return
+            except Exception as exc:
+                try:
+                    _emit("error", {"message": str(exc)})
+                    _emit("done", {"error": True, "session_id": session_id})
+                except Exception:
+                    pass
             return
 
-        if not _get_api_key():
-            self._send_json(503, {"error": "Server GEMINI_API_KEY is not configured yet."})
+        if path == "/api/chat":
+            if not self._check_pin():
+                return
+            if not _get_api_key():
+                self._send_json(503, {"error": "Server GEMINI_API_KEY is not configured yet."})
+                return
+            payload = self._read_json()
+            if payload is None:
+                return
+            prompt = str(payload.get("prompt", "")).strip()
+            if not prompt:
+                self._send_json(400, {"error": "Prompt is required."})
+                return
+            session_id = str(payload.get("session_id") or "default").strip()[:100]
+            model = str(payload.get("model", _get_default_model())).strip()
+            system_context = str(payload.get("systemContext", "")).strip()[:5000]
+            try:
+                res = run_agent(
+                    prompt=prompt,
+                    session_id=session_id,
+                    memory=MEMORY,
+                    api_key=_get_api_key(),
+                    model=model,
+                    system_context=system_context,
+                    autotube_loader=_load_live_autotube,
+                    use_streaming=False,
+                )
+                self._send_json(200, res)
+            except Exception as exc:
+                self._send_json(502, {"error": str(exc)})
             return
 
-        if not _is_pin_valid(self.headers.get("X-Jarvis-Pin", "")):
-            self._send_json(401, {"error": "Invalid or missing Access PIN."})
-            return
-
-        payload = self._read_json()
-        if payload is None:
-            return
-
-        prompt = str(payload.get("prompt", "")).strip()
-        if not prompt:
-            self._send_json(400, {"error": "Prompt is required."})
-            return
-
-        model = str(payload.get("model", _get_default_model())).strip()
-        system_context = str(payload.get("systemContext", "")).strip()[:5000]
-
-        try:
-            reply = _call_gemini(prompt, model, system_context)
-        except Exception as exc:
-            self._send_json(502, {"error": str(exc)})
-            return
-
-        used_model = model if (model in ALLOWED_GEMINI_MODELS or model == _get_default_model()) else _get_default_model()
-        self._send_json(200, {"reply": reply, "model": used_model})
+        self._send_json(404, {"error": "Unknown API endpoint"})
 
 
 def main() -> None:
@@ -382,8 +484,8 @@ def main() -> None:
     host = os.environ.get("HOST", "0.0.0.0")
     server = ThreadingHTTPServer((host, port), JarvisHandler)
     print(
-        f"JARVIS // OS v5.2 listening on http://{host}:{port} "
-        f"(serverGemini={bool(_get_api_key())}, pinRequired={bool(_get_access_pin())})",
+        f"JARVIS // OS v7.0 listening on http://{host}:{port} "
+        f"(serverGemini={bool(_get_api_key())}, db={MEMORY.db_path}, maxSteps={get_max_steps()})",
         flush=True,
     )
     try:

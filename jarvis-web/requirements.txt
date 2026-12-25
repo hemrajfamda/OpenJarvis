@@ -1,0 +1,4 @@
+# JARVIS // OS v7.0 backend dependencies
+# Core server, SQLite memory, SSE streaming, web search, file tools, and Gemini
+# REST/SSE client all run on Python 3.11+ stdlib so Render deploys in seconds.
+certifi>=2024.7.4

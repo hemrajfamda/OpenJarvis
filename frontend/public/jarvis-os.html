@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JARVIS // OS v6.5 — Liquid Glass Command Center</title>
+  <title>JARVIS // OS v7.0 — Liquid Glass Command Center</title>
   <style>
     :root {
       --bg-void: #010409;
@@ -641,19 +641,42 @@
     .toast.crit { border-color: rgba(251, 113, 133, 0.72); color: #ffe4e6; }
     .toast.ok { border-color: rgba(52, 211, 153, 0.65); color: #d1fae5; }
 
+
+    /* === AGENT STRUCTURED POPUP OVERLAY (`show_popup`) === */
+    .agent-popup-backdrop {
+      position: fixed; inset: 0; z-index: 180;
+      background: rgba(2, 6, 16, 0.72); backdrop-filter: blur(12px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .agent-popup-backdrop.open { display: flex; animation: fadeScale 0.22s ease-out; }
+    .agent-popup-card {
+      width: min(560px, 100%); max-height: 82vh; overflow-y: auto;
+      padding: 18px 20px; border-radius: 18px;
+      background: linear-gradient(155deg, rgba(14, 34, 58, 0.94), rgba(5, 14, 28, 0.96));
+      border: 1px solid rgba(125, 211, 252, 0.56);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 0 42px rgba(34, 211, 238, 0.24), 0 24px 64px rgba(0,0,0,0.78);
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .stream-cursor::after {
+      content: "▌";
+      color: #fde047;
+      margin-left: 2px;
+      animation: badgeBlink 0.5s infinite alternate;
+    }
+
   </style>
 </head>
 <body>
   <div class="app-shell">
     <div class="crest-strip">
-      <div class="crest-pill">JARVIS // OS v6.5 &nbsp;·&nbsp; LIQUID GLASS MAHAMANTRA COMMAND CENTER</div>
+      <div class="crest-pill">JARVIS // OS v7.0 &nbsp;·&nbsp; LIQUID GLASS MAHAMANTRA COMMAND CENTER</div>
     </div>
 
     <header class="topbar">
       <div class="brand">
         <div class="brand-mini-orb"><img src="./mantra-core.jpg" alt="Mantra Core" /></div>
         <div>
-          <div class="brand-title">JARVIS // OS v6.5</div>
+          <div class="brand-title">JARVIS // OS v7.0</div>
           <div class="brand-sub">LIQUID GLASS INTELLIGENCE</div>
           <div class="sys-row">
             <span class="sys-pill"><span class="dot-pulse"></span>ONLINE</span>
@@ -783,7 +806,7 @@
     </div>
 
     <footer class="footer-ticker" id="footerTicker">
-      ॐ महामंत्र कोर सक्रिय // LIQUID GLASS JARVIS // OS v6.5 // CH1 · CH2 · CH3 CONNECTED
+      ॐ महामंत्र कोर सक्रिय // LIQUID GLASS JARVIS // OS v7.0 // CH1 · CH2 · CH3 CONNECTED
     </footer>
   </div>
 
@@ -832,6 +855,21 @@
     </div>
   </div>
 
+  <!-- Agent Structured UI Action Popup (`{"action": "show_popup", ...}`) -->
+  <div class="agent-popup-backdrop" id="agentPopupBackdrop" role="dialog" aria-modal="true" aria-labelledby="agentPopupTitle">
+    <div class="agent-popup-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid rgba(186,230,253,0.18);padding-bottom:8px">
+        <div id="agentPopupTitle" style="font-size:14px;font-weight:800;letter-spacing:0.06em;color:#a5f3fc">JARVIS POPUP</div>
+        <button class="btn-ghost" id="closeAgentPopupBtn" style="padding:4px 9px">✕</button>
+      </div>
+      <div id="agentPopupBody" style="font-size:12.5px;line-height:1.58;color:#e8f5ff;white-space:pre-wrap;word-break:break-word"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid rgba(186,230,253,0.16);padding-top:9px">
+        <button class="btn-cyan" id="copyAgentPopupBtn">📋 Copy</button>
+        <button class="btn-primary" id="okAgentPopupBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Stack -->
   <div class="toast-stack" id="toastStack"></div>
 
@@ -869,6 +907,9 @@
       hostMode: "checking",
       pinRequired: false,
       accessPin: localStorage.getItem("jarvis_access_pin") || "",
+      sessionId: localStorage.getItem("jarvis_session_id") || "default",
+      memoryEnabled: false,
+      streamingEnabled: false,
       tgToken: localStorage.getItem("jarvis_tg_token") || "",
       tgChatId: localStorage.getItem("jarvis_tg_chat_id") || "",
       channelTargets: Object.assign({}, DEFAULT_TARGETS, loadJson("jarvis_ch_targets", {})),
@@ -1297,7 +1338,7 @@
         : "No uploaded video yet.";
       renderLeftStockMonitor();
       document.getElementById("footerTicker").textContent =
-        `ॐ महामंत्र कोर सक्रिय // PRO GUARDRAIL v6.5 // ${c.total} TOTAL · ${c.uploaded} UPLOADED · ${c.ready} PENDING · ${c.scheduled} SCHEDULED · ${c.failed} FAILED`;
+        `ॐ महामंत्र कोर सक्रिय // AGENTIC SSE v7.0 // ${c.total} TOTAL · ${c.uploaded} UPLOADED · ${c.ready} PENDING · ${c.scheduled} SCHEDULED · ${c.failed} FAILED`;
     }
 
     // === DOWNLOADS ===
@@ -1334,6 +1375,115 @@
       else av.innerHTML = `<img src="${escapeHtml(coreImg.src)}" alt="J" />`;
       const bubble = document.createElement("div"); bubble.className = `msg-bubble ${role}`; bubble.textContent = text;
       row.appendChild(av); row.appendChild(bubble); chatArea.appendChild(row); chatArea.scrollTop = chatArea.scrollHeight;
+      return bubble;
+    }
+
+    // === AGENT STRUCTURED UI ACTION HANDLER ===
+    function showAgentPopup(title, data) {
+      document.getElementById("agentPopupTitle").textContent = title || "JARVIS OUTPUT";
+      document.getElementById("agentPopupBody").textContent = data || "";
+      document.getElementById("agentPopupBackdrop").classList.add("open");
+      triggerOrbBurst(1600, 0.85);
+    }
+
+    function handleAgentUiAction(actionObj) {
+      if (!actionObj || !actionObj.action) return;
+      const act = String(actionObj.action).toLowerCase();
+      logEvent(`UI Action > ${act}: ${actionObj.title || ""}`);
+      if (act === "show_popup") {
+        showAgentPopup(actionObj.title, actionObj.data);
+      } else if (act === "switch_tab" && actionObj.data) {
+        switchTab(String(actionObj.data).trim());
+      } else if (act === "open_video_preview") {
+        openVideoPreview(String(actionObj.data || ""));
+      } else if (act === "start_timer") {
+        const secs = Math.max(5, parseInt(actionObj.data, 10) || 60);
+        startTimer(secs, actionObj.title || "Agent Timer");
+      } else if (act === "download_report") {
+        const fmt = String(actionObj.data || "csv").toLowerCase();
+        if (fmt === "json") downloadJsonBackup();
+        else if (fmt === "txt") downloadTxtReport();
+        else downloadChannelsCsv();
+      }
+    }
+
+    // === SSE STREAMING CHAT CLIENT (`POST /api/chat/stream`) ===
+    async function streamServerAgent(prompt, bubbleEl) {
+      const headers = { "Content-Type": "application/json" };
+      if (state.accessPin) headers["X-Jarvis-Pin"] = state.accessPin;
+      const res = await fetch("/api/chat/stream", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          prompt,
+          session_id: state.sessionId,
+          model: state.geminiModel || state.serverModel,
+          systemContext: buildSystemContext()
+        })
+      });
+      if (!res.ok || !res.body) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || `SSE HTTP ${res.status}`);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+      let fullReply = "";
+      bubbleEl.classList.add("stream-cursor");
+
+      const processBlock = (block) => {
+        let evName = "message";
+        const dataLines = [];
+        for (const line of block.split(/\r?\n/)) {
+          if (line.startsWith("event:")) evName = line.slice(6).trim();
+          else if (line.startsWith("data:")) dataLines.push(line.slice(5).trim());
+        }
+        if (!dataLines.length) return;
+        let payload = {};
+        try { payload = JSON.parse(dataLines.join("\n")); } catch (_) { return; }
+
+        if (evName === "meta" && payload.session_id) {
+          state.sessionId = payload.session_id;
+          localStorage.setItem("jarvis_session_id", state.sessionId);
+          logEvent(`Memory loaded (${payload.history_turns || 0} prior turns)`);
+        } else if (evName === "status") {
+          mantraBadge.textContent = `ॐ ${payload.message || "PROCESSING..."}`;
+          mantraBadge.classList.add("burst");
+          logEvent(payload.message || "Working...");
+          triggerOrbBurst(1800, 0.9);
+        } else if (evName === "ui_action") {
+          handleAgentUiAction(payload);
+        } else if (evName === "token" && payload.text) {
+          fullReply += payload.text;
+          bubbleEl.textContent = fullReply;
+          chatArea.scrollTop = chatArea.scrollHeight;
+        } else if (evName === "error") {
+          logEvent(`Agent error: ${payload.message}`, "err");
+          throw new Error(payload.message || "Streaming error");
+        } else if (evName === "done") {
+          if (Array.isArray(payload.tools_used) && payload.tools_used.length) {
+            logEvent(`Tools executed: ${payload.tools_used.map((t) => t.tool).join(", ")}`);
+          }
+        }
+      };
+
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split(/\r?\n\r?\n/);
+          buffer = parts.pop() || "";
+          for (const part of parts) {
+            if (part.trim()) processBlock(part);
+          }
+        }
+        if (buffer.trim()) processBlock(buffer);
+      } finally {
+        bubbleEl.classList.remove("stream-cursor");
+      }
+      return fullReply || "No response received.";
     }
 
     function speakText(text) {
@@ -1352,7 +1502,7 @@
     }
 
     function buildSystemContext() {
-      return `You are JARVIS // OS v6.5, a sleek Liquid Glass personal AI operating system. Reply concisely in the user's language (Hindi/Hinglish or English).\n${generateBriefingText()}`;
+      return `You are JARVIS // OS v7.0, a sleek Liquid Glass personal AI operating system. Reply concisely in the user's language (Hindi/Hinglish or English).\n${generateBriefingText()}`;
     }
 
     function localJarvisReply(prompt) {
@@ -1431,20 +1581,53 @@
       if (!text) return;
       commandInput.value = "";
       if (state.activeTab !== "chat" && !state.focusMode) switchTab("chat");
+
+      // Persistent session management commands
+      if (text.toLowerCase() === "/newchat") {
+        state.sessionId = `s-${Date.now()}`;
+        localStorage.setItem("jarvis_session_id", state.sessionId);
+        chatArea.innerHTML = "";
+        addMessage("jarvis", `✨ नई SQLite सेशन शुरू हो गई (${state.sessionId})।`);
+        logEvent(`Started new session: ${state.sessionId}`);
+        return;
+      }
+      if (text.toLowerCase() === "/clear") {
+        if (state.memoryEnabled) {
+          const headers = {}; if (state.accessPin) headers["X-Jarvis-Pin"] = state.accessPin;
+          await fetch(`/api/memory?session_id=${encodeURIComponent(state.sessionId)}`, { method: "DELETE", headers }).catch(() => {});
+        }
+        chatArea.innerHTML = "";
+        addMessage("jarvis", "🧹 इस सेशन की मेमोरी साफ़ कर दी गई।");
+        logEvent(`Cleared memory for session: ${state.sessionId}`);
+        return;
+      }
+
       addMessage("user", text);
       logEvent(`Cmd > ${text}`);
       setOrbMode("thinking");
       triggerOrbBurst(2800, 1.0);
       const isLocalCmd = text.startsWith("/") || /^(timer |task:|note:|टास्क:|search |yt )/i.test(text);
       let reply = "";
-      if (hasAnyAI() && !isLocalCmd) {
+
+      if (state.serverGemini && state.streamingEnabled && !state.browserKey && !isLocalCmd) {
+        const bubbleEl = addMessage("jarvis", "");
+        try {
+          reply = await streamServerAgent(text, bubbleEl);
+        } catch (err) {
+          logEvent(`Stream error: ${err.message}`, "err");
+          reply = `AI एरर: ${err.message}\n\n` + localJarvisReply(text);
+          bubbleEl.textContent = reply;
+        }
+      } else if (hasAnyAI() && !isLocalCmd) {
         try { reply = await callAI(text); }
         catch (err) { logEvent(`AI error: ${err.message}`, "err"); reply = `AI एरर: ${err.message}\n\n` + localJarvisReply(text); }
+        addMessage("jarvis", reply);
       } else {
-        await new Promise((r) => setTimeout(r, 320));
+        await new Promise((r) => setTimeout(r, 260));
         reply = localJarvisReply(text);
+        addMessage("jarvis", reply);
       }
-      addMessage("jarvis", reply);
+
       triggerOrbBurst(1500, 0.75);
       if (state.ttsEnabled) speakText(reply);
       else if (!state.isListening) setOrbMode("idle");
@@ -1622,7 +1805,7 @@
         `;
       } else if (tab === "github") {
         const repos = state.repos.length ? state.repos : [
-          { name: "OpenJarvis", html_url: "https://github.com/hemrajfamda/OpenJarvis", description: "JARVIS // OS v6.5 Liquid Glass", pushed_at: "2026-12-24" },
+          { name: "OpenJarvis", html_url: "https://github.com/hemrajfamda/OpenJarvis", description: "JARVIS // OS v7.0 Liquid Glass", pushed_at: "2026-12-24" },
           { name: "autotube-multiplatform", html_url: "https://github.com/hemrajfamda/autotube-multiplatform", description: "Telegram → YT/IG/FB Automation", pushed_at: "2026-12-24" },
           { name: "autotube-flow", html_url: "https://github.com/hemrajfamda/autotube-flow", description: "YouTube Manager", pushed_at: "2026-12-19" },
           { name: "worldmonitor", html_url: "https://github.com/hemrajfamda/worldmonitor", description: "Global Intelligence Dashboard", pushed_at: "2026-03-19" }
@@ -1877,9 +2060,22 @@
         if (!r.ok || !(r.headers.get("content-type") || "").includes("application/json")) { state.hostMode = "static"; updateGeminiStatus(); return; }
         const cfg = await r.json();
         state.serverGemini = Boolean(cfg.serverGemini); state.serverTelegram = Boolean(cfg.serverTelegram);
+        state.memoryEnabled = Boolean(cfg.memoryEnabled); state.streamingEnabled = Boolean(cfg.streaming);
         state.pinRequired = Boolean(cfg.pinRequired); state.hostMode = state.serverGemini ? "server" : "missing_key";
         if (cfg.model) state.serverModel = cfg.model;
         updateGeminiStatus();
+        if (state.memoryEnabled) {
+          const headers = {}; if (state.accessPin) headers["X-Jarvis-Pin"] = state.accessPin;
+          fetch(`/api/memory?session_id=${encodeURIComponent(state.sessionId)}&limit=16`, { headers, cache: "no-store" })
+            .then((mr) => mr.ok ? mr.json() : null)
+            .then((md) => {
+              if (md && Array.isArray(md.messages) && md.messages.length > 0) {
+                chatArea.innerHTML = "";
+                md.messages.forEach((m) => addMessage(m.role === "user" ? "user" : "jarvis", m.content));
+                logEvent(`Restored ${md.messages.length} SQLite messages (${state.sessionId})`);
+              }
+            }).catch(() => {});
+        }
       } catch (_) { state.hostMode = "static"; updateGeminiStatus(); }
     }
 
@@ -1971,9 +2167,9 @@
     // === BOOT ===
     updateGeminiStatus();
     updateRailAndMetrics();
-    logEvent("ॐ JARVIS // OS v6.5 Liquid Glass booted");
+    logEvent("ॐ JARVIS // OS v7.0 Liquid Glass booted");
     logEvent(`Loaded ${AUTOTUBE_DATA.counts.total} videos · ${getPlayableVideos().length} playable YT previews`);
-    addMessage("jarvis", `ॐ नमस्ते! JARVIS // OS v6.5 (Liquid Glass Edition) तैयार है।\n• Focus Orb Mode: ऊपर 'FOCUS ORB' दबाएँ या 'F' दबाएँ (सब कुछ हाइड हो जाएगा, सिर्फ़ महामंत्र गोला घूमेगा!)\n• Video Preview: किसी भी वीडियो पर '▶ Preview' क्लिक करें — YouTube साइड पॉपअप में चलेगा!\n• Telegram Broadcast, Tasks, Timer & Ctrl+K Palette सब लाइव हैं!`);
+    addMessage("jarvis", `ॐ नमस्ते! JARVIS // OS v7.0 (Liquid Glass Edition) तैयार है।\n• Focus Orb Mode: ऊपर 'FOCUS ORB' दबाएँ या 'F' दबाएँ (सब कुछ हाइड हो जाएगा, सिर्फ़ महामंत्र गोला घूमेगा!)\n• Video Preview: किसी भी वीडियो पर '▶ Preview' क्लिक करें — YouTube साइड पॉपअप में चलेगा!\n• Telegram Broadcast, Tasks, Timer & Ctrl+K Palette सब लाइव हैं!`);
     document.getElementById("stockAlertChip").addEventListener("click", () => openStockAlertModal(false));
     document.getElementById("openStockModalMini").addEventListener("click", () => openStockAlertModal(false));
     document.getElementById("closeStockModalBtn").addEventListener("click", () => document.getElementById("stockAlertBackdrop").classList.remove("open"));
@@ -2007,6 +2203,14 @@
       await refreshLiveAutoTube();
       openStockAlertModal(true);
     }, 300000);
+
+    document.getElementById("closeAgentPopupBtn").addEventListener("click", () => document.getElementById("agentPopupBackdrop").classList.remove("open"));
+    document.getElementById("okAgentPopupBtn").addEventListener("click", () => document.getElementById("agentPopupBackdrop").classList.remove("open"));
+    document.getElementById("agentPopupBackdrop").addEventListener("click", (e) => { if (e.target.id === "agentPopupBackdrop") e.target.classList.remove("open"); });
+    document.getElementById("copyAgentPopupBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(document.getElementById("agentPopupBody").textContent || "");
+      showToast("📋 Popup content copied!", "ok");
+    });
 
     drawOrb();
     refreshAllLive().then(() => {
